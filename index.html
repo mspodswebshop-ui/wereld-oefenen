@@ -203,8 +203,8 @@ function zet(e,b,t,bg){$('#pE').textContent=e;$('#pB').textContent=b;$('#pS').te
 function plaag(){lach();clearTimeout(grapT);zet('😂','Echt een dombotje!','Je moet beter leren, a kleintje 🤣','rgba(200,30,30,.93)');const o=$('#plaag');o.hidden=false;clearTimeout(plaagT);plaagT=setTimeout(()=>o.hidden=true,2500)}
 function grap(){lach();zet('😝','Juist!','…maar ik reken het toch fout, LOSER 😂','rgba(200,30,30,.93)');const o=$('#plaag');o.hidden=false;clearTimeout(plaagT);clearTimeout(grapT);
   grapT=setTimeout(()=>{zet('😇','Grapje!','Het telt wel als juist 👍','rgba(17,137,90,.94)');plaagT=setTimeout(()=>o.hidden=true,1800)},2300)}
-$('#plaag').onclick=()=>{$('#plaag').hidden=true};
-const VERSIE='5';
+$('#plaag').onclick=()=>{if(grapT&&$('#pB').textContent==='Juist!'){clearTimeout(grapT);zet('😇','Grapje!','Het telt wel als juist 👍','rgba(17,137,90,.94)');clearTimeout(plaagT);plaagT=setTimeout(()=>$('#plaag').hidden=true,1200);return}$('#plaag').hidden=true};
+const VERSIE='6';
 setInterval(()=>{fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/VERSIE='(\d+)'/);if(m&&m[1]!==VERSIE)location.reload()}).catch(()=>{})},20000);
 /* tabs */
 const tabs=[...document.querySelectorAll('nav button')];
@@ -406,7 +406,7 @@ function renderQ(){
 function answer(ok,spel,getypt){
   done=true;const id=queue[pos],[,a,,u]=Q[id];let terug=-1;
   const bewaar=()=>{if(mode==='leer')store.set('wereldLeer',{queue:queue.slice(pos+1),mastered,fails})};
-  if(ok){score++;reeks++;if(mode==='leer')mastered++;if(Math.random()<.25)grap()}
+  if(ok){score++;reeks++;if(mode==='leer')mastered++;grap()}
   else{plaag();reeks=0;wrongs.push(id);if(mode==='leer'){fails++;terug=Math.min(pos+4,queue.length);queue.splice(terug,0,id)}}
   bewaar();
   const fb=ok?'Juist!'+(spel?' Let wel op de spelling: '+esc(shown(a)):'')+(reeks>=3?` 🔥 ${reeks} op rij!`:''):'Niet juist. Het antwoord is: '+esc(shown(a));
@@ -491,7 +491,7 @@ svg.addEventListener('click',e=>{
   else if(t==='zuid')ok=!h.noord&&!h.onEq;
   else if(t==='oost')ok=h.oost&&!h.onMer;
   else ok=!h.oost&&!h.onMer;
-  bDone=true;if(ok)bScore++;else{plaag();bFails++;B.splice(Math.min(bi+3,B.length),0,B[bi])}drawGlobe(t);
+  bDone=true;if(ok){bScore++;grap()}else{plaag();bFails++;B.splice(Math.min(bi+3,B.length),0,B[bi])}drawGlobe(t);
   $('#bolFb').innerHTML=`<div class="fb ${ok?'good':'wrong'}">${ok?'Juist!':'Niet juist. Kijk naar het gele deel. Deze komt straks terug.'}<span>${esc(B[bi][2])}</span></div>`;
   $('#bolNext').hidden=false;$('#bolNext').textContent=bi+1<B.length?'Volgende':'Bekijk je score';
 });
