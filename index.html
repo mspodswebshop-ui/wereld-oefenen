@@ -95,7 +95,7 @@ th{font-family:Fredoka,sans-serif;font-weight:600}
   </nav>
 </div></header>
 
-<div id="plaag" hidden><div><span class="lach">😂</span><b>Echt een dombotje!</b><span>Je moet beter leren, a kleintje 🤣</span><small>Tik om verder te gaan</small></div></div>
+<div id="plaag" hidden><div><span class="lach" id="pE">😂</span><b id="pB">Echt een dombotje!</b><span id="pS">Je moet beter leren, a kleintje 🤣</span><small>Tik om verder te gaan</small></div></div>
 <main class="pad"><div class="wrap">
 
 <section id="quiz" class="card"></section>
@@ -198,9 +198,13 @@ let actx;function lach(){try{actx=actx||new (window.AudioContext||window.webkitA
     o.connect(g);g.connect(f);o.start(t);o.stop(t+.15)}
   const b=actx.createOscillator(),bg=actx.createGain(),tb=t0+1.25;b.type='square';b.frequency.setValueAtTime(220,tb);b.frequency.exponentialRampToValueAtTime(90,tb+.5);
   bg.gain.setValueAtTime(.12,tb);bg.gain.exponentialRampToValueAtTime(.001,tb+.55);b.connect(bg);bg.connect(actx.destination);b.start(tb);b.stop(tb+.6)}catch(e){}}
-let plaagT;function plaag(){lach();const o=$('#plaag');o.hidden=false;clearTimeout(plaagT);plaagT=setTimeout(()=>o.hidden=true,2500)}
+let plaagT,grapT;
+function zet(e,b,t,bg){$('#pE').textContent=e;$('#pB').textContent=b;$('#pS').textContent=t;$('#plaag').style.background=bg}
+function plaag(){lach();clearTimeout(grapT);zet('😂','Echt een dombotje!','Je moet beter leren, a kleintje 🤣','rgba(200,30,30,.93)');const o=$('#plaag');o.hidden=false;clearTimeout(plaagT);plaagT=setTimeout(()=>o.hidden=true,2500)}
+function grap(){lach();zet('😝','Juist!','…maar ik reken het toch fout, LOSER 😂','rgba(200,30,30,.93)');const o=$('#plaag');o.hidden=false;clearTimeout(plaagT);clearTimeout(grapT);
+  grapT=setTimeout(()=>{zet('😇','Grapje!','Het telt wel als juist 👍','rgba(17,137,90,.94)');plaagT=setTimeout(()=>o.hidden=true,1800)},2300)}
 $('#plaag').onclick=()=>{$('#plaag').hidden=true};
-const VERSIE='4';
+const VERSIE='5';
 setInterval(()=>{fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/VERSIE='(\d+)'/);if(m&&m[1]!==VERSIE)location.reload()}).catch(()=>{})},20000);
 /* tabs */
 const tabs=[...document.querySelectorAll('nav button')];
@@ -358,8 +362,11 @@ J("De wereldbol is de beste manier om de aarde af te beelden.",1,"Een bol is ron
 ["Welk werelddeel heeft de grootste oppervlakte na Azië?","Afrika",["Noord-Amerika","Europa","Antarctica"],"Afrika: 30 065 000 km²."]
 );
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let mode='leer',queue=[],pos=0,score=0,mastered=0,fails=0,wrongs=[],done=false;
-const ansOk=(a,v)=>a.split('|').some(x=>norm(x)===v);
+let mode='leer',queue=[],pos=0,score=0,mastered=0,fails=0,wrongs=[],done=false,reeks=0;
+const lev=(a,b)=>{const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return d[a.length][b.length]};
+const clean=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim().replace(/^(de|het|een|'t)\s+/,'').replace(/[^a-z0-9/]/g,'');
+// 2 = juist, 1 = juist met spelfoutje, 0 = fout
+function check(a,raw){const v=clean(raw);let r=0;for(const x of a.split('|')){const c=clean(x);for(const k of [c,c.replace(/oceaan$/,'')]){if(!k)continue;if(k===v)return 2;if(/^[0-9/]+$/.test(k))continue;const tol=k.length>=8?2:k.length>=5?1:0;if(tol&&lev(k,v)<=tol)r=1}}return r}
 const shown=a=>a.split('|')[0];
 function menu(){
   const sv=store.get('wereldLeer'),bt=store.get('wereldToets')||0,el=$('#quiz');
@@ -383,7 +390,7 @@ function renderQ(){
       el.innerHTML=`<p class="muted">Klaar!</p><div class="big">${score}/${n}</div><p class="q">${msg}</p>${wrongs.length?`<h3 style="font-size:22px;margin:18px 0 8px">Deze moet je nog leren</h3><ul>${wrongs.map(i=>`<li>${esc(Q[i][0])} <b>${esc(shown(Q[i][1]))}</b></li>`).join('')}</ul>`:''}`+back}
     $('#again').onclick=menu;$('#toLeer').onclick=()=>show('leer');return}
   const id=queue[pos],[q,a,f]=Q[id];
-  const info=mode==='leer'?`Gekend: ${mastered} van ${Q.length} · nog ${queue.length-pos} in de rij`:`Vraag ${pos+1} van ${queue.length} · ${score} juist`;
+  const info=(reeks>=3?`🔥 ${reeks} op rij · `:'')+(mode==='leer'?`Gekend: ${mastered} van ${Q.length} · nog ${queue.length-pos} in de rij`:`Vraag ${pos+1} van ${queue.length} · ${score} juist`);
   const pct=mode==='leer'?mastered/Q.length*100:pos/queue.length*100;
   const head=`<div class="row"><span class="muted">${info}</span><div class="bar"><i style="width:${pct}%"></i></div><button class="btn alt" id="stop" style="min-height:36px;padding:6px 14px;font-size:15px">Menu</button></div><p class="q">${esc(q)}</p>`;
   if(f.length){
@@ -392,17 +399,21 @@ function renderQ(){
   }else{
     el.innerHTML=head+`<form class="row" id="qf"><input type="text" id="qin" autocomplete="off" placeholder="Typ je antwoord" aria-label="Jouw antwoord"><button class="btn">Controleer</button></form><div id="qfb"></div>`;
     $('#qin').focus();
-    $('#qf').onsubmit=e=>{e.preventDefault();if(done)return;const v=norm($('#qin').value);if(!v)return;answer(ansOk(a,v))};
+    $('#qf').onsubmit=e=>{e.preventDefault();if(done)return;const raw=$('#qin').value;if(!clean(raw))return;const r=check(a,raw);answer(r>0,r===1,true)};
   }
   $('#stop').onclick=menu;
 }
-function answer(ok){
-  done=true;const id=queue[pos],[,a,,u]=Q[id];
-  if(ok){score++;if(mode==='leer')mastered++}
-  else{plaag();wrongs.push(id);if(mode==='leer'){fails++;queue.splice(Math.min(pos+4,queue.length),0,id)}}
-  if(mode==='leer')store.set('wereldLeer',{queue:queue.slice(pos+1),mastered,fails});
-  $('#qfb').innerHTML=`<div class="fb ${ok?'good':'wrong'}">${ok?'Juist!':'Niet juist. Het antwoord is: '+esc(shown(a))}<span>${esc(u)}${!ok&&mode==='leer'?' Deze vraag komt straks terug.':''}</span></div><div class="row" style="margin-top:14px"><button class="btn" id="nx">Volgende vraag</button></div>`;
+function answer(ok,spel,getypt){
+  done=true;const id=queue[pos],[,a,,u]=Q[id];let terug=-1;
+  const bewaar=()=>{if(mode==='leer')store.set('wereldLeer',{queue:queue.slice(pos+1),mastered,fails})};
+  if(ok){score++;reeks++;if(mode==='leer')mastered++;if(Math.random()<.25)grap()}
+  else{plaag();reeks=0;wrongs.push(id);if(mode==='leer'){fails++;terug=Math.min(pos+4,queue.length);queue.splice(terug,0,id)}}
+  bewaar();
+  const fb=ok?'Juist!'+(spel?' Let wel op de spelling: '+esc(shown(a)):'')+(reeks>=3?` 🔥 ${reeks} op rij!`:''):'Niet juist. Het antwoord is: '+esc(shown(a));
+  $('#qfb').innerHTML=`<div class="fb ${ok?'good':'wrong'}">${fb}<span>${esc(u)}${!ok&&mode==='leer'?' Deze vraag komt straks terug.':''}</span></div><div class="row" style="margin-top:14px"><button class="btn" id="nx">Volgende vraag</button>${!ok&&getypt?'<button class="btn alt" id="toch">Ik had het wel juist</button>':''}</div>`;
   const nx=$('#nx');nx.focus();nx.onclick=()=>{pos++;renderQ()};
+  if($('#toch'))$('#toch').onclick=()=>{score++;wrongs.pop();if(mode==='leer'){mastered++;fails--;if(terug>=0)queue.splice(terug,1)}bewaar();
+    $('#qfb .fb').className='fb good';$('#qfb .fb').firstChild.textContent='Oké, telt als juist. ';$('#qfb .fb span').textContent=u;$('#toch').remove()};
 }
 menu();
 
