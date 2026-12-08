@@ -16,6 +16,7 @@
    LAYOUT laptop: title + tabs on blue band, below a card per mode; phone: stacked */
 :root{color-scheme:light dark;--bg:light-dark(#f4f8fc,#0c1a2b);--paper:light-dark(#ffffff,#13263d);--ink:light-dark(#102033,#eaf2fb);--soft:light-dark(#5b6b7d,#a9bccf);--sea:light-dark(#1b6fd1,#3d8ef0);--sea2:light-dark(#d9e9fb,#1a3657);--sand:light-dark(#f2d79b,#c9a75e);--hl:#ffe94d;--ok:light-dark(#11895a,#3fd394);--okbg:light-dark(#e2f6ec,#123a2b);--bad:light-dark(#c8352b,#ff7a6e);--badbg:light-dark(#fde8e6,#3d1a17);--line:light-dark(#d6e0ea,#2a4361)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
 .wrap{max-width:1100px;margin:0 auto}
@@ -71,6 +72,12 @@ th{font-family:Fredoka,sans-serif;font-weight:600}
 .chips span{background:var(--sea2);border-radius:20px;padding:4px 12px;font-weight:600;font-size:15px}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}nav button{padding:10px 12px;font-size:15px}}
 @media(max-width:819px){#bol .card:last-child{order:-1}}
+#plaag{position:fixed;inset:0;z-index:99;display:grid;place-items:center;text-align:center;background:rgba(200,30,30,.93);color:#fff;padding:24px;cursor:pointer}
+#plaag .lach{font-size:clamp(110px,30vw,240px);line-height:1;display:block;animation:schud .35s infinite alternate}
+#plaag b{display:block;font:700 clamp(40px,10vw,96px)/1.05 Fredoka,sans-serif;margin-top:12px}
+#plaag span{display:block;font:600 clamp(22px,5vw,40px)/1.2 Fredoka,sans-serif;margin-top:14px}
+#plaag small{display:block;margin-top:22px;opacity:.8;font-size:16px}
+@keyframes schud{from{transform:rotate(-12deg) scale(1)}to{transform:rotate(12deg) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -88,6 +95,7 @@ th{font-family:Fredoka,sans-serif;font-weight:600}
   </nav>
 </div></header>
 
+<div id="plaag" hidden><div><span class="lach">😂</span><b>Echt een dombotje!</b><span>Je moet beter leren, a kleintje 🤣</span><small>Tik om verder te gaan</small></div></div>
 <main class="pad"><div class="wrap">
 
 <section id="quiz" class="card"></section>
@@ -182,6 +190,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9/]/g,'');
 
+let plaagT;function plaag(){const o=$('#plaag');o.hidden=false;clearTimeout(plaagT);plaagT=setTimeout(()=>o.hidden=true,2500)}
+$('#plaag').onclick=()=>{$('#plaag').hidden=true};
 /* tabs */
 const tabs=[...document.querySelectorAll('nav button')];
 function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['quiz','bol','kaart','reken','leer'].forEach(id=>$('#'+id).hidden=id!==t)}
@@ -379,7 +389,7 @@ function renderQ(){
 function answer(ok){
   done=true;const id=queue[pos],[,a,,u]=Q[id];
   if(ok){score++;if(mode==='leer')mastered++}
-  else{wrongs.push(id);if(mode==='leer'){fails++;queue.splice(Math.min(pos+4,queue.length),0,id)}}
+  else{plaag();wrongs.push(id);if(mode==='leer'){fails++;queue.splice(Math.min(pos+4,queue.length),0,id)}}
   if(mode==='leer')store.set('wereldLeer',{queue:queue.slice(pos+1),mastered,fails});
   $('#qfb').innerHTML=`<div class="fb ${ok?'good':'wrong'}">${ok?'Juist!':'Niet juist. Het antwoord is: '+esc(shown(a))}<span>${esc(u)}${!ok&&mode==='leer'?' Deze vraag komt straks terug.':''}</span></div><div class="row" style="margin-top:14px"><button class="btn" id="nx">Volgende vraag</button></div>`;
   const nx=$('#nx');nx.focus();nx.onclick=()=>{pos++;renderQ()};
@@ -460,7 +470,7 @@ svg.addEventListener('click',e=>{
   else if(t==='zuid')ok=!h.noord&&!h.onEq;
   else if(t==='oost')ok=h.oost&&!h.onMer;
   else ok=!h.oost&&!h.onMer;
-  bDone=true;if(ok)bScore++;else{bFails++;B.splice(Math.min(bi+3,B.length),0,B[bi])}drawGlobe(t);
+  bDone=true;if(ok)bScore++;else{plaag();bFails++;B.splice(Math.min(bi+3,B.length),0,B[bi])}drawGlobe(t);
   $('#bolFb').innerHTML=`<div class="fb ${ok?'good':'wrong'}">${ok?'Juist!':'Niet juist. Kijk naar het gele deel. Deze komt straks terug.'}<span>${esc(B[bi][2])}</span></div>`;
   $('#bolNext').hidden=false;$('#bolNext').textContent=bi+1<B.length?'Volgende':'Bekijk je score';
 });
