@@ -190,8 +190,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9/]/g,'');
 
-let plaagT;function plaag(){const o=$('#plaag');o.hidden=false;clearTimeout(plaagT);plaagT=setTimeout(()=>o.hidden=true,2500)}
+let actx;function lach(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime+.02;
+  const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=1100;f.Q.value=1.2;f.connect(actx.destination);
+  for(let i=0;i<7;i++){const t=t0+i*.17,o=actx.createOscillator(),g=actx.createGain();o.type='sawtooth';
+    const p=520-i*28+(i%2?40:0);o.frequency.setValueAtTime(p,t);o.frequency.exponentialRampToValueAtTime(p*.72,t+.13);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.14);
+    o.connect(g);g.connect(f);o.start(t);o.stop(t+.15)}
+  const b=actx.createOscillator(),bg=actx.createGain(),tb=t0+1.25;b.type='square';b.frequency.setValueAtTime(220,tb);b.frequency.exponentialRampToValueAtTime(90,tb+.5);
+  bg.gain.setValueAtTime(.12,tb);bg.gain.exponentialRampToValueAtTime(.001,tb+.55);b.connect(bg);bg.connect(actx.destination);b.start(tb);b.stop(tb+.6)}catch(e){}}
+let plaagT;function plaag(){lach();const o=$('#plaag');o.hidden=false;clearTimeout(plaagT);plaagT=setTimeout(()=>o.hidden=true,2500)}
 $('#plaag').onclick=()=>{$('#plaag').hidden=true};
+const VERSIE='4';
+setInterval(()=>{fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/VERSIE='(\d+)'/);if(m&&m[1]!==VERSIE)location.reload()}).catch(()=>{})},20000);
 /* tabs */
 const tabs=[...document.querySelectorAll('nav button')];
 function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['quiz','bol','kaart','reken','leer'].forEach(id=>$('#'+id).hidden=id!==t)}
