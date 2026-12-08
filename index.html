@@ -1,4 +1,521 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mensen in de wereld</title>
-<style>html,body{height:100%;margin:0}body{display:grid;place-items:center;background:#1b6fd1;color:#fff;font:700 clamp(48px,14vw,140px)/1 system-ui,sans-serif;text-align:center}</style></head>
-<body>loser dombo</body></html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mensen in de wereld</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a kid studying for a geography test
+   IDEA the school atlas page: ocean blue, sand land, the yellow highlighter from his own sheets
+   PICTURE a big globe he clicks on (poles, equator, 0-meridian, hemispheres)
+   COLOUR ocean blue ground band, white paper, sand, highlighter yellow accent, green for good / red for wrong
+   TYPE Fredoka + Nunito
+   LAYOUT laptop: title + tabs on blue band, below a card per mode; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fc,#0c1a2b);--paper:light-dark(#ffffff,#13263d);--ink:light-dark(#102033,#eaf2fb);--soft:light-dark(#5b6b7d,#a9bccf);--sea:light-dark(#1b6fd1,#3d8ef0);--sea2:light-dark(#d9e9fb,#1a3657);--sand:light-dark(#f2d79b,#c9a75e);--hl:#ffe94d;--ok:light-dark(#11895a,#3fd394);--okbg:light-dark(#e2f6ec,#123a2b);--bad:light-dark(#c8352b,#ff7a6e);--badbg:light-dark(#fde8e6,#3d1a17);--line:light-dark(#d6e0ea,#2a4361)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1100px;margin:0 auto}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--sea);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:0}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+.sub{margin:6px 0 22px;opacity:.92;font-size:18px}
+mark{background:var(--hl);color:#102033;padding:0 .2em;border-radius:3px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{font:600 17px Fredoka,sans-serif;border:0;background:rgba(255,255,255,.16);color:#fff;padding:12px 18px;border-radius:14px 14px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+main{padding-block:26px 60px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px)}
+.grid2{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.btn{font:600 17px Fredoka,sans-serif;border:0;background:var(--sea);color:#fff;padding:12px 22px;border-radius:12px;cursor:pointer;min-height:46px}
+.btn.alt{background:var(--sea2);color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar{height:12px;background:var(--sea2);border-radius:8px;overflow:hidden;flex:1 1 140px}
+.bar i{display:block;height:100%;background:var(--sea);width:0;transition:width .3s}
+.q{font:600 clamp(22px,3vw,28px)/1.25 Fredoka,sans-serif;margin:16px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:600 18px Nunito,sans-serif;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;min-height:52px}
+.opt:hover{border-color:var(--sea)}
+.opt.good{background:var(--okbg);border-color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+input[type=text],input[type=number]{font:600 18px Nunito,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:min(100%,280px)}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;font-weight:600}
+.fb.good{background:var(--okbg);color:var(--ok)}
+.fb.wrong{background:var(--badbg);color:var(--bad)}
+.fb span{display:block;color:var(--ink);font-weight:400;margin-top:4px}
+.big{font:700 clamp(54px,9vw,86px)/1 Fredoka,sans-serif;color:var(--sea)}
+.muted{color:var(--soft)}
+.globe{width:100%;max-width:420px;aspect-ratio:1;display:block;margin:0 auto;cursor:crosshair;touch-action:manipulation}
+.prompt{font:600 24px/1.2 Fredoka,sans-serif;margin:8px 0 12px}
+.flash{min-height:240px;display:grid;place-items:center;text-align:center;border-radius:20px;border:2px solid var(--line);background:var(--paper);padding:28px;cursor:pointer;user-select:none}
+.flash.back{background:var(--sea2)}
+.flash b{font:600 clamp(26px,4vw,38px)/1.15 Fredoka,sans-serif;display:block}
+.flash small{display:block;margin-top:14px;color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-family:Fredoka,sans-serif;font-weight:600}
+.leer h3{font-size:24px;margin:26px 0 8px}
+.leer h3:first-child{margin-top:0}
+.leer p{margin:6px 0;max-width:70ch}
+.leer ul{margin:6px 0;padding-left:22px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips span{background:var(--sea2);border-radius:20px;padding:4px 12px;font-weight:600;font-size:15px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}nav button{padding:10px 12px;font-size:15px}}
+@media(max-width:819px){#bol .card:last-child{order:-1}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="pad"><div class="wrap">
+  <h1>Mensen in de wereld</h1>
+  <p class="sub">Oefen voor je toets: <mark>land en water</mark>, de wereld in vakjes en waar de mensen wonen.</p>
+  <nav role="tablist">
+    <button role="tab" data-t="quiz" aria-selected="true">Quiz</button>
+    <button role="tab" data-t="bol" aria-selected="false">Klik op de bol</button>
+    <button role="tab" data-t="kaart" aria-selected="false">Flitskaarten</button>
+    <button role="tab" data-t="reken" aria-selected="false">Rekenen</button>
+    <button role="tab" data-t="leer" aria-selected="false">Leerstof</button>
+  </nav>
+</div></header>
+
+<main class="pad"><div class="wrap">
+
+<section id="quiz" class="card"></section>
+
+<section id="bol" hidden>
+  <div class="grid2">
+    <div class="card"><svg id="globe" class="globe" viewBox="0 0 300 300" aria-label="Aardbol om op te klikken"></svg></div>
+    <div class="card">
+      <div class="row"><span class="muted" id="bolNr"></span><div class="bar"><i id="bolBar"></i></div></div>
+      <p class="prompt" id="bolQ"></p>
+      <p class="muted">Klik of tik op de juiste plaats op de bol.</p>
+      <div id="bolFb"></div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="bolNext" hidden>Volgende</button><button class="btn alt" id="bolReset">Opnieuw</button></div>
+      <p class="muted" style="margin-top:18px;font-size:15px">Tip: op een kaart is <b>noord boven</b>, <b>oost rechts</b> en <b>west links</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="kaart" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><span class="muted" id="fcNr"></span><span class="muted">Tik op de kaart om om te draaien</span></div>
+    <div class="flash" id="fc" tabindex="0" role="button" style="margin:14px 0"></div>
+    <div class="row"><button class="btn alt" id="fcPrev">Vorige</button><button class="btn" id="fcNext">Volgende</button><button class="btn alt" id="fcMix">Schudden</button></div>
+  </div>
+</section>
+
+<section id="reken" hidden>
+  <div class="grid2">
+    <div class="card">
+      <h2 style="font-size:28px">Bevolkingsdichtheid</h2>
+      <p>Hoeveel mensen wonen er gemiddeld op <b>1 km²</b>?<br><b>inwoners ÷ oppervlakte = inwoners per km²</b></p>
+      <p class="prompt" id="rkQ"></p>
+      <p id="rkData"></p>
+      <form id="rkForm" class="row"><input type="number" id="rkIn" inputmode="decimal" step="any" placeholder="inwoners per km²" aria-label="Jouw antwoord"><button class="btn">Controleer</button></form>
+      <div id="rkFb"></div>
+      <div class="row" style="margin-top:14px"><button class="btn alt" id="rkNext">Ander werelddeel</button></div>
+      <p class="muted" style="font-size:15px;margin-top:14px">Rond af op een heel getal. Een rekenmachine mag.</p>
+    </div>
+    <div class="card"><h3 style="font-size:22px;margin-bottom:10px">De tabel uit je bundel</h3><div class="scroll"><table id="tab"></table></div><p class="muted" style="font-size:15px">De laatste kolom vult zich als je een werelddeel juist uitrekent.</p></div>
+  </div>
+</section>
+
+<section id="leer" class="card leer" hidden>
+  <h3>Over water en land</h3>
+  <ul>
+    <li>De aarde is een <b>bol</b>. Van het middelpunt tot het aardoppervlak is het <b>6 372 km</b>.</li>
+    <li>De beste manier om de aarde af te beelden is de <b>wereldbol</b> of <b>globe</b>.</li>
+    <li>Er is veel meer water dan land: ongeveer <b>¾ water</b> en <b>¼ land</b>. Dus <b>3 keer meer water dan land</b>.</li>
+    <li>Het halfrond met het meeste land heet het <b>landhalfrond</b>, het andere het <b>waterhalfrond</b>.</li>
+    <li>Het land is verdeeld in <b>werelddelen</b> (continenten), het water in <b>oceanen</b>.</li>
+    <li><b>Europa</b> ligt in het midden van het landhalfrond en grenst in het oosten en zuidoosten aan <b>Azië</b>. Samen zijn ze één groot vasteland.</li>
+    <li>Europa is maar <b>1/29</b> van al het land op aarde.</li>
+  </ul>
+  <p><b>De 7 werelddelen:</b></p>
+  <div class="chips"><span>Noord-Amerika</span><span>Zuid-Amerika</span><span>Europa</span><span>Afrika</span><span>Azië</span><span>Oceanië</span><span>Antarctica</span></div>
+  <p><b>De oceanen:</b></p>
+  <div class="chips"><span>Atlantische Oceaan</span><span>Grote (Stille) Oceaan</span><span>Indische Oceaan</span><span>Noordelijke IJszee</span><span>Zuidelijke IJszee</span></div>
+  <p class="muted">De Noordelijke en de Zuidelijke IJszee mag je als oceanen beschouwen.</p>
+
+  <h3>De wereld in vakjes</h3>
+  <ul>
+    <li>De aarde draait rond de <b>aardas</b>. Die as is niet echt, ze is <b>denkbeeldig</b>.</li>
+    <li>Eén omwenteling duurt ongeveer <b>24 uur</b> (precies: 23 uur 56 minuten en 4 seconden).</li>
+    <li>De uiteinden van de as zijn de <b>polen</b>: boven de <b>noordpool (NP)</b>, onder de <b>zuidpool (ZP)</b>.</li>
+    <li>De <b>evenaar</b> ligt precies tussen de noord- en de zuidpool. Hij verdeelt de aarde in het <b>noordelijk</b> en het <b>zuidelijk halfrond</b>.</li>
+    <li>Een lijn van de noord- naar de zuidpool heet een <b>meridiaan</b>.</li>
+    <li>De meridiaan door <b>Greenwich</b> (bij Londen) is de <b>0-meridiaan</b>. Die verdeelt de aarde in het <b>oostelijk</b> en het <b>westelijk halfrond</b>.</li>
+    <li>De 0-meridiaan loopt door <b>Europa, Afrika en Antarctica</b>. De evenaar loopt door <b>Zuid-Amerika, Afrika en Azië</b>.</li>
+    <li>Boven de evenaar spreek je van <b>noorderbreedte</b>, eronder van <b>zuiderbreedte</b>. Rechts van de 0-meridiaan is <b>oosterlengte</b>, links <b>westerlengte</b>.</li>
+    <li>De zon komt op in het <b>oosten</b> en gaat onder in het <b>westen</b>. Hoe meer naar het oosten, hoe <b>later</b> het is. Hoe meer naar het westen, hoe <b>vroeger</b>.</li>
+  </ul>
+
+  <h3>Mensen, overal en nergens</h3>
+  <ul>
+    <li>De wereld telt <b>meer dan 7 miljard</b> mensen. Elke dag komen er ongeveer <b>209 000</b> bij.</li>
+    <li>In <b>Europa en Noord-Amerika</b> groeit de bevolking het <b>traagst</b>, in <b>Azië en Afrika</b> het <b>snelst</b>.</li>
+    <li>De mensen zijn heel ongelijk verdeeld. Het <b>noordelijk halfrond</b> heeft de meeste ruimte en de meeste mensen.</li>
+    <li>In <b>Azië</b> woont bijna <b>6/10</b> van de wereldbevolking. <b>China</b> heeft meer dan 1,3 miljard inwoners, <b>India</b> meer dan 1,1 miljard.</li>
+    <li><b>Bevolkingsdichtheid</b> = hoeveel mensen er op 1 km² wonen. Je rekent: inwoners ÷ oppervlakte.</li>
+    <li>Of er veel mensen wonen hangt af van het <b>klimaat</b>, de <b>bodem</b>, het <b>reliëf</b>, <b>werk</b> en <b>verkeer</b>.</li>
+    <li>In <b>poolstreken, woestijnen, oerwouden, graslanden en bergen</b> wonen weinig of geen mensen. Wie er toch woont, leidt vaak een <b>zwervend</b> bestaan.</li>
+    <li>Steeds meer mensen wonen in <b>steden</b>. Steden met meer dan een miljoen inwoners zijn <b>miljoenensteden</b>. <b>Tokyo</b> en <b>New York</b> zijn 80 km breed en hebben meer inwoners dan België.</li>
+  </ul>
+</section>
+
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9/]/g,'');
+
+/* tabs */
+const tabs=[...document.querySelectorAll('nav button')];
+function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['quiz','bol','kaart','reken','leer'].forEach(id=>$('#'+id).hidden=id!==t)}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+/* ---------- QUIZ ---------- */
+// [vraag, juist antwoord, foute antwoorden (leeg = zelf typen), uitleg]
+const Q=[
+["Wat is op de wereldbol het grootst?","het wateroppervlak",["het landoppervlak","ze zijn even groot"],"Ongeveer ¾ van de aarde is water."],
+["Welk deel van de aarde is water?","ongeveer ¾",["ongeveer ¼","ongeveer de helft"],"¾ water en ¼ land."],
+["Op aarde is er ongeveer ... keer meer water dan land. Typ het getal.","3",[],"¾ is 3 keer zoveel als ¼."],
+["Hoe heet het halfrond met de meeste landmassa?","het landhalfrond",["het waterhalfrond","het zuidelijk halfrond"],"Het andere heet het waterhalfrond."],
+["Welk werelddeel ligt in het midden van het landhalfrond?","Europa",["Afrika","Azië","Oceanië"],"Geen ander werelddeel ligt zo dicht bij Azië en Amerika."],
+["Hoe ver is het van het middelpunt van de aarde tot het aardoppervlak?","6 372 km",["372 km","63 720 km","1 000 km"],"Dat staat op de eerste bladzijde van je bundel."],
+["Wat is de beste manier om de aarde af te beelden?","de wereldbol of globe",["een wereldkaart","een foto"],"Een bol toont de aarde zoals ze echt is: rond."],
+["Het land wordt ingedeeld in werelddelen. Hoe heet een ander woord voor werelddeel?","continent|continenten",[],"Werelddeel = continent."],
+["Het water wordt ingedeeld in ...","oceanen",["meren","rivieren","zeeën en vijvers"],"Bijvoorbeeld de Atlantische Oceaan."],
+["Hoeveel werelddelen zijn er? Typ het getal.","7",[],"Noord-Amerika, Zuid-Amerika, Europa, Afrika, Azië, Oceanië en Antarctica."],
+["Hoe groot is Europa vergeleken met al het land op aarde?","1/29",["1/4","1/2","1/10"],"Europa is maar 1/29 van het landoppervlak."],
+["Aan welk werelddeel grenst Europa in het oosten en zuidoosten?","Azië",["Afrika","Noord-Amerika","Oceanië"],"Samen vormen ze één groot vasteland."],
+["Welke twee zeeën mag je als oceaan beschouwen?","de Noordelijke en de Zuidelijke IJszee",["de Noordzee en de Middellandse Zee","de Rode Zee en de Zwarte Zee"],"Ze zijn zo groot dat ze als oceaan tellen."],
+["Welke van deze is GEEN oceaan?","de Middellandse Zee",["de Atlantische Oceaan","de Indische Oceaan","de Grote Oceaan"],"De Middellandse Zee is een zee."],
+["Wat is een andere naam voor de Grote Oceaan?","de Stille (Pacifische) Oceaan",["de Atlantische Oceaan","de Indische Oceaan"],"Op je kaart staat ‘Pacifische Oceaan’."],
+["Tussen welke werelddelen ligt de Atlantische Oceaan?","Amerika en Europa/Afrika",["Azië en Oceanië","Afrika en Oceanië"],"Kijk op de wereldkaart: links Amerika, rechts Europa en Afrika."],
+["Welk werelddeel heeft 0 inwoners?","Antarctica",["Oceanië","Europa","Noord-Amerika"],"Het is daar te koud om te wonen."],
+["Welk werelddeel heeft de grootste oppervlakte?","Azië",["Afrika","Noord-Amerika","Europa"],"Azië: 44 579 000 km²."],
+["Is de aardas echt?","nee, het is een denkbeeldige as",["ja, het is een ijzeren staaf","ja, je kan ze zien vanuit de ruimte"],"De aardas bestaat alleen in ons hoofd."],
+["Hoe lang duurt één omwenteling van de aarde rond haar as?","ongeveer 24 uur",["ongeveer 12 uur","ongeveer 1 week","ongeveer 365 dagen"],"Precies: 23 uur, 56 minuten en 4 seconden."],
+["Hoe noem je de uiteinden van de aardas?","de polen",["de evenaars","de meridianen"],"Noordpool boven, zuidpool onder."],
+["Wat ligt bovenaan de aardas?","de noordpool",["de zuidpool","de evenaar"],"Je schrijft het als NP."],
+["Hoe heet de lijn precies tussen de noord- en de zuidpool?","de evenaar",["de 0-meridiaan","de aardas","de keerkring"],"De evenaar verdeelt de aarde in twee gelijke delen."],
+["In welke halfronden verdeelt de evenaar de aarde?","noordelijk en zuidelijk halfrond",["oostelijk en westelijk halfrond","landhalfrond en waterhalfrond"],"Boven de evenaar noord, eronder zuid."],
+["Hoe heet een lijn die van de noordpool naar de zuidpool loopt?","een meridiaan",["een evenaar","een aardas","een keerkring"],"Er zijn veel meridianen."],
+["Door welke plaats loopt de 0-meridiaan?","Greenwich (bij Londen)",["Brussel","Parijs","New York"],"Daarom heet hij ook de meridiaan van Greenwich."],
+["In welke halfronden verdeelt de 0-meridiaan de aarde?","oostelijk en westelijk halfrond",["noordelijk en zuidelijk halfrond","landhalfrond en waterhalfrond"],"Rechts oost, links west."],
+["Door welke werelddelen loopt de 0-meridiaan?","Europa, Afrika en Antarctica",["Zuid-Amerika, Afrika en Azië","Noord-Amerika en Zuid-Amerika","Azië en Oceanië"],"Volg de gele verticale lijn op je kaart."],
+["Door welke werelddelen loopt de evenaar?","Zuid-Amerika, Afrika en Azië",["Europa, Afrika en Antarctica","Noord-Amerika en Europa","Europa en Azië"],"Volg de gele horizontale lijn op je kaart."],
+["Een plaats boven de evenaar ligt op ...","noorderbreedte",["zuiderbreedte","oosterlengte","westerlengte"],"Breedte = boven of onder de evenaar."],
+["Een plaats rechts (oost) van de 0-meridiaan ligt op ...","oosterlengte",["westerlengte","noorderbreedte","zuiderbreedte"],"Lengte = links of rechts van de 0-meridiaan."],
+["In welke halfronden ligt België?","noordelijk en oostelijk halfrond",["noordelijk en westelijk halfrond","zuidelijk en oostelijk halfrond"],"België ligt boven de evenaar en net rechts van de 0-meridiaan."],
+["Waar komt de zon 's morgens op?","in het oosten",["in het westen","in het noorden","in het zuiden"],"De aarde draait van west naar oost."],
+["Waar gaat de zon 's avonds onder?","in het westen",["in het oosten","in het noorden","in het zuiden"],"Op = oost, onder = west."],
+["Hoe meer naar het oosten op de aardbol, hoe ... het is.","later",["vroeger"],"In Japan is het al avond als het bij ons middag is."],
+["Hoe meer naar het westen op de aardbol, hoe ... het is.","vroeger",["later"],"In Amerika slapen ze nog als wij al op school zijn."],
+["Hoeveel mensen leven er ongeveer op de wereld?","meer dan 7 miljard",["ongeveer 7 miljoen","ongeveer 700 000","meer dan 70 miljard"],"Een miljard is duizend miljoen."],
+["Hoeveel mensen komen er elke dag ongeveer bij?","ongeveer 209 000",["ongeveer 209","ongeveer 2 000","ongeveer 2 miljard"],"Dat is meer dan een grote stad per dag."],
+["Waar groeit de bevolking het traagst?","in Europa en Noord-Amerika",["in Azië en Afrika","in Zuid-Amerika en Oceanië"],"In Azië en Afrika groeit ze het snelst."],
+["Waar groeit de bevolking het snelst?","in Azië en Afrika",["in Europa en Noord-Amerika","in Antarctica"],"In Europa en Noord-Amerika groeit ze het traagst."],
+["Op welk halfrond wonen de meeste mensen?","het noordelijk halfrond",["het zuidelijk halfrond","het waterhalfrond"],"Daar is ook het meeste leefruimte."],
+["Welk deel van de wereldbevolking woont in Azië?","bijna 6/10",["ongeveer 1/10","ongeveer 1/2","bijna alles"],"Azië heeft meer dan 4 miljard inwoners."],
+["Welk land heeft meer dan 1,3 miljard inwoners?","China",["België","Japan","Brazilië"],"India heeft er meer dan 1,1 miljard."],
+["Wat betekent bevolkingsdichtheid?","hoeveel mensen er op 1 km² wonen",["hoeveel mensen er in totaal wonen","hoe groot een land is"],"Je zegt: inwoners per km²."],
+["Hoe bereken je de bevolkingsdichtheid?","inwoners ÷ oppervlakte",["oppervlakte ÷ inwoners","inwoners × oppervlakte","inwoners + oppervlakte"],"Bijvoorbeeld 732 759 000 ÷ 9 938 000 ≈ 74 per km² in Europa."],
+["Waar wonen weinig of geen mensen?","in woestijnen en poolstreken",["in steden","in miljoenensteden"],"Ook oerwouden, graslanden en bergen zijn dun bevolkt."],
+["Welke dingen spelen een rol bij waar mensen wonen?","klimaat, bodem en reliëf",["de kleur van de zee","de naam van het land"],"Ook werk en verkeer zijn belangrijk."],
+["Mensen in dunbevolkte streken leiden vaak een ... bestaan.","zwervend",["rijk","stedelijk"],"Ze trekken rond, zoals nomaden."],
+["Hoe noem je een stad met meer dan een miljoen inwoners?","een miljoenenstad",["een hoofdstad","een wereldstad"],"Het woord zegt het al."],
+["Welke stad heeft meer inwoners dan heel België?","Tokyo",["Brussel","Antwerpen","Gent"],"Tokyo en New York zijn ongeveer 80 km breed."]
+];
+
+const J=(q,ok,u)=>["Juist of fout? "+q,ok?"juist":"fout",[ok?"fout":"juist"],u];
+Q.push(
+J("De aarde heeft de vorm van een bol.",1,"De aarde is rond, zoals een bal."),
+J("Er is meer land dan water op aarde.",0,"Er is 3 keer meer water dan land."),
+J("De aardas is een echte as van ijzer.",0,"De aardas is denkbeeldig."),
+J("Eén omwenteling van de aarde duurt precies 24 uur.",0,"Precies is het 23 uur, 56 minuten en 4 seconden. Ongeveer 24 uur dus."),
+J("De evenaar verdeelt de aarde in een oostelijk en een westelijk halfrond.",0,"De evenaar maakt noord en zuid. De 0-meridiaan maakt oost en west."),
+J("De 0-meridiaan loopt door Greenwich bij Londen.",1,"Daarom heet hij ook de meridiaan van Greenwich."),
+J("De noordpool ligt onderaan de aardas.",0,"De noordpool ligt bovenaan, de zuidpool onderaan."),
+J("Europa ligt in het midden van het landhalfrond.",1,"Geen ander werelddeel ligt zo dicht bij Azië en Amerika."),
+J("Europa en Azië vormen samen één groot vasteland.",1,"Ze grenzen aan elkaar in het oosten en zuidoosten van Europa."),
+J("Europa is het grootste werelddeel.",0,"Azië is het grootst. Europa is maar 1/29 van het land."),
+J("In Antarctica wonen meer dan een miljoen mensen.",0,"Antarctica heeft 0 inwoners."),
+J("De Noordelijke IJszee mag je als oceaan beschouwen.",1,"De Zuidelijke IJszee ook."),
+J("De zon komt op in het westen.",0,"De zon komt op in het oosten en gaat onder in het westen."),
+J("Hoe meer naar het oosten, hoe later het is.",1,"In Japan is het al later dan bij ons."),
+J("De wereldbevolking is gelijk verdeeld over de aarde.",0,"Ze is heel ongelijk verdeeld."),
+J("In Azië en Afrika groeit de bevolking het snelst.",1,"In Europa en Noord-Amerika het traagst."),
+J("Op het zuidelijk halfrond wonen de meeste mensen.",0,"Op het noordelijk halfrond wonen de meeste mensen."),
+J("India heeft meer dan 1,1 miljard inwoners.",1,"En China meer dan 1,3 miljard."),
+J("In woestijnen wonen heel veel mensen.",0,"Woestijnen zijn dun of niet bevolkt."),
+J("Tokyo heeft meer inwoners dan België.",1,"New York ook!"),
+J("Een meridiaan loopt van de noordpool naar de zuidpool.",1,"Er zijn heel veel meridianen."),
+J("Plaatsen onder de evenaar liggen op noorderbreedte.",0,"Onder de evenaar is zuiderbreedte."),
+J("België ligt op het noordelijk halfrond.",1,"België ligt boven de evenaar."),
+J("België ligt op het westelijk halfrond.",0,"België ligt net rechts van de 0-meridiaan, dus op het oostelijk halfrond."),
+J("Op aarde is er ongeveer 3 keer meer water dan land.",1,"¾ water en ¼ land."),
+J("Steeds meer mensen gaan in steden wonen.",1,"Zo ontstaan miljoenensteden."),
+J("Het klimaat speelt geen rol bij waar mensen wonen.",0,"Klimaat, bodem, reliëf, werk en verkeer spelen allemaal een rol."),
+J("Afrika heeft meer inwoners dan Azië.",0,"Azië heeft er meer dan 4 miljard, Afrika ongeveer 1 miljard."),
+J("Oceanië heeft de minste inwoners van alle bewoonde werelddelen.",1,"Ongeveer 36 miljoen."),
+J("Noord-Amerika heeft meer inwoners dan Zuid-Amerika.",0,"Zuid-Amerika: ongeveer 589 miljoen, Noord-Amerika: ongeveer 352 miljoen."),
+J("De Middellandse Zee is een oceaan.",0,"Het is een zee."),
+J("De wereldbol is de beste manier om de aarde af te beelden.",1,"Een bol is rond zoals de aarde."),
+["Typ: door welke plaats bij Londen loopt de 0-meridiaan?","Greenwich",[],"De meridiaan van Greenwich."],
+["Typ: welk werelddeel ligt het meest zuidelijk?","Antarctica",[],"Daar ligt ook de zuidpool."],
+["Typ: welk werelddeel heeft de meeste inwoners?","Azië|azie",[],"Meer dan 4 miljard mensen."],
+["Typ: welk werelddeel heeft de kleinste oppervlakte?","Oceanië|oceanie",[],"7 687 000 km²."],
+["Typ: welke oceaan ligt tussen Afrika en Oceanië (Australië)?","Indische Oceaan|indische",[],"Rechts van Afrika."],
+["Typ: welke oceaan ligt tussen Amerika en Europa?","Atlantische Oceaan|atlantische",[],"Links van Europa en Afrika."],
+["Typ: welke oceaan is de grootste?","Grote Oceaan|grote|stille oceaan|stille|pacifische oceaan|pacifische",[],"De Grote of Stille Oceaan."],
+["Typ: welke lijn verdeelt de aarde in een noordelijk en een zuidelijk halfrond?","evenaar|de evenaar",[],"De rode lijn op je kaart."],
+["Typ de afkorting voor de noordpool.","NP",[],"NP = noordpool, ZP = zuidpool."],
+["Typ de afkorting voor de zuidpool.","ZP",[],"NP = noordpool, ZP = zuidpool."],
+["Typ: in welke windrichting gaat de zon onder?","westen|west|het westen",[],"Op in het oosten, onder in het westen."],
+["Typ: in welke windrichting komt de zon op?","oosten|oost|het oosten",[],"Op in het oosten, onder in het westen."],
+["Typ: welk land in Azië heeft meer dan 1,3 miljard inwoners?","China",[],"China, en India meer dan 1,1 miljard."],
+["Typ: welk land in Azië heeft meer dan 1,1 miljard inwoners?","India",[],"India, en China meer dan 1,3 miljard."],
+["Typ: hoe heet een stad met meer dan een miljoen inwoners?","miljoenenstad|miljoenensteden|een miljoenenstad",[],"Bijvoorbeeld Tokyo en New York."],
+["Typ: hoeveel km is het van het middelpunt van de aarde tot het oppervlak? (alleen het getal)","6372|6372km",[],"6 372 km."],
+["Typ: welk deel van de aarde is land? Schrijf als breuk, bv. 1/2","1/4",[],"¼ land, ¾ water."],
+["Typ: welk deel van de aarde is water? Schrijf als breuk, bv. 1/2","3/4",[],"¼ land, ¾ water."],
+["Typ: hoe heet het halfrond met het meeste water?","waterhalfrond|het waterhalfrond",[],"Het andere is het landhalfrond."],
+["Typ: hoe heet het halfrond met het meeste land?","landhalfrond|het landhalfrond",[],"Europa ligt in het midden ervan."],
+["Typ: de meridiaan door Greenwich is de ...-meridiaan. Typ het getal.","0|nul",[],"De 0-meridiaan of nulmeridiaan."],
+["Typ: onder de evenaar ligt het ... halfrond.","zuidelijk|zuidelijke|zuid",[],"Boven noordelijk, onder zuidelijk."],
+["Typ: hoe heet de denkbeeldige as waar de aarde rond draait?","aardas|de aardas",[],"De aardas."],
+["Typ: welk werelddeel grenst in het oosten aan Europa?","Azië|azie",[],"Samen één groot vasteland."],
+["Typ: welke stad in Amerika is ook 80 km breed en heeft meer inwoners dan België?","New York|newyork",[],"New York, en in Azië Tokyo."],
+["Typ: hoeveel oceanen zijn er als je de twee IJszeeën meetelt?","5|vijf",[],"Atlantische, Grote, Indische, Noordelijke IJszee en Zuidelijke IJszee."],
+["Typ: hoeveel mensen komen er elke dag ongeveer bij? (alleen het getal)","209000|209 000",[],"Ongeveer 209 000."],
+["Typ: welk deel van de wereldbevolking woont in Azië? Schrijf als breuk.","6/10|3/5",[],"Bijna 6/10."],
+["Typ: welk werelddeel heeft 0 inwoners?","Antarctica",[],"Te koud om te wonen."],
+["Wat is GEEN reden waarom ergens weinig mensen wonen?","er is veel werk",["het is er heel koud","het is er heel droog","er zijn hoge bergen"],"Waar veel werk is, komen juist veel mensen wonen."],
+["Welk werelddeel heeft ongeveer 1 miljard inwoners?","Afrika",["Europa","Oceanië","Noord-Amerika"],"Afrika: 1 033 043 000."],
+["Welk werelddeel heeft ongeveer 733 miljoen inwoners?","Europa",["Afrika","Azië","Oceanië"],"Europa: 732 759 000."],
+["Welk werelddeel heeft per km² de meeste inwoners?","Azië",["Europa","Afrika","Oceanië"],"Azië: ongeveer 93 per km². Europa: ongeveer 74."],
+["Welk bewoond werelddeel heeft per km² de minste inwoners?","Oceanië",["Europa","Azië","Afrika"],"Oceanië: ongeveer 5 per km²."],
+["Hoeveel inwoners per km² heeft Europa ongeveer?","74",["7","740","7 400"],"732 759 000 ÷ 9 938 000 ≈ 74."],
+["Welke som maak je voor de bevolkingsdichtheid van Afrika?","1 033 043 000 ÷ 30 065 000",["30 065 000 ÷ 1 033 043 000","1 033 043 000 × 30 065 000"],"Inwoners gedeeld door oppervlakte."],
+["Wat staat op een kaart altijd boven?","het noorden",["het zuiden","het oosten","het westen"],"Noord boven, zuid onder, oost rechts, west links."],
+["Wat staat op een kaart rechts?","het oosten",["het westen","het noorden","het zuiden"],"Noord boven, zuid onder, oost rechts, west links."],
+["Wat staat op een kaart links?","het westen",["het oosten","het noorden","het zuiden"],"Noord boven, zuid onder, oost rechts, west links."],
+["Op welk werelddeel ligt de zuidpool?","Antarctica",["Oceanië","Zuid-Amerika","Afrika"],"Antarctica ligt helemaal onderaan."],
+["Welk werelddeel ligt links bovenaan op de wereldkaart?","Noord-Amerika",["Zuid-Amerika","Europa","Azië"],"Nummer 1 op je kaart."],
+["Welk werelddeel ligt onder Noord-Amerika?","Zuid-Amerika",["Afrika","Oceanië","Antarctica"],"Nummer 2 op je kaart."],
+["Welk werelddeel ligt onder Europa?","Afrika",["Azië","Zuid-Amerika","Oceanië"],"Nummer 4 op je kaart."],
+["Welk werelddeel ligt rechtsonder op de kaart, met Australië?","Oceanië",["Azië","Antarctica","Afrika"],"Nummer 6 op je kaart."],
+["Welk werelddeel is het grootste op de kaart, rechts van Europa?","Azië",["Afrika","Oceanië","Noord-Amerika"],"Nummer 5 op je kaart."],
+["Welke oceaan ligt links van Zuid-Amerika?","de Grote Oceaan",["de Atlantische Oceaan","de Indische Oceaan"],"De Grote Oceaan ligt aan beide kanten van de kaart (B)."],
+["Welke oceaan ligt rechts van Afrika?","de Indische Oceaan",["de Atlantische Oceaan","de Grote Oceaan"],"Letter C op je kaart."],
+["Welke oceaan ligt helemaal bovenaan, rond de noordpool?","de Noordelijke IJszee",["de Zuidelijke IJszee","de Atlantische Oceaan"],"Letter D op je kaart."],
+["Welke oceaan ligt helemaal onderaan, rond Antarctica?","de Zuidelijke IJszee",["de Noordelijke IJszee","de Indische Oceaan"],"Letter E op je kaart."],
+["Hoe breed zijn Tokyo en New York ongeveer?","80 km",["8 km","800 km","8 000 km"],"Een diameter van 80 km."],
+["Waar wonen steeds meer mensen?","in steden",["in woestijnen","op de polen","in oerwouden"],"Steden worden alsmaar groter."],
+["Welke streken zijn dun of niet bevolkt?","poolstreken, woestijnen en oerwouden",["steden en dorpen","miljoenensteden"],"Ook graslanden en bergketens."],
+["Wat betekent ‘denkbeeldig’?","het bestaat niet echt, je stelt het je voor",["het is heel groot","het is van ijzer"],"Zoals de aardas en de evenaar."],
+["Welke lijn verdeelt de aarde in twee GELIJKE delen: noord en zuid?","de evenaar",["de 0-meridiaan","de keerkring"],"Precies tussen de polen."],
+["In welk halfrond ligt Zuid-Amerika vooral?","het zuidelijk halfrond",["het noordelijk halfrond","het oostelijk halfrond"],"Alleen het bovenste stukje ligt boven de evenaar."],
+["In welk halfrond ligt Noord-Amerika?","het westelijk halfrond",["het oostelijk halfrond"],"Links van de 0-meridiaan."],
+["In welk halfrond ligt Azië?","het oostelijk halfrond",["het westelijk halfrond"],"Rechts van de 0-meridiaan."],
+["Als het bij ons middag is, is het in Japan (ver naar het oosten) ...","later, al avond",["vroeger, nog nacht","even laat"],"Hoe meer naar het oosten, hoe later."],
+["Als het bij ons middag is, is het in Amerika (ver naar het westen) ...","vroeger, nog ochtend of nacht",["later, al avond","even laat"],"Hoe meer naar het westen, hoe vroeger."],
+["Welk werelddeel heeft de grootste oppervlakte na Azië?","Afrika",["Noord-Amerika","Europa","Antarctica"],"Afrika: 30 065 000 km²."]
+);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mode='leer',queue=[],pos=0,score=0,mastered=0,fails=0,wrongs=[],done=false;
+const ansOk=(a,v)=>a.split('|').some(x=>norm(x)===v);
+const shown=a=>a.split('|')[0];
+function menu(){
+  const sv=store.get('wereldLeer'),bt=store.get('wereldToets')||0,el=$('#quiz');
+  el.innerHTML=`<h2 style="font-size:30px">Kies hoe je oefent</h2><p class="muted">Er zijn ${Q.length} vragen.</p><div class="opts" style="margin-top:14px">
+  ${sv&&sv.queue&&sv.queue.length?`<button class="opt" id="mCont"><b>Verder met Alles leren</b><br><span class="muted">${sv.mastered} van ${Q.length} gekend, nog ${sv.queue.length} te gaan</span></button>`:''}
+  <button class="opt" id="mLeer"><b>Alles leren</b> (begin hier)<br><span class="muted">Alle ${Q.length} vragen. Fout? Dan komt de vraag terug tot je ze kent. Je voortgang wordt bewaard.</span></button>
+  <button class="opt" id="mToets"><b>Proeftoets</b><br><span class="muted">30 vragen met een punt op 30${bt?` · beste: ${bt}/30`:''}</span></button>
+  <button class="opt" id="mSnel"><b>Snelle ronde</b><br><span class="muted">10 vragen</span></button></div>`;
+  if($('#mCont'))$('#mCont').onclick=()=>{mode='leer';queue=sv.queue.filter(i=>Q[i]);pos=0;mastered=sv.mastered;fails=sv.fails||0;wrongs=[];score=0;renderQ()};
+  $('#mLeer').onclick=()=>{mode='leer';queue=shuffle(Q.map((q,i)=>i));pos=0;mastered=0;fails=0;wrongs=[];score=0;renderQ()};
+  $('#mToets').onclick=()=>{mode='toets';queue=shuffle(Q.map((q,i)=>i)).slice(0,30);pos=0;score=0;wrongs=[];renderQ()};
+  $('#mSnel').onclick=()=>{mode='snel';queue=shuffle(Q.map((q,i)=>i)).slice(0,10);pos=0;score=0;wrongs=[];renderQ()};
+}
+function renderQ(){
+  const el=$('#quiz');done=false;
+  if(pos>=queue.length){
+    const back='<div class="row" style="margin-top:16px"><button class="btn" id="again">Terug naar het menu</button><button class="btn alt" id="toLeer">Naar de leerstof</button></div>';
+    if(mode==='leer'){store.set('wereldLeer',null);el.innerHTML=`<p class="muted">Klaar!</p><div class="big">${Q.length}/${Q.length}</div><p class="q">Je kent alle ${Q.length} vragen! Je had onderweg ${fails} keer fout. Probeer nu de proeftoets.</p>`+back}
+    else{const n=queue.length;if(mode==='toets'&&score>(store.get('wereldToets')||0))store.set('wereldToets',score);
+      const msg=score>=n*.9?'Super! Jij bent klaar voor de toets.':score>=n*.7?'Goed gedaan! Leer de foute nog eens.':score>=n*.5?'Al aardig. Doe eerst Alles leren.':'Oefenen maar! Begin met Alles leren.';
+      el.innerHTML=`<p class="muted">Klaar!</p><div class="big">${score}/${n}</div><p class="q">${msg}</p>${wrongs.length?`<h3 style="font-size:22px;margin:18px 0 8px">Deze moet je nog leren</h3><ul>${wrongs.map(i=>`<li>${esc(Q[i][0])} <b>${esc(shown(Q[i][1]))}</b></li>`).join('')}</ul>`:''}`+back}
+    $('#again').onclick=menu;$('#toLeer').onclick=()=>show('leer');return}
+  const id=queue[pos],[q,a,f]=Q[id];
+  const info=mode==='leer'?`Gekend: ${mastered} van ${Q.length} · nog ${queue.length-pos} in de rij`:`Vraag ${pos+1} van ${queue.length} · ${score} juist`;
+  const pct=mode==='leer'?mastered/Q.length*100:pos/queue.length*100;
+  const head=`<div class="row"><span class="muted">${info}</span><div class="bar"><i style="width:${pct}%"></i></div><button class="btn alt" id="stop" style="min-height:36px;padding:6px 14px;font-size:15px">Menu</button></div><p class="q">${esc(q)}</p>`;
+  if(f.length){
+    el.innerHTML=head+`<div class="opts">${(a==='juist'||a==='fout'?['juist','fout']:shuffle([a,...f])).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="qfb"></div>`;
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;const ok=b.dataset.o===a;el.querySelectorAll('.opt').forEach(x=>{if(x.dataset.o===a)x.classList.add('good')});if(!ok)b.classList.add('wrong');answer(ok)});
+  }else{
+    el.innerHTML=head+`<form class="row" id="qf"><input type="text" id="qin" autocomplete="off" placeholder="Typ je antwoord" aria-label="Jouw antwoord"><button class="btn">Controleer</button></form><div id="qfb"></div>`;
+    $('#qin').focus();
+    $('#qf').onsubmit=e=>{e.preventDefault();if(done)return;const v=norm($('#qin').value);if(!v)return;answer(ansOk(a,v))};
+  }
+  $('#stop').onclick=menu;
+}
+function answer(ok){
+  done=true;const id=queue[pos],[,a,,u]=Q[id];
+  if(ok){score++;if(mode==='leer')mastered++}
+  else{wrongs.push(id);if(mode==='leer'){fails++;queue.splice(Math.min(pos+4,queue.length),0,id)}}
+  if(mode==='leer')store.set('wereldLeer',{queue:queue.slice(pos+1),mastered,fails});
+  $('#qfb').innerHTML=`<div class="fb ${ok?'good':'wrong'}">${ok?'Juist!':'Niet juist. Het antwoord is: '+esc(shown(a))}<span>${esc(u)}${!ok&&mode==='leer'?' Deze vraag komt straks terug.':''}</span></div><div class="row" style="margin-top:14px"><button class="btn" id="nx">Volgende vraag</button></div>`;
+  const nx=$('#nx');nx.focus();nx.onclick=()=>{pos++;renderQ()};
+}
+menu();
+
+/* ---------- KLIK OP DE BOL ---------- */
+const C=150,R=118,EQ=24,MER=38;
+const eqY=x=>C+EQ*Math.sqrt(Math.max(0,1-((x-C)/R)**2));
+const merX=y=>C-MER*Math.sqrt(Math.max(0,1-((y-C)/R)**2));
+const svg=$('#globe');
+function drawGlobe(hl){
+  const ns=[];for(let a=0;a<=180;a+=6){const t=a*Math.PI/180;ns.push([C+R*Math.cos(t),C+EQ*Math.sin(t)])}
+  const front='M'+ns.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
+  const ms=[];for(let a=-90;a<=90;a+=6){const t=a*Math.PI/180;ms.push([C-MER*Math.cos(t),C+R*Math.sin(t)])}
+  const mer='M'+ms.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L');
+  const hlShape={
+    noord:`<path d="M${C-R} ${C} A${R} ${R} 0 0 1 ${C+R} ${C} ${front.replace('M','L').split('L').slice(1).reverse().map(p=>'L'+p).join('')}Z"/>`,
+    zuid:`<path d="M${C-R} ${C} A${R} ${R} 0 0 0 ${C+R} ${C} ${front.replace('M','L').split('L').slice(1).reverse().map(p=>'L'+p).join('')}Z"/>`,
+    oost:`<path d="M${C} ${C-R} A${R} ${R} 0 0 1 ${C} ${C+R} ${mer.replace('M','L').split('L').slice(1).reverse().map(p=>'L'+p).join('')}Z"/>`,
+    west:`<path d="M${C} ${C-R} A${R} ${R} 0 0 0 ${C} ${C+R} ${mer.replace('M','L').split('L').slice(1).reverse().map(p=>'L'+p).join('')}Z"/>`
+  }[hl]||'';
+  const glow=hl==='evenaar'?`<path d="${front}" fill="none" stroke="var(--hl)" stroke-width="10" stroke-linecap="round"/>`:hl==='meridiaan'?`<path d="${mer}" fill="none" stroke="var(--hl)" stroke-width="10" stroke-linecap="round"/>`:hl==='np'?`<circle cx="${C}" cy="${C-R}" r="14" fill="var(--hl)"/>`:hl==='zp'?`<circle cx="${C}" cy="${C+R}" r="14" fill="var(--hl)"/>`:'';
+  svg.innerHTML=`<defs><radialGradient id="sea" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#5aa6f5"/><stop offset="1" stop-color="#1557a8"/></radialGradient><clipPath id="cl"><circle cx="${C}" cy="${C}" r="${R}"/></clipPath></defs>
+  <line x1="${C+8}" y1="${C-R-22}" x2="${C-8}" y2="${C+R+22}" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 4" transform="rotate(0)"/>
+  <circle cx="${C}" cy="${C}" r="${R}" fill="url(#sea)"/>
+  <g clip-path="url(#cl)" fill="#e9cf8e" stroke="#c9a75e" stroke-width="1">
+    <path d="M70 70 q30 -25 60 -10 q15 25 -5 45 q-20 10 -15 35 q-25 5 -35 -20 q-15 -25 -5 -50z"/>
+    <path d="M110 160 q25 -5 30 20 q5 30 -15 60 q-15 -5 -20 -35 q-10 -25 5 -45z"/>
+    <path d="M165 75 q30 -15 70 0 q25 20 20 45 q-25 10 -45 0 q-10 15 -5 40 q-15 40 -35 30 q-15 -30 -10 -60 q-15 -20 5 -55z"/>
+    <path d="M225 190 q25 -5 32 15 q-8 18 -28 12 q-12 -12 -4 -27z"/>
+  </g>
+  <g fill="var(--hl)" opacity=".55" clip-path="url(#cl)">${hlShape}</g>
+  <path d="M${C-R} ${C} A${R} ${EQ} 0 0 1 ${C+R} ${C}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="${front}" fill="none" stroke="#e63b2e" stroke-width="3"/>
+  <path d="${mer}" fill="none" stroke="#1fa85a" stroke-width="3"/>
+  ${glow}
+  <circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="${C}" cy="${C-R}" r="5" fill="var(--ink)"/><circle cx="${C}" cy="${C+R}" r="5" fill="var(--ink)"/>
+  <text x="16" y="24" font-size="13" fill="var(--soft)" font-family="Nunito">N ↑</text>`;
+}
+const BASE=([
+ ['np','Klik op de noordpool','De noordpool ligt bovenaan de aardas.'],
+ ['zp','Klik op de zuidpool','De zuidpool ligt onderaan de aardas.'],
+ ['evenaar','Klik op de evenaar','De evenaar ligt precies tussen de noord- en de zuidpool (de rode lijn).'],
+ ['meridiaan','Klik op de 0-meridiaan','De 0-meridiaan loopt van pool naar pool door Greenwich (de groene lijn).'],
+ ['noord','Klik op het noordelijk halfrond','Alles boven de evenaar.'],
+ ['zuid','Klik op het zuidelijk halfrond','Alles onder de evenaar.'],
+ ['oost','Klik op het oostelijk halfrond','Alles rechts van de 0-meridiaan.'],
+ ['west','Klik op het westelijk halfrond','Alles links van de 0-meridiaan.']
+]);
+let B=shuffle([...BASE,...BASE,...BASE]);let bFails=0;
+let bi=0,bScore=0,bDone=false;
+function renderB(){
+  bDone=false;drawGlobe('');$('#bolFb').innerHTML='';$('#bolNext').hidden=true;
+  $('#bolBar').style.width=(bi/B.length*100)+'%';
+  if(bi>=B.length){$('#bolNr').textContent='Klaar!';$('#bolQ').textContent=`Klaar! Je had ${bFails} keer fout. Nog een keer?`;return}
+  $('#bolNr').textContent=`${bi+1} van ${B.length} · ${bScore} juist`;$('#bolQ').textContent=B[bi][1];
+}
+function hit(x,y){
+  const d=Math.hypot(x-C,y-C);
+  if(Math.hypot(x-C,y-(C-R))<16)return'np';
+  if(Math.hypot(x-C,y-(C+R))<16)return'zp';
+  if(d>R+6)return null;
+  const onEq=Math.abs(y-eqY(x))<9,onMer=Math.abs(x-merX(y))<9;
+  return{onEq,onMer,noord:y<eqY(x),oost:x>merX(y)};
+}
+svg.addEventListener('click',e=>{
+  if(bDone||bi>=B.length)return;
+  const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());
+  const h=hit(q.x,q.y);if(!h)return;
+  const t=B[bi][0];let ok;
+  if(t==='np'||t==='zp')ok=h===t;
+  else if(typeof h==='string')ok=false;
+  else if(t==='evenaar')ok=h.onEq;
+  else if(t==='meridiaan')ok=h.onMer;
+  else if(t==='noord')ok=h.noord&&!h.onEq;
+  else if(t==='zuid')ok=!h.noord&&!h.onEq;
+  else if(t==='oost')ok=h.oost&&!h.onMer;
+  else ok=!h.oost&&!h.onMer;
+  bDone=true;if(ok)bScore++;else{bFails++;B.splice(Math.min(bi+3,B.length),0,B[bi])}drawGlobe(t);
+  $('#bolFb').innerHTML=`<div class="fb ${ok?'good':'wrong'}">${ok?'Juist!':'Niet juist. Kijk naar het gele deel. Deze komt straks terug.'}<span>${esc(B[bi][2])}</span></div>`;
+  $('#bolNext').hidden=false;$('#bolNext').textContent=bi+1<B.length?'Volgende':'Bekijk je score';
+});
+$('#bolNext').onclick=()=>{bi++;renderB()};
+$('#bolReset').onclick=()=>{B=shuffle([...BASE,...BASE,...BASE]);bi=0;bScore=0;bFails=0;renderB()};
+renderB();
+
+/* ---------- FLITSKAARTEN ---------- */
+let F=[
+['wereldbol of globe','De beste manier om de aarde af te beelden.'],
+['landhalfrond','Het halfrond met de meeste landmassa. Europa ligt in het midden.'],
+['waterhalfrond','Het halfrond met het meeste water.'],
+['continent','Een ander woord voor werelddeel. Er zijn er 7.'],
+['oceaan','Een heel grote watermassa. Bv. de Atlantische, Indische en Grote Oceaan.'],
+['aardas','Een denkbeeldige as waar de aarde rond draait (± 24 uur).'],
+['polen','De uiteinden van de aardas: noordpool (NP) en zuidpool (ZP).'],
+['evenaar','De lijn precies tussen noord- en zuidpool. Verdeelt de aarde in noordelijk en zuidelijk halfrond.'],
+['meridiaan','Een lijn die van de noordpool naar de zuidpool loopt.'],
+['0-meridiaan','De meridiaan door Greenwich (bij Londen). Verdeelt de aarde in oostelijk en westelijk halfrond.'],
+['noorderbreedte / zuiderbreedte','Boven / onder de evenaar.'],
+['oosterlengte / westerlengte','Rechts / links van de 0-meridiaan.'],
+['oosten','Waar de zon ’s morgens opkomt.'],
+['westen','Waar de zon ’s avonds ondergaat.'],
+['bevolkingsdichtheid','Hoeveel mensen er op 1 km² wonen: inwoners ÷ oppervlakte.'],
+['miljoenenstad','Een stad met meer dan een miljoen inwoners, zoals Tokyo of New York.'],
+['zwervend bestaan','Rondtrekken zonder vaste woonplaats, zoals in woestijnen of poolstreken.'],
+['6 372 km','De afstand van het middelpunt van de aarde tot het aardoppervlak.'],
+['¾ en ¼','¾ van de aarde is water, ¼ is land.'],
+['1/29','Zo klein is Europa vergeleken met al het land op aarde.'],
+['meer dan 7 miljard','Zoveel mensen wonen er op de wereld.'],
+['209 000','Zoveel mensen komen er elke dag ongeveer bij.'],
+['6/10','Bijna zoveel van de wereldbevolking woont in Azië.']
+];
+let fi=0,flip=false;
+function renderF(){const [a,b]=F[fi];const fc=$('#fc');fc.classList.toggle('back',flip);fc.innerHTML=flip?`<div><b style="font-size:clamp(20px,3vw,28px)">${esc(b)}</b><small>${esc(a)}</small></div>`:`<div><b>${esc(a)}</b><small>Wat betekent dit?</small></div>`;$('#fcNr').textContent=`Kaart ${fi+1} van ${F.length}`}
+$('#fc').onclick=()=>{flip=!flip;renderF()};
+$('#fc').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip=!flip;renderF()}};
+$('#fcNext').onclick=()=>{fi=(fi+1)%F.length;flip=false;renderF()};
+$('#fcPrev').onclick=()=>{fi=(fi-1+F.length)%F.length;flip=false;renderF()};
+$('#fcMix').onclick=()=>{F=shuffle(F);fi=0;flip=false;renderF()};
+renderF();
+
+/* ---------- REKENEN ---------- */
+const T=[['Europa',9938000,732759000],['Afrika',30065000,1033043000],['Noord-Amerika',24256000,351659000],['Zuid-Amerika',17819000,588649000],['Azië',44579000,4166741000],['Oceanië',7687000,35838000],['Antarctica',13209000,0]];
+const fmt=n=>n.toLocaleString('nl-BE');
+const solved=new Set();let ri=0;
+function renderTab(){$('#tab').innerHTML=`<thead><tr><th>Werelddeel</th><th>Oppervlakte (km²)</th><th>Inwoners</th><th>per km²</th></tr></thead><tbody>${T.map(([n,o,i])=>`<tr><td>${esc(n)}</td><td>${fmt(o)}</td><td>${fmt(i)}</td><td>${solved.has(n)?'<b>'+Math.round(i/o)+'</b>':'?'}</td></tr>`).join('')}</tbody>`}
+function renderR(){const [n,o,i]=T[ri];$('#rkQ').textContent=`Hoeveel inwoners per km² heeft ${n}?`;$('#rkData').innerHTML=`<b>${fmt(i)}</b> inwoners ÷ <b>${fmt(o)}</b> km²`;$('#rkIn').value='';$('#rkFb').innerHTML=''}
+$('#rkForm').onsubmit=e=>{e.preventDefault();const v=parseFloat($('#rkIn').value.replace(',','.'));if(isNaN(v))return;const [n,o,i]=T[ri];const r=i/o;const ok=Math.abs(v-r)<=1;
+  if(ok){solved.add(n);renderTab()}
+  $('#rkFb').innerHTML=`<div class="fb ${ok?'good':'wrong'}">${ok?'Juist!':'Nog niet.'}<span>${fmt(i)} ÷ ${fmt(o)} = ${r.toFixed(1).replace('.',',')} → ongeveer <b>${Math.round(r)}</b> inwoners per km².${n==='Antarctica'?' Er wonen geen mensen, dus 0.':''}</span></div>`};
+$('#rkNext').onclick=()=>{const left=T.map((t,k)=>k).filter(k=>!solved.has(T[k][0])&&k!==ri);ri=left.length?left[Math.floor(Math.random()*left.length)]:(ri+1)%T.length;renderR()};
+renderTab();renderR();
+}
+</script>
+
+</body>
+</html>
