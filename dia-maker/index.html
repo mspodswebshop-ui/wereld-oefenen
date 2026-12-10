@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dia Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef1f5,#14171c);--panel:light-dark(#ffffff,#1d2128);--ink:light-dark(#141821,#e8ebf0);--soft:light-dark(#5a6372,#9aa3b2);--line:light-dark(#d9dee6,#2e3440);--acc:light-dark(#2457c5,#6f9bff);--accbg:light-dark(#e6edfb,#1f2b45);--warn:light-dark(#a3420b,#ffab70)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -21,7 +24,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.klein{padding:6px 10px;min-height:34px;font-size:14px}
 .btn:disabled{opacity:.5;cursor:default}
-.app{display:grid;grid-template-columns:190px minmax(0,1fr) 360px;gap:16px;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));align-items:start}
+.btn[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}
+.app{display:grid;grid-template-columns:190px minmax(0,1fr) 380px;gap:16px;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));align-items:start}
 .lijst{display:flex;flex-direction:column;gap:10px;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;padding:2px}
 .thumb{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:start;cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .thumb .nr{font-size:13px;color:var(--soft);padding-top:4px;text-align:right}
@@ -30,10 +34,16 @@ button,input,select,textarea{font:inherit;color:inherit}
 .stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}
 .dia{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transform:scale(var(--s,.1));overflow:hidden}
 .dia>*{position:absolute;margin:0}
-.dia ul{padding-left:1.2em;margin:0}
-.dia li{margin-bottom:.35em}
-.dia p{margin:0 0 .5em}
+.dia ul,.dia ol{padding-left:1.25em;margin:0}
+.dia li{padding-left:.15em}
+.dia p{margin:0}
+.dia .vak{display:flex;flex-direction:column}
 .dia .leeg{display:grid;place-items:center;border:4px dashed rgba(127,127,127,.6);font:600 26px sans-serif;opacity:.7;text-align:center;padding:20px}
+.dia .pil{white-space:nowrap;border-radius:40px;padding:4px 16px;font-weight:800}
+.dia .opt{display:flex;align-items:center;gap:18px;border-radius:16px;padding:0 24px;transition:background .3s,color .3s,opacity .3s}
+.dia .opt b{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 28px/1 var(--hf)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#show .dia>.in{animation:rise .55s ease-out both;animation-delay:calc(var(--i,0)*110ms)}
 .midden{display:flex;flex-direction:column;gap:10px}
 .midden .stage{border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
 .balk{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -41,24 +51,24 @@ button,input,select,textarea{font:inherit;color:inherit}
 .warn{color:var(--warn);font-weight:600}
 .paneel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
 .paneel h2{font-size:15px;margin:0}
-label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
-label small{font-weight:400;color:var(--soft)}
+label,.veld{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+label small,.veld small{font-weight:400;color:var(--soft)}
 input[type=text],textarea,select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
-textarea{resize:vertical;min-height:110px}
-.lays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.lay{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
-.lay svg{width:56px;height:32px}
+textarea{resize:vertical;min-height:130px}
+.lays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lay{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 2px;font-size:11.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;line-height:1.15;text-align:center}
+.lay svg{width:50px;height:29px}
 .lay[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}
 .themas{display:flex;flex-wrap:wrap;gap:8px}
 .thema{width:44px;height:44px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
 .thema[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}
 .rij{display:flex;gap:8px;flex-wrap:wrap}
-.melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:20;max-width:calc(100vw - 32px)}
+.melding{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:40;max-width:calc(100vw - 32px)}
 #show{position:fixed;inset:0;background:#000;z-index:30;display:grid;place-items:center;cursor:pointer}
 #show .stage{width:min(100vw,calc(100vh*16/9));background:#000}
 #show .teller{position:fixed;right:16px;bottom:12px;color:#aaa;font-size:14px}
 @media (max-width:1100px){.app{grid-template-columns:170px minmax(0,1fr)}.paneel{grid-column:2}}
-@media (max-width:720px){.app{grid-template-columns:minmax(0,1fr)}.paneel{grid-column:auto}.lijst{position:static;flex-direction:row;overflow-x:auto;max-height:none;order:2}.thumb{width:150px;flex:0 0 150px;grid-template-columns:18px 1fr}.midden{order:1}.paneel{order:3}}
+@media (max-width:720px){.app{grid-template-columns:minmax(0,1fr)}.paneel{grid-column:auto}.lijst{position:static;flex-direction:row;overflow-x:auto;max-height:none;order:2}.thumb{width:150px;flex:0 0 150px;grid-template-columns:18px 1fr}.midden{order:1}.paneel{order:3}.lays{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -66,6 +76,7 @@ textarea{resize:vertical;min-height:110px}
   <span class="logo">Dia Maker</span>
   <input type="text" id="titel" aria-label="Naam van de presentatie">
   <button class="btn" id="nieuw">Nieuwe presentatie</button>
+  <button class="btn" id="vb">Voorbeeld</button>
   <button class="btn" id="open">Bestand openen</button>
   <button class="btn" id="bewaar">Bewaar als bestand</button>
   <button class="btn" id="speel">Presenteren</button>
@@ -89,13 +100,24 @@ textarea{resize:vertical;min-height:110px}
   <aside class="paneel">
     <div><h2>Soort dia</h2></div>
     <div class="lays" id="lays"></div>
-    <label>Titel<input type="text" id="fTitel" autocomplete="off"></label>
-    <label id="lTekst"><span id="tekstNaam">Tekst</span><textarea id="fTekst"></textarea></label>
-    <div id="fotoBlok">
-      <label>Foto<small>Kies een foto van je gsm of computer.</small></label>
-      <div class="rij" style="margin-top:6px"><button class="btn klein" id="kiesFoto">Foto kiezen</button><button class="btn klein" id="wegFoto">Foto weghalen</button></div>
+    <label>Kleine kop <small>Klein woordje boven de titel, mag leeg.</small><input type="text" id="fKop" autocomplete="off"></label>
+    <label><span id="titelNaam">Titel</span><input type="text" id="fTitel" autocomplete="off"></label>
+    <label><span id="tekstNaam">Tekst</span><textarea id="fTekst"></textarea></label>
+    <div id="fotoBlok" class="veld">
+      <span>Foto <small id="fotoUitleg">Kies een foto van je gsm of computer.</small></span>
+      <div class="rij"><button class="btn klein" id="kiesFoto">Foto kiezen</button><button class="btn klein" id="wegFoto">Foto weghalen</button></div>
       <input type="file" id="fotoIn" accept="image/*" hidden>
     </div>
+    <div id="tekBlok" class="veld">
+      <span>Tekening op de achtergrond</span>
+      <div class="rij" id="tekRij"><button class="btn klein" data-t="">Geen</button><button class="btn klein" data-t="bergen">Bergen</button></div>
+    </div>
+    <div id="kleurBlok" class="veld">
+      <span>Achtergrond van deze dia</span>
+      <div class="rij" id="kleurRij"><button class="btn klein" data-k="licht">Licht</button><button class="btn klein" data-k="donker">Donker</button><button class="btn klein" data-k="kleur">Kleur</button></div>
+    </div>
+    <label>Wie vertelt deze dia? <small>Komt als geel labeltje rechtsboven. Mag leeg.</small><input type="text" id="fWie" list="wieLijst" autocomplete="off"></label>
+    <datalist id="wieLijst"></datalist>
     <label>Wat ga je zeggen? <small>Komt in de notities van PowerPoint, niet op de dia.</small><textarea id="fNotes" style="min-height:80px"></textarea></label>
     <div><h2>Stijl van de hele presentatie</h2></div>
     <div class="themas" id="themas"></div>
@@ -110,63 +132,214 @@ textarea{resize:vertical;min-height:110px}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* L licht, D donker, A accent, S tweede kleur (labeltjes), G derde kleur, ks zachte tekst op kleur */
 const TH={
- berg:{n:'Berg',bg:'#14304A',ink:'#F4F7FA',soft:'#C9D8E6',acc:'#F2B33D',on:'#14304A',hf:'Trebuchet MS',bf:'Verdana'},
- zon:{n:'Zonsondergang',bg:'#FFF4E8',ink:'#3A1F2B',soft:'#6B4A55',acc:'#D9481F',on:'#FFFFFF',hf:'Georgia',bf:'Verdana'},
- bos:{n:'Bos',bg:'#EEF4EC',ink:'#1F3A2B',soft:'#47614F',acc:'#2E7D4F',on:'#FFFFFF',hf:'Trebuchet MS',bf:'Verdana'},
- wit:{n:'Strak wit',bg:'#FFFFFF',ink:'#1A1A1A',soft:'#555555',acc:'#2457C5',on:'#FFFFFF',hf:'Arial',bf:'Arial'},
- nacht:{n:'Nacht',bg:'#111318',ink:'#ECEDEF',soft:'#A9AEB8',acc:'#8B5CF6',on:'#FFFFFF',hf:'Arial',bf:'Arial'},
- zee:{n:'Zee',bg:'#0E4D64',ink:'#F2FBFC',soft:'#BFE3EA',acc:'#7FD1D9',on:'#0E4D64',hf:'Georgia',bf:'Verdana'}
+ berg:{n:'Berg',L:'#F4F7FA',D:'#14304A',A:'#2469A8',S:'#F2B33D',G:'#2E6B4F',inkL:'#14304A',softL:'#44556A',inkD:'#F4F7FA',softD:'#C9D8E6',cardL:'#FFFFFF',cardD:'#1E4364',ks:'#E3ECF4',hf:'Trebuchet MS',bf:'Verdana',wh:"'Fredoka','Trebuchet MS'",wb:"'Nunito',Verdana"},
+ zon:{n:'Zonsondergang',L:'#FFF4E8',D:'#3A1F2B',A:'#C9431C',S:'#F6B13D',G:'#7A4E9C',inkL:'#3A1F2B',softL:'#6B4A55',inkD:'#FFF4E8',softD:'#E6C9CF',cardL:'#FFFFFF',cardD:'#4E2C3A',ks:'#FFE3D6',hf:'Georgia',bf:'Verdana'},
+ bos:{n:'Bos',L:'#EEF4EC',D:'#1F3A2B',A:'#2E7D4F',S:'#E3B23C',G:'#3B6EA5',inkL:'#1F3A2B',softL:'#47614F',inkD:'#EEF4EC',softD:'#C4D9C8',cardL:'#FFFFFF',cardD:'#2B4D3A',ks:'#DDEFE2',hf:'Trebuchet MS',bf:'Verdana'},
+ wit:{n:'Strak wit',L:'#FFFFFF',D:'#1A1A1A',A:'#2457C5',S:'#FFC93C',G:'#1F9D6B',inkL:'#1A1A1A',softL:'#555555',inkD:'#FFFFFF',softD:'#C8C8C8',cardL:'#F2F4F7',cardD:'#2A2A2A',ks:'#DCE6FA',hf:'Arial',bf:'Arial'},
+ nacht:{n:'Nacht',L:'#F1F0F7',D:'#111318',A:'#7C4DDB',S:'#F0ABFC',G:'#38BDF8',inkL:'#1B1830',softL:'#545070',inkD:'#ECEDEF',softD:'#A9AEB8',cardL:'#FFFFFF',cardD:'#1E2230',ks:'#E9DDFF',hf:'Arial',bf:'Arial'},
+ zee:{n:'Zee',L:'#F2FBFC',D:'#0E4D64',A:'#127A8C',S:'#F4C95D',G:'#2F6FB0',inkL:'#0E3A4A',softL:'#4A6B76',inkD:'#F2FBFC',softD:'#BFE3EA',cardL:'#FFFFFF',cardD:'#16607A',ks:'#D2F0F4',hf:'Georgia',bf:'Verdana'}
 };
-const LAY={titel:'Titel',lijst:'Opsomming',tekst:'Tekst',foto:'Lijst + foto',grotefoto:'Grote foto',uitspraak:'Uitspraak'};
-const ICON={titel:'<rect x="6" y="12" width="44" height="6" rx="2"/><rect x="6" y="22" width="28" height="3" rx="1.5"/>',lijst:'<rect x="6" y="4" width="34" height="5" rx="2"/><rect x="6" y="14" width="44" height="3"/><rect x="6" y="20" width="44" height="3"/><rect x="6" y="26" width="30" height="3"/>',tekst:'<rect x="6" y="4" width="34" height="5" rx="2"/><rect x="6" y="14" width="44" height="2"/><rect x="6" y="19" width="44" height="2"/><rect x="6" y="24" width="38" height="2"/>',foto:'<rect x="4" y="4" width="26" height="5" rx="2"/><rect x="4" y="14" width="22" height="3"/><rect x="4" y="20" width="22" height="3"/><rect x="31" y="12" width="21" height="17" rx="2" opacity=".5"/>',grotefoto:'<rect x="2" y="2" width="52" height="28" rx="3" opacity=".45"/><rect x="6" y="21" width="30" height="5" rx="2"/>',uitspraak:'<rect x="8" y="9" width="40" height="6" rx="2"/><rect x="14" y="18" width="28" height="6" rx="2"/>'};
-// boxes in px on a 1280x720 slide: [x,y,w,h,fontsize]
-const BOX={
- titel:{bar:[80,190,120,8],title:[80,215,1120,200,66],text:[80,430,1120,160,30]},
- lijst:{title:[80,56,1120,110,46],text:[80,190,1120,470,30]},
- tekst:{title:[80,56,1120,110,46],text:[80,190,1120,470,30]},
- foto:{title:[80,56,1120,110,44],text:[80,190,560,470,27],img:[680,190,520,470]},
- grotefoto:{img:[0,0,1280,720],scrim:[0,440,1280,280],title:[80,520,1120,110,50],text:[80,632,1120,60,26]},
- uitspraak:{title:[120,140,1040,360,58],text:[120,520,1040,120,28]}
+const LAY={titel:'Titel',lijst:'Opsomming',tekst:'Tekst',foto:'Lijst + foto',grotefoto:'Grote foto',uitspraak:'Uitspraak',kaartjes:'Kaartjes',trap:'Trap',vergelijk:'Twee kanten',quiz:'Quiz',vragen:'Vragen'};
+const ICON={
+ titel:'<rect x="6" y="5" width="20" height="3" rx="1.5"/><rect x="6" y="11" width="40" height="7" rx="2"/><rect x="6" y="21" width="28" height="3" rx="1.5"/>',
+ lijst:'<rect x="6" y="4" width="34" height="5" rx="2"/><circle cx="8" cy="15.5" r="1.8"/><rect x="12" y="14" width="38" height="3"/><circle cx="8" cy="21.5" r="1.8"/><rect x="12" y="20" width="38" height="3"/><circle cx="8" cy="27.5" r="1.8"/><rect x="12" y="26" width="26" height="3"/>',
+ tekst:'<rect x="6" y="4" width="34" height="5" rx="2"/><rect x="6" y="14" width="44" height="2"/><rect x="6" y="19" width="44" height="2"/><rect x="6" y="24" width="38" height="2"/>',
+ foto:'<rect x="4" y="4" width="26" height="5" rx="2"/><rect x="4" y="14" width="22" height="3"/><rect x="4" y="20" width="22" height="3"/><rect x="31" y="12" width="21" height="17" rx="2" opacity=".5"/>',
+ grotefoto:'<rect x="2" y="2" width="52" height="28" rx="3" opacity=".45"/><rect x="6" y="21" width="30" height="5" rx="2"/>',
+ uitspraak:'<rect x="8" y="9" width="40" height="6" rx="2"/><rect x="14" y="18" width="28" height="6" rx="2"/>',
+ kaartjes:'<rect x="3" y="3" width="30" height="4" rx="2"/><rect x="3" y="11" width="15" height="18" rx="2"/><rect x="20.5" y="11" width="15" height="18" rx="2"/><rect x="38" y="11" width="15" height="18" rx="2"/>',
+ trap:'<rect x="4" y="22" width="10" height="8" rx="1"/><rect x="17" y="16" width="10" height="14" rx="1"/><rect x="30" y="10" width="10" height="20" rx="1"/><rect x="43" y="3" width="10" height="27" rx="1"/>',
+ vergelijk:'<rect x="3" y="3" width="30" height="4" rx="2"/><rect x="3" y="11" width="23" height="18" rx="2"/><rect x="30" y="11" width="23" height="18" rx="2"/>',
+ quiz:'<rect x="4" y="3" width="40" height="5" rx="2"/><rect x="4" y="12" width="23" height="7" rx="2"/><rect x="29" y="12" width="23" height="7" rx="2" opacity=".5"/><rect x="4" y="22" width="23" height="7" rx="2" opacity=".5"/><rect x="29" y="22" width="23" height="7" rx="2" opacity=".5"/>',
+ vragen:'<rect x="6" y="4" width="30" height="5" rx="2"/><rect x="5" y="14" width="4" height="3"/><rect x="12" y="14" width="38" height="3"/><rect x="5" y="20" width="4" height="3"/><rect x="12" y="20" width="38" height="3"/><rect x="5" y="26" width="4" height="3"/><rect x="12" y="26" width="28" height="3"/>'
 };
-const voorbeeld={title:'Mijn presentatie',theme:'berg',slides:[
- {layout:'titel',title:'Het hooggebergteklimaat',text:'Groepswerk aardrijkskunde',img:'',notes:'Stel jezelf en je groep voor.'},
- {layout:'lijst',title:'Kenmerken',text:'Hoe hoger, hoe kouder\nVeel regen en sneeuw\nIJle lucht en felle zon',img:'',notes:''},
- {layout:'foto',title:'Leven in de bergen',text:'Veeteelt op de alpenweiden\nToerisme: skiën en wandelen\nEnergie uit water',img:'',notes:'Kies rechts een foto.'},
- {layout:'uitspraak',title:'Hoe hoger je komt, hoe kouder het wordt.',text:'Per 1000 m ongeveer 6 °C kouder',img:'',notes:''}
+const HULP={
+ titel:['Titel','Ondertitel <small>Een zin over waar het over gaat.</small>',''],
+ lijst:['Titel','Opsomming <small>Elke regel wordt een bolletje.</small>','Eerste punt\nTweede punt\nDerde punt'],
+ tekst:['Titel','Tekst <small>Nieuwe regel = nieuwe alinea.</small>',''],
+ foto:['Titel','Opsomming <small>Elke regel wordt een bolletje.</small>','Eerste punt\nTweede punt'],
+ grotefoto:['Titel','Onderschrift <small>Korte zin onder de titel.</small>',''],
+ uitspraak:['De zin die iedereen moet onthouden','Kleine tekst eronder',''],
+ kaartjes:['Titel','Kaartjes <small>Eén kaartje per regel: <b>Kop: uitleg</b>. Maximaal 6.</small>','Koud: Lange, strenge winters.\nVeel neerslag: Veel regen en sneeuw.\nIJle lucht: Minder zuurstof.'],
+ trap:['Titel','Treden <small>Eén trede per regel, van laag naar hoog: <b>Groot: klein</b>. Maximaal 6.</small>','15 °C: 0 m\n9 °C: 1 000 m\n3 °C: 2 000 m\n−3 °C: 3 000 m'],
+ vergelijk:['Titel','Twee kanten <small>Eerst links, dan een <b>lege regel</b>, dan rechts. De eerste regel is de kop. Begin een regel met - voor een bolletje.</small>','Zonkant\n- warmer\n- dorpen\n\nSchaduwkant\n- koeler\n- bossen'],
+ quiz:['De vraag','Antwoorden <small>Eén antwoord per regel (2 tot 4). Zet een <b>*</b> voor het juiste antwoord. Bij Presenteren klik je om het antwoord te tonen.</small>','*Naaldbomen\nLoofbomen\nPalmbomen\nCactussen'],
+ vragen:['Titel','Vragen <small>Eén vraag per regel. Ze worden genummerd.</small>','Eerste vraag?\nTweede vraag?']
+};
+const KLEUR=['licht','donker','kleur'];
+const leegDia=(l='lijst',k='licht')=>({layout:l,kop:'',title:'',text:'',img:'',tekening:'',kleur:k,wie:'',notes:''});
+
+const VOORBEELD={title:'Het hooggebergteklimaat',theme:'berg',slides:[
+ {layout:'titel',kleur:'donker',tekening:'bergen',kop:'Aardrijkskunde · klimaten van de wereld',title:'Het hooggebergteklimaat',text:'Hoe hoger je klimt, hoe kouder het wordt. Wat betekent dat voor het weer, de planten en de mensen in de bergen?',wie:'Persoon 1',notes:'Welkom. Vandaag leren we over het klimaat hoog in de bergen: waar je het vindt, waarom het daar kouder is en hoe mensen er leven.'},
+ {layout:'kaartjes',kleur:'licht',kop:'Waar vind je het?',title:'In alle hoge gebergten van de wereld',text:'Alpen: Europa · Mont Blanc, 4 805 m\nHimalaya: Azië · Mount Everest, 8 849 m\nAndes: Zuid-Amerika · Aconcagua, 6 961 m\nRocky Mountains: Noord-Amerika · Mount Elbert, 4 401 m\nKilimanjaro: Afrika · vulkaan van 5 895 m, met sneeuw vlak bij de evenaar',wie:'Persoon 1',notes:'Het hooggebergteklimaat vind je overal waar bergen hoog genoeg zijn. Daarom kan het zelfs vlak bij de evenaar sneeuwen: op de Kilimanjaro in Afrika.'},
+ {layout:'trap',kleur:'licht',kop:'Regel nummer 1',title:'Hoe hoger, hoe kouder',text:'15 °C: 0 m · zeeniveau\n9 °C: 1 000 m\n3 °C: 2 000 m\n−3 °C: 3 000 m\n−9 °C: 4 000 m',wie:'Persoon 1',notes:'Per 1000 meter hoger wordt het ongeveer 6 graden kouder. Is het aan zee 15 graden, dan is het op 4000 meter ongeveer min 9 graden.'},
+ {layout:'kaartjes',kleur:'licht',kop:'Kenmerken',title:'Zo is het weer hoog in de bergen',text:'Koud: Lange, strenge winters en korte, frisse zomers.\nVeel neerslag: Bergen houden wolken tegen: veel regen en sneeuw.\nIJle lucht: Hoe hoger, hoe minder zuurstof.\nFelle zon: De zon brandt hard door de dunne lucht.\nDag en nacht: Overdag warm in de zon, ’s nachts koud.\nWisselend weer: Zon kan snel omslaan in mist of onweer.',wie:'Persoon 2',notes:'Zes dingen om te onthouden over het weer in het hooggebergte.'},
+ {layout:'vergelijk',kleur:'licht',kop:'Stuwingsregen',title:'Waarom valt er zoveel neerslag?',text:'Loefzijde\nDe wind duwt de lucht tegen de berg omhoog.\n- de lucht koelt af\n- er vormen zich wolken\n- veel regen en sneeuw\n\nLijzijde\nAan de andere kant daalt de lucht weer.\n- de lucht warmt op\n- de wolken lossen op\n- hier blijft het droger',wie:'Persoon 2',notes:'Als de wind tegen een berg waait, moet de lucht omhoog. Daar wordt ze kouder en vormen zich wolken: de loefzijde. Aan de lijzijde daalt de lucht en is het droger.'},
+ {layout:'trap',kleur:'donker',kop:'Hoogtegordels in de Alpen',title:'Hoe hoger, hoe minder planten',text:'Loofbos en dorpen: tot ± 1 000 m\nNaaldbos: 1 000 – 2 000 m\nAlpenweiden: 2 000 – 2 500 m\nRotsen: 2 500 – 3 000 m\nEeuwige sneeuw: boven 3 000 m',wie:'Persoon 3',notes:'Onderaan staan loofbomen en dorpen. Hoger groeien alleen naaldbomen. Boven de boomgrens liggen de alpenweiden, daarboven rotsen en helemaal bovenaan eeuwige sneeuw.'},
+ {layout:'vergelijk',kleur:'licht',kop:'Niet elke helling is gelijk',title:'Zonkant en schaduwkant',text:'Zonkant\nDe helling die naar het zuiden kijkt.\n- warmer, sneeuw smelt vroeger\n- dorpen en huizen\n- akkers en weiden\n\nSchaduwkant\nDe helling die naar het noorden kijkt.\n- koeler en vochtiger\n- vooral bossen\n- sneeuw blijft langer liggen',wie:'Persoon 3',notes:'Mensen bouwen hun dorpen het liefst op de zonkant: daar is het warmer en groeit er meer.'},
+ {layout:'kaartjes',kleur:'licht',kop:'Leven in de bergen',title:'Hoe verdienen mensen er hun geld?',text:'Veeteelt: In de zomer gaan de koeien naar de alpenweiden. Van de melk maakt men kaas.\nToerisme: Skiën in de winter, wandelen en klimmen in de zomer.\nEnergie uit water: Stuwmeren en waterkrachtcentrales maken elektriciteit.',wie:'Persoon 4',notes:'Landbouw is moeilijk in de bergen, want het is koud en steil. Daarom leven veel mensen van veeteelt, toerisme en energie uit water.'},
+ {layout:'kaartjes',kleur:'donker',kop:'Opgelet',title:'Gevaren in het hooggebergte',text:'Lawines: Een grote massa sneeuw schuift plots naar beneden.\nRotsval: Stenen komen los na regen of als het dooit.\nHoogteziekte: Te weinig zuurstof: hoofdpijn en misselijk.\nPlots slecht weer: Mist, onweer of sneeuw komen snel.\nFelle zon: Zonnebrand en pijnlijke ogen: zonnebril op!\nGletsjerspleten: Diepe scheuren in het ijs.',wie:'Persoon 4',notes:'Wie de bergen in gaat, moet goed voorbereid zijn: weerbericht bekijken, warme kleren en zonnecrème meenemen, en op de paden blijven.'},
+ {layout:'uitspraak',kleur:'kleur',kop:'Onthoud',title:'Hoe hoger je komt, hoe kouder het wordt en hoe minder er groeit.',text:'Per 1000 m ongeveer 6 °C kouder · veel neerslag door stuwingsregen · ijle lucht en felle zon',wie:'Iedereen samen',notes:'Dit is de samenvatting.'},
+ {layout:'quiz',kleur:'licht',kop:'Quiz · vraag 1',title:'Hoeveel graden wordt het kouder per 1000 m hoger?',text:'1 °C\n*6 °C\n20 °C\nHet wordt warmer',wie:'Iedereen samen',notes:'Laat de klas eerst raden, klik dan om het antwoord te tonen.'},
+ {layout:'quiz',kleur:'licht',kop:'Quiz · vraag 2',title:'Welke bomen groeien het hoogst in de bergen?',text:'Loofbomen\n*Naaldbomen\nPalmbomen\nFruitbomen',wie:'Iedereen samen',notes:''},
+ {layout:'quiz',kleur:'donker',kop:'Quiz · vraag 3',title:'Hoe heten de grasvelden boven de boomgrens?',text:'Polders\nSteppen\n*Alpenweiden\nSavannes',wie:'Iedereen samen',notes:''},
+ {layout:'vragen',kleur:'licht',kop:'Test jezelf',title:'Weet jij het?',text:'Waarom valt er aan de loefzijde veel regen?\nWaarom bouwen mensen dorpen op de zonkant?\nNoem twee gevaren in het hooggebergte.\nWaarom ligt er sneeuw op de Kilimanjaro, vlak bij de evenaar?',wie:'Iedereen samen',notes:'Antwoorden: 1. De lucht gaat omhoog, koelt af en vormt wolken. 2. Daar is het warmer en groeit er meer. 3. Bv. lawines, rotsval, hoogteziekte. 4. Omdat de berg zo hoog is.'}
 ]};
+
 let deck,cur=0;
 try{deck=JSON.parse(localStorage.getItem('diaMaker'))}catch(e){}
-if(!geldig(deck))deck=JSON.parse(JSON.stringify(voorbeeld));
 function geldig(d){return d&&typeof d==='object'&&Array.isArray(d.slides)&&d.slides.length>0}
-function schoon(d){return{title:String(d.title||'Mijn presentatie').slice(0,120),theme:TH[d.theme]?d.theme:'berg',slides:d.slides.slice(0,200).map(s=>({layout:LAY[s.layout]?s.layout:'lijst',title:String(s.title||'').slice(0,300),text:String(s.text||'').slice(0,4000),img:typeof s.img==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s.img)?s.img:'',notes:String(s.notes||'').slice(0,4000)}))}}
-deck=schoon(deck);
+const kort=(v,n)=>String(v??'').slice(0,n);
+function schoon(d){
+  const th=TH[d.theme]?d.theme:'berg';
+  return{title:kort(d.title||'Mijn presentatie',120),theme:th,slides:d.slides.slice(0,200).map(s=>{
+    const l=LAY[s.layout]?s.layout:'lijst';
+    const k=KLEUR.includes(s.kleur)?s.kleur:(l==='uitspraak'?'kleur':['berg','nacht','zee'].includes(th)?'donker':'licht');
+    return{layout:l,kop:kort(s.kop,120),title:kort(s.title,300),text:kort(s.text,4000),
+      img:typeof s.img==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s.img)?s.img:'',
+      tekening:s.tekening==='bergen'?'bergen':'',kleur:k,wie:kort(s.wie,40),notes:kort(s.notes,4000)}})}
+}
+deck=schoon(geldig(deck)?deck:VOORBEELD);
 let saveT;
 function bewaar(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('diaMaker',JSON.stringify(deck))}catch(e){meld('Te veel foto’s om in de browser te bewaren. Klik op ‘Bewaar als bestand’.',5000)}},400)}
 let meldT;function meld(t,ms=2500){const m=$('#melding');m.textContent=t;m.hidden=false;clearTimeout(meldT);meldT=setTimeout(()=>m.hidden=true,ms)}
 
-/* ---------- slide rendering ---------- */
-const pos=b=>`left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px`;
+/* ---------- layout: elke dia wordt een lijst van vormen ---------- */
 const regels=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
-function dia(s){
-  const T=TH[deck.theme],B=BOX[s.layout],uit=s.layout==='uitspraak',gf=s.layout==='grotefoto';
-  const bg=uit?T.acc:T.bg,ink=uit?T.on:T.ink,soft=uit?T.on:T.soft;
-  let h=`<div class="dia" style="background:${bg};color:${ink}">`;
-  if(B.img)h+=s.img?`<img src="${s.img}" alt="" style="${pos(B.img)};object-fit:cover">`:`<div class="leeg" style="${pos(B.img)};color:${ink}">Kies een foto</div>`;
-  if(B.scrim)h+=`<div style="${pos(B.scrim)};background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.7))"></div>`;
-  if(B.bar)h+=`<div style="${pos(B.bar)};background:${T.acc}"></div>`;
-  const tc=gf?'#FFFFFF':ink;
-  h+=`<div class="vak" style="${pos(B.title)};font:700 ${B.title[4]}px/1.1 '${T.hf}',sans-serif;color:${tc};${uit?'text-align:center;display:flex;align-items:flex-end;justify-content:center':''}${s.layout==='titel'?';display:flex;align-items:flex-end':''}"><span>${esc(s.title)||'<span style="opacity:.4">Titel</span>'}</span></div>`;
-  const r=regels(s.text),fs=B.text[4],tf=`font:400 ${fs}px/1.35 '${T.bf}',sans-serif`;
-  if(r.length){
-    if(s.layout==='lijst'||s.layout==='foto')h+=`<div class="vak" style="${pos(B.text)};${tf}"><ul>${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
-    else h+=`<div class="vak" style="${pos(B.text)};${tf};color:${gf?'#FFFFFF':soft};${uit?'text-align:center':''}">${r.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
+const deel=x=>{const i=x.indexOf(':');return i>0?[x.slice(0,i).trim(),x.slice(i+1).trim()]:[x,'']};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>'#'+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,'0')).join('').toUpperCase();
+const licht=h=>{const[r,g,b]=rgb(h);return(r*299+g*587+b*114)/1000>150};
+function kleuren(s){
+  const T=TH[deck.theme];
+  if(s.kleur==='donker')return{bg:T.D,ink:T.inkD,soft:T.softD,card:T.cardD,cink:T.inkD,csoft:T.softD,kop:T.S};
+  if(s.kleur==='kleur')return{bg:T.A,ink:'#FFFFFF',soft:T.ks,card:'#FFFFFF',cink:T.inkL,csoft:T.softL,kop:T.ks};
+  return{bg:T.L,ink:T.inkL,soft:T.softL,card:T.cardL,cink:T.inkL,csoft:T.softL,kop:T.A};
+}
+function quizOpties(s){return regels(s.text).slice(0,4).map(x=>({goed:x.startsWith('*'),t:x.replace(/^\*+\s*/,'')}))}
+/* vormen: rect, img, leeg, text, pil, opt ; a = volgorde van de animatie */
+function bouw(s,toon){
+  const T=TH[deck.theme];let C=kleuren(s);const it=[];let a=0;
+  const P=(text,size,color,o={})=>({text,size,color,...o});
+  const lijnen=(t,size,w)=>Math.max(1,Math.ceil(String(t||'x').length*size*.53/w));
+  const hoofd=(ts=44)=>{
+    if(s.kop)it.push({t:'text',b:[85,56,940,30],p:[P(s.kop,19,C.kop,{bold:true})],a:a++});
+    it.push({t:'text',b:[85,s.kop?90:70,1000,120],p:[P(s.title||'',ts,C.ink,{bold:true,head:true})],lh:1.1,a:a++,ph:'Titel'});
+  };
+  const A=[85,228,1110,432],L=s.layout;
+  if(L==='titel'){
+    const src=s.img||(s.tekening==='bergen'?'bergen.svg':'');
+    if(src){it.push({t:'img',b:[0,0,1280,720],src,scrim:'rechts'});C={...C,bg:T.D,ink:'#FFFFFF',soft:'#E3ECF4',kop:T.S}}
+    if(s.kop)it.push({t:'text',b:[85,84,940,32],p:[P(s.kop,20,C.kop,{bold:true})],a:a++});
+    const ty=s.kop?124:96,th=Math.min(3,lijnen(s.title,72,940))*76;
+    it.push({t:'text',b:[85,ty,940,th+10],p:[P(s.title||'',72,C.ink,{bold:true,head:true})],lh:1.05,a:a++,ph:'Titel'});
+    if(s.text)it.push({t:'text',b:[85,ty+th+34,780,190],p:regels(s.text).map(x=>P(x,25,C.soft,{gap:8})),lh:1.4,a:a++});
+  }else if(L==='lijst'||L==='vragen'||L==='tekst'){
+    hoofd();
+    const r=regels(s.text);
+    if(r.length)it.push({t:'text',b:A,p:r.map(x=>P(x,L==='vragen'?27:28,C.ink,{bullet:L==='tekst'?null:L==='vragen'?'num':'dot',gap:L==='tekst'?16:12})),lh:1.35,a:a++});
+  }else if(L==='foto'){
+    hoofd();
+    const r=regels(s.text);
+    if(r.length)it.push({t:'text',b:[85,228,540,432],p:r.map(x=>P(x,26,C.ink,{bullet:'dot',gap:12})),lh:1.35,a:a++});
+    it.push(s.img?{t:'img',b:[665,228,530,432],src:s.img,r:14,a:a++}:{t:'leeg',b:[665,228,530,432]});
+  }else if(L==='grotefoto'){
+    it.push(s.img?{t:'img',b:[0,0,1280,720],src:s.img,scrim:'onder'}:{t:'leeg',b:[0,0,1280,720]});
+    if(s.img)C={...C,bg:'#000000',ink:'#FFFFFF',soft:'#E8E8E8',kop:T.S};
+    if(s.kop)it.push({t:'text',b:[80,462,1120,30],p:[P(s.kop,19,C.kop,{bold:true})],a:a++});
+    it.push({t:'text',b:[80,496,1120,124],p:[P(s.title||'',50,C.ink,{bold:true,head:true})],valign:'bottom',lh:1.1,a:a++,ph:'Titel'});
+    if(s.text)it.push({t:'text',b:[80,628,1120,62],p:regels(s.text).map(x=>P(x,24,C.soft)),lh:1.3,a:a++});
+  }else if(L==='uitspraak'){
+    const th=Math.min(5,lijnen(s.title,58,1040))*65,ty=488-th;
+    if(s.kop)it.push({t:'text',b:[120,ty-48,1040,32],p:[P(s.kop,20,C.kop,{bold:true})],align:'center',a:a++});
+    it.push({t:'text',b:[120,ty-10,1040,th+10],p:[P(s.title||'',58,C.ink,{bold:true,head:true})],align:'center',valign:'bottom',lh:1.12,a:a++,ph:'De zin om te onthouden'});
+    if(s.text)it.push({t:'text',b:[120,516,1040,140],p:regels(s.text).map(x=>P(x,26,C.soft,{gap:6})),align:'center',lh:1.4,a:a++});
+  }else if(L==='kaartjes'){
+    hoofd();
+    const r=regels(s.text).slice(0,6).map(deel),n=r.length;
+    if(n){
+      const cols=n<=3?n:n===4?2:3,rows=Math.ceil(n/cols),g=22,w=(A[2]-g*(cols-1))/cols,h=(A[3]-g*(rows-1))/rows;
+      const acc=[T.A,T.S,T.G],ts=rows>1?27:32,bs=rows>1?20:23;
+      r.forEach(([k,u],i)=>{const x=A[0]+(i%cols)*(w+g),y=A[1]+Math.floor(i/cols)*(h+g),ai=a++;
+        it.push({t:'rect',b:[x,y,w,h],fill:C.card,r:14,a:ai});
+        it.push({t:'rect',b:[x,y,w,7],fill:acc[i%3],r:'14px 14px 0 0',a:ai});
+        it.push({t:'text',b:[x+22,y+26,w-44,h-44],p:[P(k,ts,C.cink,{bold:true,head:true,gap:u?6:0}),...(u?[P(u,bs,C.csoft)]:[])],lh:1.3,a:ai});
+      });
+    }
+  }else if(L==='trap'){
+    hoofd();
+    const r=regels(s.text).slice(0,6).map(deel),n=r.length;
+    if(n){
+      const g=18,w=(A[2]-g*(n-1))/n,stops=s.kleur!=='licht'?[T.S,T.G,T.A]:[T.S,T.A,T.D];
+      r.forEach(([k,u],i)=>{
+        const t=n>1?i/(n-1):0,col=t<.5?mix(stops[0],stops[1],t*2):mix(stops[1],stops[2],(t-.5)*2);
+        const h=Math.round(150+(A[3]-150)*t),x=A[0]+i*(w+g),y=A[1]+A[3]-h,tc=licht(col)?T.inkL:'#FFFFFF';
+        const lang=Math.max(...k.split(/\s+/).map(z=>z.length),4),big=Math.max(18,Math.min(40,Math.floor((w-36)/(lang*.62)),Math.floor(2*(w-36)/(k.length*.6)),Math.floor((h-60)/2.4)));
+        const ai=a++;
+        it.push({t:'rect',b:[x,y,w,h],fill:col,r:'14px 14px 0 0',a:ai});
+        it.push({t:'text',b:[x+18,y+16,w-36,h-24],p:[P(k,big,tc,{bold:true,head:true,gap:4}),...(u?[P(u,17,tc,{bold:true})]:[])],lh:1.15,a:ai});
+      });
+    }
+  }else if(L==='vergelijk'){
+    hoofd();
+    const blokken=String(s.text||'').split(/\n\s*\n/).map(regels).filter(x=>x.length).slice(0,2);
+    const acc=[T.S,T.A],g=36,w=(A[2]-g)/2;
+    blokken.forEach((r,i)=>{const x=A[0]+i*(w+g),ai=a++;
+      it.push({t:'rect',b:[x,A[1],w,A[3]],fill:C.card,r:14,a:ai});
+      it.push({t:'rect',b:[x,A[1],w,8],fill:acc[i],r:'14px 14px 0 0',a:ai});
+      it.push({t:'text',b:[x+30,A[1]+30,w-60,A[3]-50],p:[P(r[0],32,C.cink,{bold:true,head:true,gap:10}),...r.slice(1).map(z=>/^[-•*]\s*/.test(z)?P(z.replace(/^[-•*]\s*/,''),22,C.cink,{bullet:'dot',gap:6}):P(z,21,C.csoft,{gap:10}))],lh:1.35,a:ai});
+    });
+  }else if(L==='quiz'){
+    if(s.kop)it.push({t:'text',b:[85,56,940,30],p:[P(s.kop,19,C.kop,{bold:true})],a:a++});
+    it.push({t:'text',b:[85,s.kop?90:70,1110,150],p:[P(s.title||'',46,C.ink,{bold:true,head:true})],lh:1.1,a:a++,ph:'De vraag'});
+    const o=quizOpties(s),g=24,w=(A[2]-g)/2,qy=(s.kop?90:70)+Math.min(3,lijnen(s.title,46,1110))*51+44,h=(660-qy-g)/2;
+    o.forEach((q,i)=>{const x=A[0]+(i%2)*(w+g),y=qy+Math.floor(i/2)*(h+g);
+      it.push({t:'opt',b:[x,y,w,h],letter:'ABCD'[i],text:q.t,goed:q.goed,toon:!!toon,C,a:a++});
+    });
+  }
+  if(s.wie)it.push({t:'pil',text:s.wie,fill:T.S,color:T.inkL});
+  return{bg:C.bg,it};
+}
+
+/* ---------- tekenen in de browser ---------- */
+const pos=b=>`left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px`;
+function html(s,toon){
+  const T=TH[deck.theme],hf=T.wh||`'${T.hf}'`,bf=T.wb||`'${T.bf}'`,{bg,it}=bouw(s,toon);
+  let h=`<div class="dia" style="background:${bg};--hf:${hf},sans-serif">`;
+  for(const e of it){
+    const cls=e.a!=null?' in':'',st=e.a!=null?`--i:${e.a};`:'';
+    if(e.t==='rect')h+=`<div class="${cls}" style="${st}${pos(e.b)};background:${e.fill};border-radius:${typeof e.r==='string'?e.r:(e.r||0)+'px'}"></div>`;
+    else if(e.t==='img'){
+      h+=`<img class="${cls}" src="${esc(e.src)}" alt="" style="${st}${pos(e.b)};object-fit:cover;border-radius:${e.r||0}px">`;
+      if(e.scrim==='rechts')h+=`<div style="${pos(e.b)};background:linear-gradient(90deg,rgba(10,26,47,.7),rgba(10,26,47,.35) 55%,rgba(10,26,47,0) 85%)"></div>`;
+      if(e.scrim==='onder')h+=`<div style="${pos(e.b)};background:linear-gradient(rgba(0,0,0,0) 50%,rgba(0,0,0,.75))"></div>`;
+    }
+    else if(e.t==='leeg')h+=`<div class="leeg" style="${pos(e.b)};color:${licht(bg)?'#333':'#ddd'}">Kies rechts een foto</div>`;
+    else if(e.t==='pil')h+=`<p class="pil" style="right:85px;top:26px;background:${e.fill};color:${e.color};font:800 16px/1.6 ${bf},sans-serif">${esc(e.text)}</p>`;
+    else if(e.t==='opt'){
+      const C=e.C,goed=e.toon&&e.goed,fout=e.toon&&!e.goed;
+      h+=`<div class="opt${cls}" style="${st}${pos(e.b)};background:${goed?'#2E9E5B':C.card};color:${goed?'#FFFFFF':C.cink};opacity:${fout?.45:1};font:700 30px/1.2 ${bf},sans-serif"><b style="background:${goed?'#FFFFFF':T.A};color:${goed?'#2E9E5B':'#FFFFFF'}">${goed?'✓':e.letter}</b><span>${esc(e.text)}</span></div>`;
+    }
+    else if(e.t==='text'){
+      const jv=e.valign==='bottom'?'flex-end':'flex-start',leeg=e.p.every(p=>!p.text);
+      let inner='',lijst=null;
+      const sluit=()=>{if(lijst){inner+=`</${lijst}>`;lijst=null}};
+      e.p.forEach((p,i)=>{
+        const f=`font:${p.bold?(p.head?600:800):400} ${p.size}px/${e.lh||1.25} ${p.head?hf:bf},sans-serif;color:${p.color};margin-bottom:${i<e.p.length-1?p.gap||0:0}px`;
+        if(p.bullet){const tag=p.bullet==='num'?'ol':'ul';if(lijst!==tag){sluit();inner+=`<${tag}>`;lijst=tag}inner+=`<li style="${f}">${esc(p.text)}</li>`}
+        else{sluit();inner+=`<p style="${f}">${leeg&&e.ph?`<span style="opacity:.35">${esc(e.ph)}</span>`:esc(p.text)}</p>`}
+      });
+      sluit();
+      h+=`<div class="vak${cls}" style="${st}${pos(e.b)};text-align:${e.align||'left'};justify-content:${jv}">${inner}</div>`;
+    }
   }
   return h+'</div>';
 }
 const ro=new ResizeObserver(es=>es.forEach(e=>e.target.style.setProperty('--s',e.target.clientWidth/1280)));
-function zet(stage,s){stage.innerHTML=dia(s);ro.observe(stage);stage.style.setProperty('--s',stage.clientWidth/1280)}
-function teVeel(stage){return [...stage.querySelectorAll('.vak')].some(v=>v.scrollHeight>v.clientHeight+4)}
+function zet(stage,s,toon){stage.innerHTML=html(s,toon);ro.observe(stage);stage.style.setProperty('--s',stage.clientWidth/1280)}
+function teVeel(stage){return [...stage.querySelectorAll('.vak')].some(v=>v.scrollHeight>v.clientHeight+4||v.scrollWidth>v.clientWidth+4)}
 
 function tekenLijst(){
   $('#lijst').innerHTML=deck.slides.map((s,i)=>`<button class="thumb${i===cur?' actief':''}" data-i="${i}" aria-label="Dia ${i+1}"><span class="nr">${i+1}</span><div class="stage"></div></button>`).join('');
@@ -175,84 +348,116 @@ function tekenLijst(){
 }
 function tekenGroot(){
   const s=deck.slides[cur];zet($('#groot'),s);
-  requestAnimationFrame(()=>{const v=teVeel($('#groot'));$('#info').innerHTML=`Dia ${cur+1} van ${deck.slides.length}`+(v?' · <span class="warn">Te veel tekst: maak het korter of splits de dia</span>':'')});
+  requestAnimationFrame(()=>{const v=teVeel($('#groot'));let extra='';
+    if(s.layout==='quiz'){const o=quizOpties(s);if(o.length&&!o.some(q=>q.goed))extra=' · <span class="warn">Zet een * voor het juiste antwoord</span>'}
+    $('#info').innerHTML=`Dia ${cur+1} van ${deck.slides.length}`+(v?' · <span class="warn">Te veel tekst: maak het korter of splits de dia</span>':'')+extra});
   const th=$('#lijst').children[cur];if(th)zet(th.querySelector('.stage'),s);
 }
 function tekenForm(){
-  const s=deck.slides[cur];
+  const s=deck.slides[cur],H=HULP[s.layout];
   $('#lays').innerHTML=Object.entries(LAY).map(([k,n])=>`<button class="lay" data-k="${k}" aria-pressed="${s.layout===k}"><svg viewBox="0 0 56 32" fill="currentColor">${ICON[k]}</svg>${n}</button>`).join('');
-  $('#lays').querySelectorAll('.lay').forEach(b=>b.onclick=()=>{s.layout=b.dataset.k;bewaar();tekenForm();tekenGroot()});
-  $('#fTitel').value=s.title;$('#fTekst').value=s.text;$('#fNotes').value=s.notes;
-  const lijst=s.layout==='lijst'||s.layout==='foto';
-  $('#tekstNaam').innerHTML=lijst?'Opsomming <small>Elke regel wordt een bolletje.</small>':s.layout==='titel'?'Ondertitel':'Tekst <small>Nieuwe regel = nieuwe alinea.</small>';
-  $('#fotoBlok').hidden=!BOX[s.layout].img;$('#wegFoto').disabled=!s.img;
-  $('#themas').innerHTML=Object.entries(TH).map(([k,t])=>`<button class="thema" data-k="${k}" title="${t.n}" aria-label="Stijl ${t.n}" aria-pressed="${deck.theme===k}" style="background:linear-gradient(135deg,${t.bg} 55%,${t.acc} 55%)"></button>`).join('');
+  $('#lays').querySelectorAll('.lay').forEach(b=>b.onclick=()=>{s.layout=b.dataset.k;if(s.layout==='uitspraak')s.kleur='kleur';else if(s.kleur==='kleur')s.kleur='licht';bewaar();tekenForm();tekenGroot()});
+  $('#fKop').value=s.kop;$('#fTitel').value=s.title;$('#fTekst').value=s.text;$('#fNotes').value=s.notes;$('#fWie').value=s.wie;
+  $('#titelNaam').textContent=H[0];$('#tekstNaam').innerHTML=H[1];$('#fTekst').placeholder=H[2]?'Bijvoorbeeld:\n'+H[2]:'';
+  $('#fotoBlok').hidden=!['foto','grotefoto','titel'].includes(s.layout);$('#wegFoto').disabled=!s.img;
+  $('#fotoUitleg').textContent=s.layout==='titel'?'Mag, komt dan op de hele achtergrond.':'Kies een foto van je gsm of computer.';
+  $('#tekBlok').hidden=s.layout!=='titel';
+  $('#tekRij').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===s.tekening));
+  $('#kleurRij').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===s.kleur));
+  $('#kleurBlok').hidden=s.layout==='grotefoto'&&!!s.img;
+  $('#wieLijst').innerHTML=[...new Set(deck.slides.map(x=>x.wie).filter(Boolean))].map(w=>`<option value="${esc(w)}">`).join('');
+  $('#themas').innerHTML=Object.entries(TH).map(([k,t])=>`<button class="thema" data-k="${k}" title="${t.n}" aria-label="Stijl ${t.n}" aria-pressed="${deck.theme===k}" style="background:linear-gradient(135deg,${t.L} 0 40%,${t.D} 40% 70%,${t.A} 70% 85%,${t.S} 85%)"></button>`).join('');
   $('#themas').querySelectorAll('.thema').forEach(b=>b.onclick=()=>{deck.theme=b.dataset.k;bewaar();alles()});
   $('#op').disabled=cur===0;$('#neer').disabled=cur===deck.slides.length-1;$('#weg').disabled=deck.slides.length<2;
 }
 function alles(){$('#titel').value=deck.title;tekenLijst();tekenGroot();tekenForm()}
 
 $('#titel').oninput=e=>{deck.title=e.target.value;bewaar()};
-$('#fTitel').oninput=e=>{deck.slides[cur].title=e.target.value;bewaar();tekenGroot()};
-$('#fTekst').oninput=e=>{deck.slides[cur].text=e.target.value;bewaar();tekenGroot()};
+for(const[id,k]of[['#fKop','kop'],['#fTitel','title'],['#fTekst','text'],['#fWie','wie']])$(id).oninput=e=>{deck.slides[cur][k]=e.target.value;bewaar();tekenGroot()};
 $('#fNotes').oninput=e=>{deck.slides[cur].notes=e.target.value;bewaar()};
-$('#erbij').onclick=()=>{const l=deck.slides[cur].layout==='titel'?'lijst':deck.slides[cur].layout;deck.slides.splice(cur+1,0,{layout:l,title:'',text:'',img:'',notes:''});cur++;bewaar();alles();$('#fTitel').focus()};
+$('#tekRij').onclick=e=>{const b=e.target.closest('button');if(!b)return;deck.slides[cur].tekening=b.dataset.t;bewaar();tekenGroot();tekenForm()};
+$('#kleurRij').onclick=e=>{const b=e.target.closest('button');if(!b)return;deck.slides[cur].kleur=b.dataset.k;bewaar();tekenGroot();tekenForm()};
+$('#erbij').onclick=()=>{const c=deck.slides[cur],l=['titel','uitspraak'].includes(c.layout)?'lijst':c.layout,k=c.kleur==='kleur'?'licht':c.kleur;const n=leegDia(l,k);n.wie=c.wie;deck.slides.splice(cur+1,0,n);cur++;bewaar();alles();$('#fTitel').focus()};
 $('#kopie').onclick=()=>{deck.slides.splice(cur+1,0,JSON.parse(JSON.stringify(deck.slides[cur])));cur++;bewaar();alles()};
-let wegT;$('#weg').onclick=e=>{const b=e.target;if(b.dataset.zeker){deck.slides.splice(cur,1);cur=Math.max(0,cur-1);delete b.dataset.zeker;b.textContent='Verwijder';bewaar();alles();meld('Dia verwijderd')}else{b.dataset.zeker=1;b.textContent='Zeker? Klik nog eens';clearTimeout(wegT);wegT=setTimeout(()=>{delete b.dataset.zeker;b.textContent='Verwijder'},3000)}};
+function tweeKeer(btn,tekst,vraag,doe){let t;btn.onclick=()=>{if(btn.dataset.zeker){delete btn.dataset.zeker;btn.textContent=tekst;doe()}else{btn.dataset.zeker=1;btn.textContent=vraag;clearTimeout(t);t=setTimeout(()=>{delete btn.dataset.zeker;btn.textContent=tekst},3000)}}}
+tweeKeer($('#weg'),'Verwijder','Zeker? Klik nog eens',()=>{deck.slides.splice(cur,1);cur=Math.max(0,cur-1);bewaar();alles();meld('Dia verwijderd')});
 $('#op').onclick=()=>{if(cur>0){const s=deck.slides.splice(cur,1)[0];deck.slides.splice(--cur,0,s);bewaar();alles()}};
 $('#neer').onclick=()=>{if(cur<deck.slides.length-1){const s=deck.slides.splice(cur,1)[0];deck.slides.splice(++cur,0,s);bewaar();alles()}};
-let nieuwT;$('#nieuw').onclick=e=>{const b=e.target;if(b.dataset.zeker){deck={title:'Mijn presentatie',theme:deck.theme,slides:[{layout:'titel',title:'',text:'',img:'',notes:''}]};cur=0;delete b.dataset.zeker;b.textContent='Nieuwe presentatie';bewaar();alles();$('#fTitel').focus()}else{b.dataset.zeker=1;b.textContent='Alles wissen? Klik nog eens';clearTimeout(nieuwT);nieuwT=setTimeout(()=>{delete b.dataset.zeker;b.textContent='Nieuwe presentatie'},3000)}};
+tweeKeer($('#nieuw'),'Nieuwe presentatie','Alles wissen? Klik nog eens',()=>{deck={title:'Mijn presentatie',theme:deck.theme,slides:[leegDia('titel','donker')]};cur=0;bewaar();alles();$('#fTitel').focus()});
+tweeKeer($('#vb'),'Voorbeeld','Jouw dia’s wissen? Klik nog eens',()=>{deck=schoon(VOORBEELD);cur=0;bewaar();alles();meld('Voorbeeld geladen: pas het aan of begin opnieuw.',3500)});
 
-/* ---------- photos ---------- */
+/* ---------- foto's ---------- */
 function verklein(file,max=1600){return new Promise((ok,nok)=>{const r=new FileReader();r.onerror=nok;r.onload=()=>{const im=new Image();im.onerror=()=>nok(new Error('geen foto'));im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(file)})}
 $('#kiesFoto').onclick=()=>$('#fotoIn').click();
 $('#fotoIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{deck.slides[cur].img=await verklein(f);bewaar();tekenGroot();tekenForm()}catch(err){meld('Deze foto kon niet geladen worden.')}};
 $('#wegFoto').onclick=()=>{deck.slides[cur].img='';bewaar();tekenGroot();tekenForm()};
 
-/* ---------- save / open ---------- */
-const bestandsnaam=ext=>(deck.title||'presentatie').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,60)+ext;
+/* ---------- bewaren / openen ---------- */
+const bestandsnaam=ext=>((deck.title||'presentatie').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,60)||'presentatie')+ext;
 $('#bewaar').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(deck)],{type:'application/json'}));a.download=bestandsnaam('.json');document.body.appendChild(a);a.click();a.remove();meld('Opgeslagen. Open dit bestand later met ‘Bestand openen’.',4000)};
 $('#open').onclick=()=>$('#openIn').click();
 $('#openIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!geldig(d))throw 0;deck=schoon(d);cur=0;bewaar();alles();meld('Presentatie geopend')}catch(err){meld('Dit is geen Dia Maker-bestand.')}};r.readAsText(f)};
 
-/* ---------- present ---------- */
-let si=0;
-function toon(){zet($('#showStage'),deck.slides[si]);$('#teller').textContent=`${si+1} / ${deck.slides.length}`}
-$('#speel').onclick=()=>{si=cur;$('#show').hidden=false;toon();try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}};
+/* ---------- presenteren ---------- */
+let si=0,uit=false;
+function toon(){zet($('#showStage'),deck.slides[si],uit);$('#teller').textContent=`${si+1} / ${deck.slides.length}`}
+function volgende(){const s=deck.slides[si];
+  if(s.layout==='quiz'&&!uit&&quizOpties(s).some(q=>q.goed)){uit=true;zet($('#showStage'),s,true);$('#showStage').querySelectorAll('.in').forEach(x=>x.classList.remove('in'));return}
+  if(si<deck.slides.length-1){si++;uit=false;toon()}else stop()}
+function vorige(){if(si>0){si--;uit=false;toon()}}
+$('#speel').onclick=()=>{si=cur;uit=false;$('#show').hidden=false;toon();try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}};
 function stop(){$('#show').hidden=true;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
-$('#show').onclick=e=>{const x=e.clientX/innerWidth;if(x<.3&&si>0){si--;toon()}else if(si<deck.slides.length-1){si++;toon()}else stop()};
-document.addEventListener('keydown',e=>{if($('#show').hidden)return;if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();if(si<deck.slides.length-1){si++;toon()}else stop()}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();if(si>0){si--;toon()}}else if(e.key==='Escape')stop()});
+$('#show').onclick=e=>{if(e.clientX/innerWidth<.3)vorige();else volgende()};
+document.addEventListener('keydown',e=>{if($('#show').hidden)return;if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();volgende()}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();vorige()}else if(e.key==='Escape')stop()});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('#show').hidden)stop()});
 
-/* ---------- PowerPoint export ---------- */
-function snij(src,w,h){return new Promise(ok=>{const im=new Image();im.onload=()=>{const r=w/h,ir=im.width/im.height;let sw=im.width,sh=im.height,sx=0,sy=0;if(ir>r){sw=im.height*r;sx=(im.width-sw)/2}else{sh=im.width/r;sy=(im.height-sh)/2}const c=document.createElement('canvas');const k=Math.min(1,1600/Math.max(sw,sh));c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};im.onerror=()=>ok(null);im.src=src})}
-const inch=v=>v/96,hx=c=>c.replace('#','');
+/* ---------- PowerPoint ---------- */
+function laad(src){return new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src})}
+async function raster(src,w,h,scrim){
+  const im=await laad(src);if(!im)return null;
+  const iw=im.naturalWidth||1920,ih=im.naturalHeight||1080,r=w/h;let sw=iw,sh=ih,sx=0,sy=0;
+  if(iw/ih>r){sw=ih*r;sx=(iw-sw)/2}else{sh=iw/r;sy=(ih-sh)/2}
+  const k=Math.max(.25,Math.min(1600/Math.max(w,h),sw/w));
+  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');
+  x.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
+  if(scrim==='rechts'){const g=x.createLinearGradient(0,0,c.width,0);g.addColorStop(0,'rgba(10,26,47,.7)');g.addColorStop(.55,'rgba(10,26,47,.35)');g.addColorStop(.85,'rgba(10,26,47,0)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height)}
+  if(scrim==='onder'){const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height)}
+  return c.toDataURL('image/jpeg',.86);
+}
+const inch=v=>+(v/96).toFixed(3),hx=c=>c.replace('#',''),pt=v=>Math.round(v*.75*10)/10;
+const doos=b=>({x:inch(b[0]),y:inch(b[1]),w:inch(b[2]),h:inch(b[3])});
+async function pptDia(p,s,toon){
+  const T=TH[deck.theme],{bg,it}=bouw(s,toon),sl=p.addSlide();
+  sl.background={color:hx(bg)};
+  for(const e of it){
+    if(e.t==='rect'){const rond=typeof e.r==='number'&&e.r>0;sl.addShape(rond?p.ShapeType.roundRect:p.ShapeType.rect,{...doos(e.b),fill:{color:hx(e.fill)},line:{color:hx(e.fill),width:0},...(rond?{rectRadius:.12}:{})})}
+    else if(e.t==='img'){const d=await raster(e.src,e.b[2],e.b[3],e.scrim);if(d)sl.addImage({data:d,...doos(e.b)})}
+    else if(e.t==='pil'){const w=e.text.length*10+40;sl.addText(e.text,{shape:p.ShapeType.roundRect,rectRadius:.5,x:inch(1195-w),y:inch(26),w:inch(w),h:inch(34),fill:{color:hx(e.fill)},line:{color:hx(e.fill),width:0},color:hx(e.color),fontFace:T.bf,fontSize:12,bold:true,align:'center',valign:'middle',margin:0})}
+    else if(e.t==='opt'){const C=e.C,goed=e.toon&&e.goed,fout=e.toon&&!e.goed;
+      sl.addShape(p.ShapeType.roundRect,{...doos(e.b),rectRadius:.15,fill:{color:goed?'2E9E5B':hx(C.card),transparency:fout?50:0},line:{color:goed?'2E9E5B':hx(C.card),width:0}});
+      const cy=e.b[1]+e.b[3]/2;
+      sl.addText(goed?'✓':e.letter,{shape:p.ShapeType.ellipse,x:inch(e.b[0]+24),y:inch(cy-26),w:inch(52),h:inch(52),fill:{color:goed?'FFFFFF':hx(T.A)},line:{color:goed?'FFFFFF':hx(T.A),width:0},color:goed?'2E9E5B':'FFFFFF',fontFace:T.hf,fontSize:21,bold:true,align:'center',valign:'middle',margin:0});
+      sl.addText(e.text,{x:inch(e.b[0]+94),y:inch(e.b[1]),w:inch(e.b[2]-110),h:inch(e.b[3]),fontFace:T.bf,fontSize:22,bold:true,color:goed?'FFFFFF':hx(C.cink),transparency:fout?40:0,valign:'middle',margin:0,fit:'shrink'})}
+    else if(e.t==='text'){
+      const ps=e.p.filter(q=>q.text);if(!ps.length)continue;
+      sl.addText(ps.map((q,i)=>({text:q.text,options:{fontFace:q.head?T.hf:T.bf,fontSize:pt(q.size),bold:!!q.bold,color:hx(q.color),bullet:q.bullet==='dot'?{indent:18}:q.bullet==='num'?{type:'number',indent:22}:false,breakLine:i<ps.length-1,paraSpaceAfter:pt(q.gap||0)}})),
+        {...doos(e.b),align:e.align||'left',valign:e.valign||'top',margin:0,fit:'shrink',lineSpacingMultiple:e.lh||1.2});
+    }
+  }
+  if(s.notes)sl.addNotes(s.notes);
+}
 $('#ppt').onclick=async()=>{
   const btn=$('#ppt');if(typeof PptxGenJS==='undefined'){meld('PowerPoint maken lukt nu niet. Herlaad de pagina.');return}
   btn.disabled=true;btn.textContent='Bezig…';
   try{
     const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.title=deck.title;
-    const T=TH[deck.theme];
     for(const s of deck.slides){
-      const B=BOX[s.layout],uit=s.layout==='uitspraak',gf=s.layout==='grotefoto';
-      const sl=p.addSlide();const ink=uit?T.on:T.ink,soft=uit?T.on:T.soft;
-      sl.background={color:hx(uit?T.acc:T.bg)};
-      const box=b=>({x:inch(b[0]),y:inch(b[1]),w:inch(b[2]),h:inch(b[3])});
-      if(B.img&&s.img){const d=await snij(s.img,B.img[2],B.img[3]);if(d)sl.addImage({data:d,...box(B.img)})}
-      if(B.scrim&&s.img)sl.addShape(p.ShapeType.rect,{...box(B.scrim),fill:{color:'000000',transparency:45},line:{color:'000000',transparency:100}});
-      if(B.bar)sl.addShape(p.ShapeType.rect,{...box(B.bar),fill:{color:hx(T.acc)},line:{color:hx(T.acc)}});
-      if(s.title)sl.addText(s.title,{...box(B.title),fontFace:T.hf,fontSize:Math.round(B.title[4]*.75),bold:true,color:gf&&s.img?'FFFFFF':hx(ink),valign:uit||s.layout==='titel'?'bottom':'top',align:uit?'center':'left',fit:'shrink',margin:0});
-      const r=regels(s.text);
-      if(r.length){
-        const o={...box(B.text),fontFace:T.bf,fontSize:Math.round(B.text[4]*.75),valign:'top',fit:'shrink',margin:0,paraSpaceAfter:6};
-        if(s.layout==='lijst'||s.layout==='foto')sl.addText(r.map(x=>({text:x,options:{bullet:true,breakLine:true}})),{...o,color:hx(ink)});
-        else sl.addText(r.map(x=>({text:x,options:{breakLine:true}})),{...o,color:gf&&s.img?'FFFFFF':hx(soft),align:uit?'center':'left'});
-      }
-      if(s.notes)sl.addNotes(s.notes);
+      await pptDia(p,s,false);
+      if(s.layout==='quiz'&&quizOpties(s).some(q=>q.goed))await pptDia(p,s,true);
     }
     await p.writeFile({fileName:bestandsnaam('.pptx')});
     meld('PowerPoint gedownload!',3000);
-  }catch(err){meld('Er ging iets mis bij het maken van de PowerPoint.',4000)}
+  }catch(err){console.error(err);meld('Er ging iets mis bij het maken van de PowerPoint.',4000)}
   btn.disabled=false;btn.textContent='Download PowerPoint';
 };
 
