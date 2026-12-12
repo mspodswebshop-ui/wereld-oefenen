@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Velocity Motors</title>
+<meta name="description" content="Velocity Motors is a (fictional) luxury automotive house curating the world's most extraordinary supercars, hypercars and grand tourers.">
+<meta name="theme-color" content="#050608">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://en.wikipedia.org" crossorigin>
+<link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Michroma&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050608'/%3E%3Cpath d='M14 18h9l9 20 9-20h9L36 48h-8z' fill='%232d8cff'/%3E%3C/svg%3E">
+</head>
+<body class="is-loading">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Cinematic loader -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading Velocity Motors">
+  <div class="loader__grid" aria-hidden="true"></div>
+  <div class="loader__center">
+    <svg class="loader__gauge" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <linearGradient id="gaugeGrad" x1="0" x2="1">
+          <stop offset="0" stop-color="#8aa0b8"/><stop offset="1" stop-color="#2d8cff"/>
+        </linearGradient>
+      </defs>
+      <circle cx="100" cy="100" r="86" class="loader__track"/>
+      <circle cx="100" cy="100" r="86" class="loader__arc" stroke="url(#gaugeGrad)"/>
+      <g class="loader__ticks"></g>
+    </svg>
+    <div class="loader__readout"><span id="loaderCount">000</span><small>RPM ×10</small></div>
+  </div>
+  <div class="loader__brand" aria-hidden="true">
+    <span>V</span><span>E</span><span>L</span><span>O</span><span>C</span><span>I</span><span>T</span><span>Y</span>
+  </div>
+  <p class="loader__sub" aria-hidden="true">Engineered Emotion · Est. 2009</p>
+  <div class="loader__curtain loader__curtain--top" aria-hidden="true"></div>
+  <div class="loader__curtain loader__curtain--bottom" aria-hidden="true"></div>
+</div>
+
+<!-- Page transition -->
+<div class="transition" id="transition" aria-hidden="true">
+  <div class="transition__panel"></div>
+  <div class="transition__line"></div>
+  <div class="transition__label" id="transitionLabel">VELOCITY</div>
+</div>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor" aria-hidden="true"><div class="cursor__dot"></div><div class="cursor__ring"><span class="cursor__label"></span></div></div>
+
+<!-- Header -->
+<header class="header" id="header">
+  <a href="#/" class="logo" aria-label="Velocity Motors home">
+    <svg viewBox="0 0 40 40" class="logo__mark" aria-hidden="true"><path d="M6 9h7l7 16 7-16h7L23 33h-6z"/><path d="M20 25l7-16h7" class="logo__accent"/></svg>
+    <span class="logo__word">VELOCITY<em>MOTORS</em></span>
+  </a>
+  <nav class="header__nav" aria-label="Primary">
+    <a href="#/inventory" data-nav="inventory">Collection</a>
+    <a href="#/configurator" data-nav="configurator">Configure</a>
+    <a href="#/compare" data-nav="compare">Compare</a>
+    <a href="#/about" data-nav="about">Showroom</a>
+    <a href="#/contact" data-nav="contact">Contact</a>
+  </nav>
+  <div class="header__actions">
+    <button class="icon-btn" id="searchBtn" aria-label="Search (Ctrl K)" data-cursor="Search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    </button>
+    <a class="icon-btn" href="#/garage" aria-label="My garage: favourites, builds and reservations" data-cursor="Garage">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      <span class="badge" id="favBadge" hidden>0</span>
+    </a>
+    <label class="currency">
+      <span class="visually-hidden">Currency</span>
+      <select id="currencySelect" aria-label="Display currency">
+        <option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="CHF">CHF</option>
+      </select>
+    </label>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Fullscreen menu -->
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="menu__bg"></div>
+  <div class="menu__preview" aria-hidden="true"><div class="menu__preview-img" id="menuPreview"></div></div>
+  <nav class="menu__nav" aria-label="Menu">
+    <ol>
+      <li><a href="#/" data-preview="0"><i>01</i><span>Home</span></a></li>
+      <li><a href="#/inventory" data-preview="7"><i>02</i><span>Collection</span></a></li>
+      <li><a href="#/configurator" data-preview="0"><i>03</i><span>Configurator</span></a></li>
+      <li><a href="#/compare" data-preview="1"><i>04</i><span>Compare</span></a></li>
+      <li><a href="#/about" data-preview="6"><i>05</i><span>Showroom</span></a></li>
+      <li><a href="#/contact" data-preview="4"><i>06</i><span>Contact</span></a></li>
+      <li><a href="#/garage" data-preview="2"><i>07</i><span>My Garage</span></a></li>
+    </ol>
+  </nav>
+  <div class="menu__foot">
+    <div><small>Flagship</small><p>Velocity House<br>Kade 1, Amsterdam (fictional)</p></div>
+    <div><small>Concierge</small><p>+31 20 000 0000<br>concierge@velocity-motors.example</p></div>
+    <div><small>Status</small><p class="open-status" data-open-status>—</p></div>
+  </div>
+</div>
+
+<!-- Command palette -->
+<div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Search vehicles and pages" hidden>
+  <div class="palette__backdrop" data-close></div>
+  <div class="palette__box">
+    <div class="palette__input">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="paletteInput" type="search" placeholder="Search vehicles, pages, actions…" autocomplete="off" aria-controls="paletteList">
+      <kbd>ESC</kbd>
+    </div>
+    <ul class="palette__list" id="paletteList" role="listbox"></ul>
+    <div class="palette__hint"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>Ctrl</kbd><kbd>K</kbd> toggle</span></div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo gallery" hidden>
+  <button class="lightbox__close" data-lb="close" aria-label="Close gallery">✕</button>
+  <button class="lightbox__nav lightbox__nav--prev" data-lb="prev" aria-label="Previous photo">‹</button>
+  <figure class="lightbox__figure"><img id="lightboxImg" alt=""><figcaption id="lightboxCap"></figcaption></figure>
+  <button class="lightbox__nav lightbox__nav--next" data-lb="next" aria-label="Next photo">›</button>
+</div>
+
+<!-- Compare tray -->
+<div class="tray" id="tray" aria-live="polite"></div>
+
+<!-- Toasts -->
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="footer" id="footer"></footer>
+
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/render.js" defer></script>
+<script src="js/pages.js" defer></script>
+<script src="js/configurator.js" defer></script>
+<script src="js/checkout.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
