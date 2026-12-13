@@ -275,32 +275,6 @@
     });
   };
 
-  /* ---------------- custom cursor ---------------- */
-  VM.initCursor = () => {
-    if (!VM.finePointer) return;
-    const c = $('#cursor'); const dot = $('.cursor__dot', c); const ring = $('.cursor__ring', c); const label = $('.cursor__label', c);
-    document.body.classList.add('has-cursor');
-    let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
-    addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; c.classList.add('is-on'); }, { passive: true });
-    document.addEventListener('pointerleave', () => c.classList.remove('is-on'));
-    document.addEventListener('pointerover', (e) => {
-      const t = e.target.closest('a, button, [data-cursor], input, select, textarea, label, .swatch');
-      c.classList.toggle('is-hover', !!t);
-      const l = t && t.dataset.cursor;
-      label.textContent = l || '';
-      c.classList.toggle('has-label', !!l);
-    });
-    addEventListener('pointerdown', () => c.classList.add('is-down'));
-    addEventListener('pointerup', () => c.classList.remove('is-down'));
-    const tick = () => {
-      rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-      dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-      requestAnimationFrame(tick);
-    };
-    tick();
-  };
-
   /* ---------------- lightbox ---------------- */
   const lb = { list: [], i: 0, last: null };
   VM.openLightbox = (list, i = 0) => {

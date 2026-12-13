@@ -48,9 +48,6 @@
   <div class="transition__label" id="transitionLabel">VELOCITY</div>
 </div>
 
-<!-- Cursor -->
-<div class="cursor" id="cursor" aria-hidden="true"><div class="cursor__dot"></div><div class="cursor__ring"><span class="cursor__label"></span></div></div>
-
 <!-- Header -->
 <header class="header" id="header">
   <a href="#/" class="logo" aria-label="Velocity Motors home">
@@ -65,10 +62,10 @@
     <a href="#/contact" data-nav="contact">Contact</a>
   </nav>
   <div class="header__actions">
-    <button class="icon-btn" id="searchBtn" aria-label="Search (Ctrl K)" data-cursor="Search">
+    <button class="icon-btn" id="searchBtn" aria-label="Search (Ctrl K)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
     </button>
-    <a class="icon-btn" href="#/garage" aria-label="My garage: favourites, builds and reservations" data-cursor="Garage">
+    <a class="icon-btn" href="#/garage" aria-label="My garage: favourites, builds and reservations">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
       <span class="badge" id="favBadge" hidden>0</span>
     </a>
@@ -85,7 +82,7 @@
 </header>
 
 <!-- Fullscreen menu -->
-<div class="menu" id="menu" aria-hidden="true">
+<div class="menu" id="menu" aria-hidden="true" data-lenis-prevent>
   <div class="menu__bg"></div>
   <div class="menu__preview" aria-hidden="true"><div class="menu__preview-img" id="menuPreview"></div></div>
   <nav class="menu__nav" aria-label="Menu">
@@ -99,6 +96,15 @@
       <li><a href="#/garage" data-preview="2"><i>07</i><span>My Garage</span></a></li>
     </ol>
   </nav>
+  <div class="menu__quick">
+    <a class="btn btn--primary btn--sm" href="#/inventory">View the collection</a>
+    <a class="btn btn--ghost btn--sm" href="#/contact">Private viewing</a>
+    <label class="menu__currency"><span>Currency</span>
+      <select id="menuCurrency" aria-label="Display currency">
+        <option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option><option value="CHF">CHF</option>
+      </select>
+    </label>
+  </div>
   <div class="menu__foot">
     <div><small>Flagship</small><p>Velocity House<br>Kade 1, Amsterdam (fictional)</p></div>
     <div><small>Concierge</small><p>+31 20 000 0000<br>concierge@velocity-motors.example</p></div>
@@ -115,7 +121,7 @@
       <input id="paletteInput" type="search" placeholder="Search vehicles, pages, actions…" autocomplete="off" aria-controls="paletteList">
       <kbd>ESC</kbd>
     </div>
-    <ul class="palette__list" id="paletteList" role="listbox"></ul>
+    <ul class="palette__list" id="paletteList" role="listbox" data-lenis-prevent></ul>
     <div class="palette__hint"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>Ctrl</kbd><kbd>K</kbd> toggle</span></div>
   </div>
 </div>

@@ -62,15 +62,15 @@
           <div class="cfg__models" role="radiogroup" aria-label="Choose model">
             ${VM.cars.map(c => `<a href="#/configurator/${c.id}" role="radio" aria-checked="${c.id === car.id}" class="cfg__model ${c.id === car.id ? 'is-on' : ''}" style="--accent:${c.accent}"><small>${c.brand}</small>${c.model}</a>`).join('')}
           </div>
-          <div class="cfg__groups" id="cfgGroups"></div>
+          <div class="cfg__groups" id="cfgGroups" data-lenis-prevent></div>
         </aside>
         <div class="cfg__bar">
           <div class="cfg__total"><small>Your build · demo price</small><strong id="cfgTotal" aria-live="polite">—</strong><span id="cfgMonthly" class="muted"></span></div>
           <div class="cfg__actions">
             <button class="btn btn--ghost btn--sm" id="cfgReset">Reset</button>
             <button class="btn btn--ghost btn--sm" id="cfgShare">Copy link</button>
-            <button class="btn btn--ghost btn--sm" id="cfgSave">Save build</button>
-            <a class="btn btn--primary btn--sm" id="cfgReserve" href="#">Reserve this build</a>
+            <button class="btn btn--ghost btn--sm" id="cfgSave">Save<span class="hide-sm"> build</span></button>
+            <a class="btn btn--primary btn--sm" id="cfgReserve" href="#">Reserve<span class="hide-sm"> this build</span></a>
           </div>
         </div>
       </section>`;

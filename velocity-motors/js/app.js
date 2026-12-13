@@ -69,6 +69,7 @@
     if (!silent) menuBtn.focus();
   };
   menuBtn.addEventListener('click', () => (menu.classList.contains('is-open') ? closeMenu() : openMenu()));
+  $$('.menu__quick a').forEach(a => a.addEventListener('click', () => { if (a.getAttribute('href') === location.hash) closeMenu(); }));
   $$('.menu__nav a').forEach(a => {
     const show = () => {
       const car = VM.cars[+a.dataset.preview]; const pv = $('#menuPreview');
@@ -176,9 +177,11 @@
   window.addEventListener('hashchange', () => setTimeout(drawTray, 700));
 
   /* ---------------- currency ---------------- */
-  const cs = $('#currencySelect');
-  cs.value = VM.currency();
+  const cs = $('#currencySelect'); const mcs = $('#menuCurrency');
+  cs.value = mcs.value = VM.currency();
+  mcs.addEventListener('change', () => { cs.value = mcs.value; cs.dispatchEvent(new Event('change')); });
   cs.addEventListener('change', () => {
+    mcs.value = cs.value;
     VM.store.set('currency', cs.value);
     $$('.price[data-eur]').forEach(p => (p.textContent = VM.money(+p.dataset.eur)));
     if (current && current.page.refresh) current.page.refresh();
@@ -215,7 +218,7 @@
   /* ---------------- boot ---------------- */
   const boot = () => {
     $('#footer').innerHTML = VM.footer();
-    VM.initScroll(); VM.initCursor();
+    VM.initScroll();
     drawBadge();
     navigate();
     drawTray();

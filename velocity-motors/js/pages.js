@@ -39,7 +39,7 @@
           </h1>
           <p class="hero__lead">Eight of the most extraordinary automobiles on earth, curated by one house. Configure, compare and reserve — all in one cinematic experience.</p>
           <div class="btn-row hero__cta">
-            <a class="btn btn--primary" href="#/inventory" data-magnetic data-cursor="Enter">Explore the collection</a>
+            <a class="btn btn--primary" href="#/inventory" data-magnetic>Explore the collection</a>
             <a class="btn btn--ghost" href="#/configurator" data-magnetic>Configure yours</a>
           </div>
         </div>
@@ -78,7 +78,7 @@
             <div class="hs__progress" aria-hidden="true"><i></i></div>
           </div>
           <div class="hs__track">
-            ${VM.cars.map((c, i) => `<a class="hs__panel" href="#/vehicle/${c.id}" style="--accent:${c.accent}" data-cursor="Discover">
+            ${VM.cars.map((c, i) => `<a class="hs__panel" href="#/vehicle/${c.id}" style="--accent:${c.accent}">
               <div class="hs__img">${VM.photo(c, 0, 1280, 'photo--cover')}</div>
               <div class="hs__info">
                 <span class="hs__num">${String(i + 1).padStart(2, '0')}</span>
@@ -88,7 +88,7 @@
                 <div class="hs__specs"><span><b>${VM.num(c.hp)}</b> hp</span><span><b>${c.accel}</b> s</span><span><b class="price" data-eur="${c.price}">${VM.money(c.price)}</b> demo</span></div>
               </div>
             </a>`).join('')}
-            <a class="hs__panel hs__panel--end" href="#/inventory" data-cursor="All">
+            <a class="hs__panel hs__panel--end" href="#/inventory">
               <div><p class="eyebrow">Full inventory</p><h3>Search, filter<br>&amp; compare</h3><span class="btn btn--ghost">View all vehicles →</span></div>
             </a>
           </div>
@@ -246,9 +246,10 @@
           </div>
           <button class="btn btn--ghost btn--sm inv__filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="filters">Filters</button>
         </div>
+        <div class="filters__backdrop" id="filterBackdrop" hidden></div>
         <div class="inv__layout">
-          <aside class="filters" id="filters" aria-label="Filters">
-            <div class="filters__head"><h2>Refine</h2><button class="link-btn" id="filterReset">Reset all</button></div>
+          <aside class="filters" id="filters" aria-label="Filters" data-lenis-prevent>
+            <div class="filters__head"><h2>Refine</h2><button class="link-btn" id="filterReset">Reset all</button><button class="filters__close" id="filterClose" aria-label="Close filters">✕</button></div>
             <fieldset><legend>Marque</legend>
               ${VM.brands.map(b => `<label class="check"><input type="checkbox" name="brand" value="${b}" ${query.brand === b ? 'checked' : ''}><span></span>${b}<em>${VM.cars.filter(c => c.brand === b).length}</em></label>`).join('')}
             </fieldset>
@@ -268,6 +269,7 @@
               <label class="toggle"><input type="checkbox" id="onlyAvail"><span></span>Available now</label>
               <label class="toggle"><input type="checkbox" id="onlyFav" ${query.fav ? 'checked' : ''}><span></span>Favourites only</label>
             </fieldset>
+            <button class="btn btn--primary filters__apply" id="filterApply">Show results</button>
           </aside>
           <div class="inv__results">
             <p class="inv__count" id="invCount" aria-live="polite"></p>
@@ -307,6 +309,9 @@
         g.innerHTML = list.map((c, i) => VM.card(c, i)).join('');
         $('#invCount', el).innerHTML = `<b>${list.length}</b> of ${VM.cars.length} vehicles`;
         $('#invEmpty', el).hidden = list.length > 0;
+        const active = brands.length + bodies.length + pw.length + (+pm.value < +pm.max) + (+hp.value > 0) + $('#onlyAvail', el).checked + $('#onlyFav', el).checked;
+        $('#filterToggle', el).innerHTML = 'Filters' + (active ? ` <b class="count">${active}</b>` : '');
+        $('#filterApply', el).textContent = `Show ${list.length} result${list.length === 1 ? '' : 's'}`;
         VM.hydratePhotos(g); VM.observe(g); VM.bindTilt(g);
       };
       this._apply = apply;
@@ -323,16 +328,22 @@
         $$('[data-view]', el).forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-pressed', x === b); });
         g.classList.toggle('grid--list', b.dataset.view === 'list');
       }));
-      const ft = $('#filterToggle', el);
-      ft.addEventListener('click', () => {
-        const open = !$('#filters', el).classList.contains('is-open');
+      const ft = $('#filterToggle', el); const fb = $('#filterBackdrop', el);
+      const setFilters = (open) => {
         $('#filters', el).classList.toggle('is-open', open); ft.setAttribute('aria-expanded', open);
-      });
+        fb.hidden = !open; VM.lockScroll(open);
+        if (open) setTimeout(() => $('#filterClose', el).focus(), 300); else ft.focus();
+      };
+      ft.addEventListener('click', () => setFilters(!$('#filters', el).classList.contains('is-open')));
+      $('#filterClose', el).addEventListener('click', () => setFilters(false));
+      $('#filterApply', el).addEventListener('click', () => { setFilters(false); VM.scrollTo('#invCount'); });
+      fb.addEventListener('click', () => setFilters(false));
+      this._closeFilters = () => { if ($('#filters', el).classList.contains('is-open')) setFilters(false); };
       this._onStore = (e) => { if (e.detail.key === 'favs' && $('#onlyFav', el).checked) apply(); };
       document.addEventListener('vm:store', this._onStore);
       apply();
     },
-    unmount() { document.removeEventListener('vm:store', this._onStore); },
+    unmount() { document.removeEventListener('vm:store', this._onStore); this._closeFilters && this._closeFilters(); },
   };
 
   /* =========================================================== VEHICLE */
@@ -375,8 +386,8 @@
           <div class="btn-row" data-reveal style="--d:450ms">
             <a class="btn btn--primary" href="#/configurator/${c.id}" data-magnetic>Configure</a>
             <a class="btn btn--ghost" href="#/checkout/${c.id}" data-magnetic>${c.status === 'Reserved' ? 'Join waitlist' : 'Reserve now'}</a>
-            ${VM.heart(c.id)}
-            <button class="cmp-btn cmp-btn--lg ${VM.compare.has(c.id) ? 'is-on' : ''}" data-cmp="${c.id}" aria-pressed="${VM.compare.has(c.id)}" aria-label="Add to compare" data-cursor="Compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h8M12 16h8"/></svg></button>
+            <span class="icon-pair">${VM.heart(c.id)}
+            <button class="cmp-btn cmp-btn--lg ${VM.compare.has(c.id) ? 'is-on' : ''}" data-cmp="${c.id}" aria-pressed="${VM.compare.has(c.id)}" aria-label="Add to compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h8M12 16h8"/></svg></button></span>
           </div>
         </div>
         <div class="vhero__stats container">
@@ -427,7 +438,7 @@
             <div>
               <h3>${c.cylinders} acoustic signature</h3>
               <p>A browser-synthesised impression of the ${c.engine.split('+')[0].trim()} — cold start, two blips and a full rev to ${VM.num(c.sound.peak)} rpm.</p>
-              <button class="btn btn--primary btn--sm" id="engineBtn" data-cursor="Ignite"><span class="ign"></span><span id="engineLbl">Start engine</span></button>
+              <button class="btn btn--primary btn--sm" id="engineBtn"><span class="ign"></span><span id="engineLbl">Start engine</span></button>
             </div>
           </div>
         </div>
@@ -467,8 +478,8 @@
       </section>
 
       <nav class="pager container" aria-label="Other vehicles">
-        <a href="#/vehicle/${prev.id}" class="pager__link" data-cursor="Prev"><small>← Previous</small><b>${prev.brand} ${prev.model}</b></a>
-        <a href="#/vehicle/${next.id}" class="pager__link pager__link--next" data-cursor="Next"><small>Next →</small><b>${next.brand} ${next.model}</b></a>
+        <a href="#/vehicle/${prev.id}" class="pager__link"><small>← Previous</small><b>${prev.brand} ${prev.model}</b></a>
+        <a href="#/vehicle/${next.id}" class="pager__link pager__link--next"><small>Next →</small><b>${next.brand} ${next.model}</b></a>
       </nav>`;
     },
     mount(el, params) {
@@ -485,7 +496,7 @@
           return;
         }
         const items = list.slice(0, 5);
-        g.innerHTML = items.map((p, k) => `<button class="gallery__item gallery__item--${k}" data-g="${k}" aria-label="Open photo ${k + 1} of ${items.length}" data-cursor="Zoom">
+        g.innerHTML = items.map((p, k) => `<button class="gallery__item gallery__item--${k}" data-g="${k}" aria-label="Open photo ${k + 1} of ${items.length}">
           <img src="${VM.sized(p.src, k === 0 ? 1280 : 960)}" alt="${VM.esc(c.brand + ' ' + c.model + ' — ' + p.title.replace(/\.\w+$/, ''))}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="if(this.src!=='${p.src}')this.src='${p.src}'">
         </button>`).join('') + (list.length > 5 ? `<button class="gallery__more" data-g="0">View all ${list.length} photos</button>` : '');
         $$('[data-g]', g).forEach(b => b.addEventListener('click', () => VM.openLightbox(list.map(p => ({ ...p, caption: `${c.brand} ${c.model}` })), +b.dataset.g)));
@@ -545,7 +556,7 @@
         <div class="cmp__extras">
           <div class="radar" data-reveal><h3>Performance signature</h3><div id="radar"></div><div class="radar__legend" id="radarLegend"></div></div>
           <div class="drag" data-reveal>
-            <div class="drag__head"><div><h3>Virtual drag race</h3><p>0–100 km/h, simulated from published acceleration figures.</p></div><button class="btn btn--primary btn--sm" id="dragGo" data-cursor="Launch">Launch</button></div>
+            <div class="drag__head"><div><h3>Virtual drag race</h3><p>0–100 km/h, simulated from published acceleration figures.</p></div><button class="btn btn--primary btn--sm" id="dragGo">Launch</button></div>
             <div class="drag__lanes" id="dragLanes"></div>
             <div class="drag__timer"><span id="dragTime">0.00</span> s</div>
           </div>
@@ -650,7 +661,7 @@
         <div class="floor" id="floor">
           <div class="floor__ceiling" aria-hidden="true">${Array.from({ length: 9 }, () => '<i></i>').join('')}</div>
           <div class="floor__bays">
-            ${VM.cars.slice(0, 4).map((c, i) => `<a class="bay" href="#/vehicle/${c.id}" style="--accent:${c.accent}; --i:${i}" data-cursor="Enter">
+            ${VM.cars.slice(0, 4).map((c, i) => `<a class="bay" href="#/vehicle/${c.id}" style="--accent:${c.accent}; --i:${i}">
               <span class="bay__light" aria-hidden="true"></span>
               <div class="bay__car">${VM.carSVG(c, { wheel: i % 2 ? 'y' : 'five', rim: '#1a1c20', caliper: c.accent })}</div>
               <span class="bay__disc" aria-hidden="true"></span>

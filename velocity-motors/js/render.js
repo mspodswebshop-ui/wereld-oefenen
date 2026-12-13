@@ -209,19 +209,19 @@
       <div class="photo__fallback" style="--accent:${car.accent}">${VM.carSVG(car, { label: `${car.brand} ${car.model}` })}</div>
     </div>`;
 
-  VM.heart = (id) => `<button class="fav-btn ${VM.favs.has(id) ? 'is-on' : ''}" data-fav="${id}" aria-pressed="${VM.favs.has(id)}" aria-label="Save to favourites" data-cursor="Save">
+  VM.heart = (id) => `<button class="fav-btn ${VM.favs.has(id) ? 'is-on' : ''}" data-fav="${id}" aria-pressed="${VM.favs.has(id)}" aria-label="Save to favourites">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>`;
 
   VM.card = (car, i = 0) => `
     <article class="vcard" data-tilt data-reveal style="--d:${(i % 4) * 80}ms; --accent:${car.accent}">
       <div class="vcard__inner">
-        <a class="vcard__media" href="#/vehicle/${car.id}" aria-label="View ${VM.esc(car.brand + ' ' + car.model)}" data-cursor="View">
+        <a class="vcard__media" href="#/vehicle/${car.id}" aria-label="View ${VM.esc(car.brand + ' ' + car.model)}">
           ${VM.photo(car, 0, 960)}
           <span class="chip chip--status ${car.status === 'Reserved' ? 'is-reserved' : ''}">${car.status}</span>
         </a>
         <div class="vcard__tools">
           ${VM.heart(car.id)}
-          <button class="cmp-btn ${VM.compare.has(car.id) ? 'is-on' : ''}" data-cmp="${car.id}" aria-pressed="${VM.compare.has(car.id)}" aria-label="Add ${VM.esc(car.model)} to compare" data-cursor="Compare">
+          <button class="cmp-btn ${VM.compare.has(car.id) ? 'is-on' : ''}" data-cmp="${car.id}" aria-pressed="${VM.compare.has(car.id)}" aria-label="Add ${VM.esc(car.model)} to compare">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M4 8h8M12 16h8"/></svg>
           </button>
         </div>
