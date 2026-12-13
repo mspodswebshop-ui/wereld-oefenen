@@ -69,8 +69,8 @@
           <div class="cfg__actions">
             <button class="btn btn--ghost btn--sm" id="cfgReset">Reset</button>
             <button class="btn btn--ghost btn--sm" id="cfgShare">Copy link</button>
-            <button class="btn btn--ghost btn--sm" id="cfgSave">Save<span class="hide-sm"> build</span></button>
-            <a class="btn btn--primary btn--sm" id="cfgReserve" href="#">Reserve<span class="hide-sm"> this build</span></a>
+            <button class="btn btn--ghost btn--sm" id="cfgSave"><span>Save<span class="hide-sm"> build</span></span></button>
+            <a class="btn btn--primary btn--sm" id="cfgReserve" href="#"><span>Reserve<span class="hide-sm"> this build</span></span></a>
           </div>
         </div>
       </section>`;

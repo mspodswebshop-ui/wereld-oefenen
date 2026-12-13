@@ -84,7 +84,7 @@
             ${VM.showrooms.map(s => `<label class="radiocard radiocard--sm"><input type="radio" name="showroom" value="${s.id}" ${st.showroom === s.id ? 'checked' : ''}><span><b>${s.city}</b><small>${s.name}</small></span></label>`).join('')}
           </div></fieldset>
           <fieldset class="co__choice"><legend>Date</legend><div class="dates" role="radiogroup" aria-label="Handover date">
-            ${days.map(d => { const iso = d.toISOString().slice(0, 10); return `<label class="date"><input type="radio" name="date" value="${iso}" ${st.date === iso ? 'checked' : ''}><span><small>${d.toLocaleDateString('en-GB', { weekday: 'short' })}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-GB', { month: 'short' })}</small></span></label>`; }).join('')}
+            ${days.map(d => { const iso = d.toISOString().slice(0, 10); return `<label class="date"><input type="radio" name="date" value="${iso}" ${st.date === iso ? 'checked' : ''}><span><small>${d.toLocaleDateString(VM.loc(), { weekday: 'short' })}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString(VM.loc(), { month: 'short' })}</small></span></label>`; }).join('')}
           </div><p class="err-msg" id="dateErr" hidden>Please choose a date.</p></fieldset>
           <fieldset class="co__choice"><legend>Time</legend><div class="chips">
             ${['10:00', '11:00', '13:30', '15:00', '17:00'].map(t => `<label class="chipcheck"><input type="radio" name="slot" value="${t}" ${st.slot === t ? 'checked' : ''}><span>${t}</span></label>`).join('')}
@@ -122,7 +122,7 @@
             <ol class="next-steps">
               <li><b>Today</b><span>Deposit authorised (simulated) · ${r.payment}</span></li>
               <li><b>Within 24 h</b><span>Your personal delivery specialist calls to finalise specification.</span></li>
-              <li><b>${new Date(r.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} · ${r.slot}</b><span>${r.delivery} — ${show.name}, ${show.city}.</span></li>
+              <li><b>${new Date(r.date).toLocaleDateString(VM.loc(), { weekday: 'long', day: 'numeric', month: 'long' })} · ${r.slot}</b><span>${r.delivery} — ${show.name}, ${show.city}.</span></li>
             </ol>
             <div class="btn-row">
               <button class="btn btn--primary" id="icsBtn">Add to calendar</button>
@@ -233,7 +233,7 @@
               <p style="letter-spacing:.3em;font-size:12px">VELOCITY MOTORS</p><h1>Reservation confirmation</h1><p class="demo"><b>DEMONSTRATION DOCUMENT.</b> Velocity Motors is fictional. No contract exists and no payment was taken.</p>
               <p><b>Reference:</b> ${r.ref}<br><b>Client:</b> ${VM.esc(r.name)} (${VM.esc(r.email)})<br><b>Handover:</b> ${r.date} ${r.slot} — ${VM.esc(r.showroom)} (${r.delivery})<br><b>Payment:</b> ${r.payment}</p>
               <table><tr><td>${car.brand} ${car.model} (demo price)</td><td>${VM.money(car.price)}</td></tr>${lines.map(l => `<tr><td>${l.k}: ${l.name}</td><td>${l.price ? '+' + VM.money(l.price) : 'Incl.'}</td></tr>`).join('')}<tr><td><b>Total (demo)</b></td><td><b>${VM.money(r.total)}</b></td></tr><tr><td>Refundable deposit (simulated)</td><td>${VM.money(r.deposit)}</td></tr></table>
-              <p style="color:#777;font-size:12px;margin-top:32px">Generated ${new Date().toLocaleString('en-GB')} · velocity-motors.example</p></body></html>`;
+              <p style="color:#777;font-size:12px;margin-top:32px">Generated ${new Date().toLocaleString(VM.loc())} · velocity-motors.example</p></body></html>`;
             VM.download(`velocity-reservation-${r.ref}.html`, html, 'text/html');
           });
         }

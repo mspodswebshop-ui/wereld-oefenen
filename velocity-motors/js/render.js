@@ -230,7 +230,7 @@
           <h3 class="vcard__title"><a href="#/vehicle/${car.id}">${car.model}</a></h3>
           <ul class="vcard__specs">
             <li><b>${VM.num(car.hp)}</b><span>hp</span></li>
-            <li><b>${car.accel}s</b><span>0–100</span></li>
+            <li><b>${VM.num(car.accel, 1)}s</b><span>0–100</span></li>
             <li><b>${car.top}</b><span>km/h</span></li>
           </ul>
           <div class="vcard__foot">

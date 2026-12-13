@@ -18,8 +18,9 @@
     if (current && current.page.unmount) current.page.unmount();
     const page = VM.pages[r.name];
     main.innerHTML = `<div class="page page--${r.name}">${page.render(r.params, r.query)}</div>`;
+    VM.i18n.apply(main); // translate before mount splits headings into words
     current = { page, r };
-    document.title = r.name === 'home' ? 'Velocity Motors — Engineered Emotion' : `${page.title} — Velocity Motors`;
+    document.title = r.name === 'home' ? (VM.lang === 'nl' ? 'Velocity Motors — Pure emotie' : 'Velocity Motors — Engineered Emotion') : `${VM.t(page.title)} — Velocity Motors`;
     $$('[data-nav]').forEach(a => a.classList.toggle('is-active', a.dataset.nav === r.name));
     $$('.menu__nav a').forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#/' + (r.name === 'home' ? '' : r.name)));
     $('#footer').hidden = r.name === 'configurator';
@@ -43,7 +44,7 @@
     if (busy) { render(r); VM.scrollTop(); return; }
     busy = true;
     const t = $('#transition');
-    $('#transitionLabel').textContent = (VM.pages[r.name].title || 'Velocity').toUpperCase();
+    $('#transitionLabel').textContent = VM.t(VM.pages[r.name].title || 'Velocity').toUpperCase();
     t.classList.remove('is-out'); t.classList.add('is-in');
     setTimeout(() => {
       render(r); VM.scrollTop();
@@ -217,7 +218,7 @@
 
   /* ---------------- boot ---------------- */
   const boot = () => {
-    $('#footer').innerHTML = VM.footer();
+    $('#footer').innerHTML = VM.footer(); VM.i18n.apply($('#footer'));
     VM.initScroll();
     drawBadge();
     navigate();

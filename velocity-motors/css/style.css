@@ -189,6 +189,10 @@ body.is-ready .header { transition-delay: 0s; }
 .header__actions { display: flex; align-items: center; gap: 10px; }
 .currency select { appearance: none; -webkit-appearance: none; height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font: 500 12px/1 var(--f-body); letter-spacing: .06em; cursor: pointer; }
 .currency select option { background: var(--surface); }
+.lang { display: inline-flex; height: 44px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; gap: 2px; }
+.lang button { min-width: 36px; border-radius: 999px; font: 600 11px/1 var(--f-body); letter-spacing: .08em; color: var(--silver); transition: background .3s, color .3s; }
+.lang button:hover { color: #fff; }
+.lang button.is-on { background: #fff; color: #000; }
 .menu-btn { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-content: center; gap: 6px; z-index: 2; transition: border-color .3s; }
 .menu-btn:hover { border-color: var(--blue); }
 .menu-btn span { display: block; width: 18px; height: 1.5px; background: currentColor; transition: transform .5s var(--ease), width .4s; }
@@ -1058,6 +1062,8 @@ input[type=date] { color-scheme: dark; }
   .menu__quick { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; opacity: 0; transform: translateY(16px); transition: opacity .6s, transform .8s var(--ease); }
   .menu.is-open .menu__quick { opacity: 1; transform: none; transition-delay: .55s; }
   .menu__quick .btn { width: 100%; }
+  .lang--menu { grid-column: 1 / -1; height: 52px; border-radius: 14px; }
+  .lang--menu button { flex: 1; border-radius: 10px; font-size: 13px; }
   .menu__currency { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px; font-size: 14px; color: var(--silver); }
   .menu__currency select { appearance: none; -webkit-appearance: none; background: transparent; border: 0; color: #fff; font: 500 14px/1 var(--f-body); letter-spacing: .04em; text-align: right; padding: 6px 0; }
   .menu__currency select option { background: var(--surface); }
@@ -1114,7 +1120,7 @@ input[type=date] { color-scheme: dark; }
 }
 @media (max-width: 640px) {
   .logo__word em { display: none; }
-  .currency { display: none; }
+  .currency, .header__actions > .lang { display: none; }
   .header__actions { gap: 6px; }
   .hero { min-height: 600px; }
   .hero__content { padding-bottom: 170px; }

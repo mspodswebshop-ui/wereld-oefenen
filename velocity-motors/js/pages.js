@@ -47,7 +47,7 @@
           <div class="hero__now">
             <small>Now showing</small>
             <a href="#/vehicle/${hc[0].id}" class="hero__now-name" id="heroName">${hc[0].brand} <b>${hc[0].model}</b></a>
-            <div class="hero__now-specs" id="heroSpecs"><span>${VM.num(hc[0].hp)} hp</span><span>${hc[0].accel}s 0–100</span><span>${hc[0].top} km/h</span></div>
+            <div class="hero__now-specs" id="heroSpecs"><span>${VM.num(hc[0].hp)} hp</span><span>${VM.num(hc[0].accel, 1)}s 0–100</span><span>${hc[0].top} km/h</span></div>
           </div>
           <div class="hero__dots" role="tablist" aria-label="Choose featured vehicle">
             ${hc.map((c, i) => `<button role="tab" aria-selected="${i === 0}" class="hero__dot ${i === 0 ? 'is-active' : ''}" data-go="${i}" aria-label="${c.brand} ${c.model}"><span>0${i + 1}</span><i><b></b></i></button>`).join('')}
@@ -85,7 +85,7 @@
                 <p class="eyebrow">${c.brand}</p>
                 <h3>${c.model}</h3>
                 <p class="hs__tag">${c.tagline}</p>
-                <div class="hs__specs"><span><b>${VM.num(c.hp)}</b> hp</span><span><b>${c.accel}</b> s</span><span><b class="price" data-eur="${c.price}">${VM.money(c.price)}</b> demo</span></div>
+                <div class="hs__specs"><span><b>${VM.num(c.hp)}</b> hp</span><span><b>${VM.num(c.accel, 1)}</b> s</span><span><b class="price" data-eur="${c.price}">${VM.money(c.price)}</b> demo</span></div>
               </div>
             </a>`).join('')}
             <a class="hs__panel hs__panel--end" href="#/inventory">
@@ -173,7 +173,7 @@
         const c = heroCars[cur]; const name = $('#heroName', el);
         name.classList.remove('is-in'); void name.offsetWidth;
         name.innerHTML = `${c.brand} <b>${c.model}</b>`; name.href = '#/vehicle/' + c.id; name.classList.add('is-in');
-        $('#heroSpecs', el).innerHTML = `<span>${VM.num(c.hp)} hp</span><span>${c.accel}s 0–100</span><span>${c.top} km/h</span>`;
+        $('#heroSpecs', el).innerHTML = `<span>${VM.num(c.hp)} hp</span><span>${VM.num(c.accel, 1)}s 0–100</span><span>${c.top} km/h</span>`;
       };
       dots.forEach(d => d.addEventListener('click', () => { go(+d.dataset.go); restart(); }));
       let timer; const restart = () => { clearInterval(timer); if (!VM.reduced) timer = setInterval(() => go(cur + 1), 6500); };
@@ -366,7 +366,7 @@
         ['Engine', c.engine], ['Cylinders', c.cylinders], ['Displacement', VM.num(c.displacement) + ' cc'],
         ['Max. power', `${VM.num(c.hp)} hp (${VM.num(c.kw)} kW)`], ['Max. torque', VM.num(c.torque) + ' Nm'],
         ['Transmission', c.gearbox], ['Drivetrain', c.drive === 'AWD' ? 'All-wheel drive' : 'Rear-wheel drive'],
-        ['0–100 km/h', c.accel + ' s'], ['Top speed', c.top + ' km/h' + (c.id === 'bugatti-chiron' ? ' (electronically limited)' : '')],
+        ['0–100 km/h', VM.num(c.accel, 1) + ' s'], ['Top speed', c.top + ' km/h' + (c.id === 'bugatti-chiron' ? ' (electronically limited)' : '')],
         ['Weight', VM.num(c.weight) + ' kg' + (c.id === 'lamborghini-revuelto' ? ' (dry)' : '')], ['Power-to-weight', ptw + ' hp per tonne'],
         ['Electric range', c.range ? c.range + ' km (WLTP)' : '—'], ['Consumption', c.consumption],
         ['Body', c.body], ['Model year', c.year], ['Odometer', VM.num(c.mileage) + ' km'], ['Location', c.location + ' showroom'],
@@ -533,7 +533,7 @@
         const appts = VM.store.get('appointments', []);
         appts.push({ car: c.id, name: f.name.value, date: f.date.value, created: Date.now() });
         VM.store.set('appointments', appts);
-        f.innerHTML = `<div class="success-inline"><svg viewBox="0 0 52 52" class="check-anim"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg><p><b>Viewing requested.</b> Our ${c.location} concierge will confirm ${new Date(f.date.value).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} by email (demo).</p></div>`;
+        f.innerHTML = `<div class="success-inline"><svg viewBox="0 0 52 52" class="check-anim"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg><p><b>Viewing requested.</b> Our ${c.location} concierge will confirm ${new Date(f.date.value).toLocaleDateString(VM.loc(), { weekday: 'long', day: 'numeric', month: 'long' })} by email (demo).</p></div>`;
         VM.toast('Private viewing requested', 'ok');
       });
     },
@@ -583,7 +583,7 @@
         const rows = [
           ['Power', c => c.hp, 'max', c => VM.num(c.hp) + ' hp'],
           ['Torque', c => c.torque, 'max', c => VM.num(c.torque) + ' Nm'],
-          ['0–100 km/h', c => c.accel, 'min', c => c.accel + ' s'],
+          ['0–100 km/h', c => c.accel, 'min', c => VM.num(c.accel, 1) + ' s'],
           ['Top speed', c => c.top, 'max', c => c.top + ' km/h'],
           ['Weight', c => c.weight, 'min', c => VM.num(c.weight) + ' kg'],
           ['Power-to-weight', c => c.hp / c.weight * 1000, 'max', c => Math.round(c.hp / c.weight * 1000) + ' hp/t'],
@@ -836,13 +836,13 @@
           </div>
           <div class="garage__panel" ${(this._tab || 0) === 1 ? '' : 'hidden'}>
             ${builds.length ? `<div class="builds">${builds.slice().reverse().map(b => { const c = VM.car(b.car); if (!c) return ''; const paint = VM.options.paint.find(p => p.id === b.cfg.paint) || VM.options.paint[0]; const wh = VM.options.wheels.find(w => w.id === b.cfg.wheels) || VM.options.wheels[0]; const rim = VM.options.rimFinish.find(w => w.id === b.cfg.rim) || VM.options.rimFinish[0]; const cal = VM.options.calipers.find(w => w.id === b.cfg.caliper) || VM.options.calipers[0];
-              return `<article class="build"><div class="build__img">${VM.carSVG(c, { paint: paint.hex, wheel: wh.style, rim: rim.hex, caliper: cal.hex, carbon: (b.cfg.packages || []).includes('carbon') })}</div><div><p class="eyebrow">${c.brand} · saved ${new Date(b.created).toLocaleDateString('en-GB')}</p><h3>${c.model} — ${paint.name}</h3><p class="muted">${wh.name} · ${(b.cfg.packages || []).length} packages</p><strong class="price" data-eur="${b.total}">${VM.money(b.total)}</strong></div><div class="build__actions"><a class="btn btn--ghost btn--sm" href="#/configurator/${c.id}?b=${b.code}">Open</a><a class="btn btn--primary btn--sm" href="#/checkout/${c.id}?b=${b.code}">Reserve</a><button class="link-btn" data-del-build="${b.code}">Delete</button></div></article>`; }).join('')}</div>` : emptyBox('No saved builds', 'Design your car in the configurator and save it here.', '#/configurator', 'Open configurator')}
+              return `<article class="build"><div class="build__img">${VM.carSVG(c, { paint: paint.hex, wheel: wh.style, rim: rim.hex, caliper: cal.hex, carbon: (b.cfg.packages || []).includes('carbon') })}</div><div><p class="eyebrow">${c.brand} · saved ${new Date(b.created).toLocaleDateString(VM.loc())}</p><h3>${c.model} — ${paint.name}</h3><p class="muted">${wh.name} · ${(b.cfg.packages || []).length} packages</p><strong class="price" data-eur="${b.total}">${VM.money(b.total)}</strong></div><div class="build__actions"><a class="btn btn--ghost btn--sm" href="#/configurator/${c.id}?b=${b.code}">Open</a><a class="btn btn--primary btn--sm" href="#/checkout/${c.id}?b=${b.code}">Reserve</a><button class="link-btn" data-del-build="${b.code}">Delete</button></div></article>`; }).join('')}</div>` : emptyBox('No saved builds', 'Design your car in the configurator and save it here.', '#/configurator', 'Open configurator')}
           </div>
           <div class="garage__panel" ${(this._tab || 0) === 2 ? '' : 'hidden'}>
-            ${res.length ? `<div class="reslist">${res.slice().reverse().map(r => { const c = VM.car(r.car); return `<article class="resv ${r.status === 'Cancelled' ? 'is-cancelled' : ''}"><div class="resv__img">${VM.photo(c, 0, 500, 'photo--cover')}</div><div><p class="eyebrow">${r.ref} · ${new Date(r.created).toLocaleDateString('en-GB')}</p><h3>${c.brand} ${c.model}</h3><p class="muted">${VM.esc(r.showroom)} · ${r.delivery}</p></div><div class="resv__meta"><span class="chip ${r.status === 'Cancelled' ? 'is-reserved' : 'chip--ok'}">${r.status}</span><p><small>Demo deposit</small><b>${VM.money(r.deposit)}</b></p>${r.status !== 'Cancelled' ? `<button class="link-btn" data-cancel-res="${r.ref}">Cancel reservation</button>` : ''}</div></article>`; }).join('')}</div>` : emptyBox('No reservations', 'Reserve a vehicle with our simulated checkout — no real payment involved.', '#/inventory', 'Find a vehicle')}
+            ${res.length ? `<div class="reslist">${res.slice().reverse().map(r => { const c = VM.car(r.car); return `<article class="resv ${r.status === 'Cancelled' ? 'is-cancelled' : ''}"><div class="resv__img">${VM.photo(c, 0, 500, 'photo--cover')}</div><div><p class="eyebrow">${r.ref} · ${new Date(r.created).toLocaleDateString(VM.loc())}</p><h3>${c.brand} ${c.model}</h3><p class="muted">${VM.esc(r.showroom)} · ${r.delivery}</p></div><div class="resv__meta"><span class="chip ${r.status === 'Cancelled' ? 'is-reserved' : 'chip--ok'}">${r.status}</span><p><small>Demo deposit</small><b>${VM.money(r.deposit)}</b></p>${r.status !== 'Cancelled' ? `<button class="link-btn" data-cancel-res="${r.ref}">Cancel reservation</button>` : ''}</div></article>`; }).join('')}</div>` : emptyBox('No reservations', 'Reserve a vehicle with our simulated checkout — no real payment involved.', '#/inventory', 'Find a vehicle')}
           </div>
           <div class="garage__panel" ${(this._tab || 0) === 3 ? '' : 'hidden'}>
-            ${msgs.length + appts.length ? `<ul class="msglist">${msgs.map(m => `<li><b>${m.ref}</b> ${VM.esc(m.topic)}${m.car ? ' · ' + VM.car(m.car).model : ''}<span>${new Date(m.created).toLocaleString('en-GB')}</span></li>`).join('')}${appts.map(a => `<li><b>Viewing</b> ${VM.car(a.car).brand} ${VM.car(a.car).model} on ${a.date}<span>${new Date(a.created).toLocaleString('en-GB')}</span></li>`).join('')}</ul>` : emptyBox('No enquiries', 'Messages you send through the contact form appear here.', '#/contact', 'Contact concierge')}
+            ${msgs.length + appts.length ? `<ul class="msglist">${msgs.map(m => `<li><b>${m.ref}</b> ${VM.esc(m.topic)}${m.car ? ' · ' + VM.car(m.car).model : ''}<span>${new Date(m.created).toLocaleString(VM.loc())}</span></li>`).join('')}${appts.map(a => `<li><b>Viewing</b> ${VM.car(a.car).brand} ${VM.car(a.car).model} on ${a.date}<span>${new Date(a.created).toLocaleString(VM.loc())}</span></li>`).join('')}</ul>` : emptyBox('No enquiries', 'Messages you send through the contact form appear here.', '#/contact', 'Contact concierge')}
           </div>
           <div class="garage__foot"><button class="link-btn" id="clearAll">Clear all local data</button></div>`;
         VM.hydratePhotos(g); VM.observe(g); VM.bindTilt(g);

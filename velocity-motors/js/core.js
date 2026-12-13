@@ -64,7 +64,7 @@
       return new Intl.NumberFormat(cur.locale, { style: 'currency', currency: code, maximumFractionDigits: 0 }).format(v);
     } catch (e) { return cur.symbol + ' ' + Math.round(v).toLocaleString(); }
   };
-  VM.num = (n, d = 0) => Number(n).toLocaleString('en-GB', { maximumFractionDigits: d, minimumFractionDigits: d });
+  VM.num = (n, d = 0) => Number(n).toLocaleString(VM.loc(), { maximumFractionDigits: d, minimumFractionDigits: d });
 
   /* ---------------- toasts ---------------- */
   VM.toast = (msg, type = 'ok') => {

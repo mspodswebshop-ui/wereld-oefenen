@@ -31,6 +31,10 @@ Then open http://localhost:8080. Opening `index.html` directly from disk also wo
 
 Real photographs are fetched **in the visitor's browser** from the free Wikipedia REST API (`/api/rest_v1/page/summary` and `/media-list`, no key needed). The site uses each car's Wikipedia article lead image and gallery, served by Wikimedia Commons. Results are cached in localStorage for 7 days. If the API can't be reached, every image slot falls back to an original vector "studio rendering" of the car, so the layout never breaks. Licences and authors are listed per file on the **Photo credits** page.
 
+## Languages
+
+The site opens in **Dutch** by default; the NL / EN switch sits in the header (and in the phone menu). The pages are written in English and `js/i18n.js` translates them in the browser: a dictionary for fixed text, patterns for text with numbers or names, and a MutationObserver for content added later. The choice is stored in localStorage (`vm.lang`). To add or fix a Dutch text, edit the dictionary in `js/i18n.js`.
+
 ## Extras
 
 - Engine sounds synthesised live with the Web Audio API, one profile per powertrain (V8, V12, flat-6, W16)
