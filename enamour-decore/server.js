@@ -29,7 +29,8 @@ async function initDb() {
       CREATE TABLE IF NOT EXISTS events(id SERIAL PRIMARY KEY, ts BIGINT NOT NULL, day TEXT NOT NULL, type TEXT, name TEXT, path TEXT, ref TEXT, device TEXT, vid TEXT);
       CREATE INDEX IF NOT EXISTS events_day ON events(day);
       CREATE TABLE IF NOT EXISTS teksten(k TEXT PRIMARY KEY, v TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, ts BIGINT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, ts BIGINT NOT NULL);
+      CREATE TABLE IF NOT EXISTS media(id SERIAL PRIMARY KEY, ts BIGINT NOT NULL, type TEXT NOT NULL, data BYTEA NOT NULL);`);
   } else {
     const { DatabaseSync } = require('node:sqlite');
     fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
@@ -44,7 +45,8 @@ async function initDb() {
       CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, day TEXT NOT NULL, type TEXT, name TEXT, path TEXT, ref TEXT, device TEXT, vid TEXT);
       CREATE INDEX IF NOT EXISTS events_day ON events(day);
       CREATE TABLE IF NOT EXISTS teksten(k TEXT PRIMARY KEY, v TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, ts INTEGER NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, ts INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, type TEXT NOT NULL, data BLOB NOT NULL);`);
   }
   for (const r of await db.all('SELECT k, v FROM teksten')) texts[r.k] = r.v;
 }
@@ -104,7 +106,7 @@ async function mailNotify(a) {
   try {
     await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.MAIL_FROM || 'Enamour Decoration <onboarding@resend.dev>', to: [process.env.NOTIFY_EMAIL], subject: `Nieuwe aanvraag: ${a.soort} van ${a.naam}`,
+      body: JSON.stringify({ from: process.env.MAIL_FROM || `${cfg('naam').replace(/[<>"]/g, '')} <onboarding@resend.dev>`, to: [process.env.NOTIFY_EMAIL], subject: `Nieuwe aanvraag: ${a.soort} van ${a.naam}`,
         html: `<h2>Nieuwe aanvraag</h2><table>${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#76665a">${k}</td><td>${esc(v)}</td></tr>`).join('')}</table><p><a href="${SITE_URL}/beheer">Open de beheerpagina</a></p>` }),
     });
   } catch (e) { console.error('Mail mislukt:', e.message); }
@@ -133,29 +135,91 @@ function labelOf(k) {
 let FIELDS = null;
 function fields() {
   if (FIELDS) return FIELDS;
-  const h = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); const list = [];
+  const h = tokens(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8')); const list = [];
   for (const m of h.matchAll(/<(\w+)[^>]*\sdata-edit="([\w-]+)"[^>]*>([\s\S]*?)<\/\1>/g)) list.push({ key: m[2], def: toText(m[3]), html: true });
-  list.push({ key: 'seo-titel', def: SEO_TITLE }, { key: 'seo-omschrijving', def: SEO_DESC }, { key: 'seo-google-code', def: '' });
+  list.push({ key: 'seo-titel', def: tokens(SEO_TITLE) }, { key: 'seo-omschrijving', def: SEO_DESC }, { key: 'seo-google-code', def: '' });
   for (const f of list) { f.label = labelOf(f.key); f.group = (GROUPS.find(([re]) => new RegExp('^(' + re + ')[\\d-]?').test(f.key)) || [0, 'Overig'])[1]; }
   return (FIELDS = list);
 }
+/* ---------- site-instellingen (naam, nummer, kleuren, foto's, lijsten) ---------- */
+const DEF = {
+  naam: 'Enamour Decoration', telefoon: '+32 487 59 57 63', whatsapp: '', instagram: 'enamour_decoration', stad: 'Antwerpen',
+  accent: '#b8955a', donker: '#3a2e25', achtergrond: '#faf6f0',
+  gelegenheden: 'Henna-avond\nBruiloft\nVerloving\nSbou3\nAqiqa\nGeboortefeest\nBridal shower\nVerjaardag',
+  soorten: 'Henna-avond\nBruiloft\nVerloving\nSbou3 of aqiqa\nGeboortefeest\nBridal shower\nVerjaardag\nIets anders',
+};
+const CFG_FIELDS = [
+  ['naam', 'Bedrijfsnaam', 'Bedrijf'], ['telefoon', 'Telefoonnummer (zoals het op de site staat)', 'Bedrijf'], ['whatsapp', 'WhatsApp-nummer (leeg = zelfde als telefoon)', 'Bedrijf'],
+  ['instagram', 'Instagram-naam (zonder @)', 'Bedrijf'], ['stad', 'Stad (voor Google)', 'Bedrijf'],
+  ['accent', 'Accentkleur (goud)', 'Kleuren'], ['donker', 'Donkere kleur (tekst en knoppen)', 'Kleuren'], ['achtergrond', 'Achtergrondkleur', 'Kleuren'],
+  ['gelegenheden', 'Gelegenheden in de bewegende band (één per regel)', 'Lijsten'], ['soorten', 'Keuzes bij "Soort feest" in het formulier (één per regel)', 'Lijsten'],
+];
+const cfg = (k) => (texts['cfg-' + k] != null && texts['cfg-' + k] !== '' ? texts['cfg-' + k] : DEF[k]);
+const digits = (t) => String(t).replace(/[^\d+]/g, '');
+const telOf = () => { let d = digits(cfg('telefoon')); if (d.startsWith('00')) d = '+' + d.slice(2); if (d.startsWith('0')) d = '+32' + d.slice(1); return d; };
+const waOf = () => { let d = digits(cfg('whatsapp') || cfg('telefoon')).replace(/^\+/, ''); if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = '32' + d.slice(1); return d; };
+const handleOf = () => String(cfg('instagram')).replace(/^@/, '').replace(/[^\w.]/g, '').slice(0, 30) || DEF.instagram;
+const lines = (k) => String(cfg(k)).split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 30);
+const isColor = (c) => /^#[0-9a-f]{6}$/i.test(c);
+// vervangt de vaste gegevens van het origineel door de ingestelde
+function tokens(h) {
+  if (cfg('naam') !== DEF.naam) h = h.split(DEF.naam).join(escH(cfg('naam')));
+  if (telOf() !== '+32487595763') h = h.split('tel:+32487595763').join('tel:' + telOf());
+  if (cfg('telefoon') !== DEF.telefoon) h = h.split(DEF.telefoon).join(escH(cfg('telefoon')));
+  if (waOf() !== '32487595763') h = h.split('wa.me/32487595763').join('wa.me/' + waOf());
+  if (handleOf() !== DEF.instagram) h = h.split(DEF.instagram).join(handleOf());
+  return h;
+}
+// fotovakken: data-img="..." in de pagina
+let SLOTS = null;
+const SLOT_LABEL = { logo: 'Logo (bovenaan en onderaan)', 'logo-groot': 'Groot logo bij Over ons', icoon: 'Icoon (tabblad en beginscherm)', hero1: 'Bovenaan: grote foto in de boog', hero2: 'Bovenaan: foto rechtsboven', hero3: 'Bovenaan: foto rechtsonder', over: 'Over ons: foto' };
+function slots() {
+  if (SLOTS) return SLOTS;
+  const h = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); const seen = new Map();
+  for (const m of h.matchAll(/<(?:img|link)[^>]*\sdata-img="([\w-]+)"[^>]*\s(?:src|href)="([^"]+)"/g)) if (!seen.has(m[1])) seen.set(m[1], '/' + m[2].replace(/^\//, ''));
+  const ORDER = ['logo', 'logo-groot', 'icoon'];
+  SLOTS = [...seen].sort((x, y) => (ORDER.indexOf(x[0]) + 1 || 99) - (ORDER.indexOf(y[0]) + 1 || 99)).map(([key, def]) => ({ key, def, label: SLOT_LABEL[key] || key.replace(/^dienst(\d)$/, 'Dienst $1: foto').replace(/^insta(\d)$/, 'Instagram-blok: foto $1'), group: /^(logo|icoon)/.test(key) ? 'Logo' : 'Foto\'s op de site' }));
+  return SLOTS;
+}
+const imgOf = (key) => { const v = texts['img-' + key]; return v && /^\/media\/\d+$/.test(v) ? v : null; };
+function gallery() { try { const g = JSON.parse(texts['cfg-galerij'] || 'null'); return Array.isArray(g) && g.length ? g : null; } catch { return null; } }
+function colorCss() {
+  const a = cfg('accent'), d = cfg('donker'), b = cfg('achtergrond');
+  if (a === DEF.accent && d === DEF.donker && b === DEF.achtergrond) return '';
+  return `<style id="kleuren">:root{--gold:${a};--ink:${d};--bg:${b};--paper:color-mix(in srgb,#fff 62%,${b});--sand:color-mix(in srgb,${a} 16%,${b});--sand2:color-mix(in srgb,${a} 28%,${b});--line:color-mix(in srgb,${a} 24%,${b});--soft:color-mix(in srgb,${d} 72%,${b});--brown:color-mix(in srgb,${a} 50%,${d})}</style>`;
+}
+function brand(h) {
+  h = tokens(h);
+  return h.replace(/<(img|link)([^>]*?)\sdata-img="([\w-]+)"([^>]*)>/g, (all, tag, a1, key, a2) => { const u = imgOf(key); return u ? `<${tag}${a1} data-img="${key}"${a2.replace(/\s(src|href)="[^"]*"/, ` $1="${u}"`)}>`.replace(/\swidth="\d+" height="\d+"/, '') : all; });
+}
+function applySite(h) {
+  h = brand(h);
+  const soorten = lines('soorten');
+  if (texts['cfg-soorten']) h = h.replace(/(<select id="soort">)[\s\S]*?(<\/select>)/, (m, a, b) => a + soorten.map((o) => `<option>${escH(o)}</option>`).join('') + b);
+  const g = gallery(); const conf = { naam: cfg('naam') };
+  if (texts['cfg-gelegenheden']) conf.occ = lines('gelegenheden');
+  if (g) { const cats = [...new Set(g.map((x) => x.cat).filter(Boolean))]; conf.pics = g.map((x) => [x.src, x.titel || '', x.cat || '']); conf.cats = [['alle', 'Alles'], ...cats.map((c) => [c, c])]; }
+  return h.replace('</head>', () => `${colorCss()}<script id="cfg" type="application/json">${JSON.stringify(conf).replace(/</g, '\\u003c')}</script>\n</head>`);
+}
+
 const googleCode = () => { const v = texts['seo-google-code'] || ''; const m = v.match(/content=["']([^"']+)["']/); return (m ? m[1] : v).replace(/[^\w-]/g, '').slice(0, 100); };
-const seoTitle = () => texts['seo-titel'] || SEO_TITLE;
+const seoTitle = () => texts['seo-titel'] || tokens(SEO_TITLE);
 const seoDesc = () => texts['seo-omschrijving'] || SEO_DESC;
 
 function seoHead() {
-  const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'Enamour Decoration', description: seoDesc(), url: SITE_URL + '/', image: SITE_URL + '/img/logo-beige.jpg', logo: SITE_URL + '/img/logo.png', sameAs: ['https://www.instagram.com/enamour_decoration/'], priceRange: '€€', telephone: '+32487595763', address: { '@type': 'PostalAddress', addressLocality: 'Antwerpen', addressCountry: 'BE' }, areaServed: { '@type': 'City', name: 'Antwerpen' } };
+  const logo = SITE_URL + (imgOf('logo-groot') || imgOf('logo') || '/img/logo.png'); const ogImg = imgOf('logo-groot') ? SITE_URL + imgOf('logo-groot') : imgOf('hero1') ? SITE_URL + imgOf('hero1') : SITE_URL + '/img/logo-beige.jpg';
+  const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: cfg('naam'), description: seoDesc(), url: SITE_URL + '/', image: ogImg, logo, sameAs: [`https://www.instagram.com/${handleOf()}/`], priceRange: '€€', telephone: telOf(), address: { '@type': 'PostalAddress', addressLocality: cfg('stad'), addressCountry: 'BE' }, areaServed: { '@type': 'City', name: cfg('stad') } };
   return `<link rel="canonical" href="${SITE_URL}/">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Enamour Decoration">
+<meta property="og:site_name" content="${escH(cfg('naam'))}">
 <meta property="og:title" content="${escH(seoTitle())}">
 <meta property="og:description" content="${escH(seoDesc())}">
 <meta property="og:url" content="${SITE_URL}/">
-<meta property="og:image" content="${SITE_URL}/img/logo-beige.jpg">
+<meta property="og:image" content="${ogImg}">
 <meta property="og:locale" content="nl_NL">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="apple-touch-icon" href="/img/logo-icoon.png">
+<link rel="apple-touch-icon" href="${imgOf('icoon') || '/img/logo-icoon.png'}">
 <meta name="api" content="1">
 ${googleCode() ? `<meta name="google-site-verification" content="${googleCode()}">\n` : ''}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
 }
@@ -167,7 +231,7 @@ function faqLd(h) {
 let pageCache = null;
 function page() {
   if (pageCache && process.env.NODE_ENV === 'production') return pageCache;
-  let h = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+  let h = applySite(fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'));
   h = h.replace(/<(\w+)([^>]*\sdata-edit="([\w-]+)"[^>]*)>([\s\S]*?)<\/\1>/g, (all, tag, attrs, key) => (texts[key] != null ? `<${tag}${attrs}>${toHtml(texts[key])}</${tag}>` : all));
   h = h.replace(/<title>[^<]*<\/title>/, () => `<title>${escH(seoTitle())}</title>`)
        .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${escH(seoDesc())}">`)
@@ -250,7 +314,7 @@ app.post('/api/aanvraag', async (req, res) => {
 });
 
 /* ---------- beheer ---------- */
-app.get('/beheer', (req, res) => { res.set('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'beheer.html')); });
+app.get('/beheer', (req, res) => { res.set({ 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-cache' }).type('html').send(brand(fs.readFileSync(path.join(__dirname, 'beheer.html'), 'utf8'))); });
 app.post('/api/login', (req, res) => {
   if (!ADMIN_PASSWORD) return res.status(503).json({ fout: 'Er is nog geen wachtwoord ingesteld (ADMIN_PASSWORD).' });
   if (!limit('lg' + req.ip, 8, 900e3)) return res.status(429).json({ fout: 'Te vaak geprobeerd. Wacht een kwartier.' });
@@ -262,7 +326,7 @@ app.post('/api/login', (req, res) => {
 app.post('/api/logout', (req, res) => res.set('Set-Cookie', 'ed_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0').json({ ok: true }));
 app.get('/api/admin/check', auth, (req, res) => res.json({ ok: true }));
 app.get('/beheer-sw.js', (req, res) => res.set({ 'Cache-Control': 'no-cache', 'Content-Type': 'text/javascript; charset=utf-8' }).sendFile(path.join(__dirname, 'beheer-sw.js')));
-app.get('/beheer.webmanifest', (req, res) => res.type('application/manifest+json').send(JSON.stringify({ name: 'Enamour Beheer', short_name: 'Enamour', start_url: '/beheer', scope: '/beheer', display: 'standalone', background_color: '#faf6f0', theme_color: '#faf6f0', icons: [{ src: '/img/app-192.png', sizes: '192x192', type: 'image/png' }, { src: '/img/app-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] })));
+app.get('/beheer.webmanifest', (req, res) => { const ic = imgOf('icoon'); res.type('application/manifest+json').send(JSON.stringify({ name: cfg('naam') + ' beheer', short_name: cfg('naam').split(' ')[0].slice(0, 12), start_url: '/beheer', scope: '/beheer', display: 'standalone', background_color: cfg('achtergrond'), theme_color: cfg('achtergrond'), icons: ic ? [{ src: ic, sizes: 'any', type: 'image/webp' }] : [{ src: '/img/app-192.png', sizes: '192x192', type: 'image/png' }, { src: '/img/app-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] })); });
 app.get('/api/admin/push', auth, (req, res) => res.json({ key: webpush ? process.env.VAPID_PUBLIC : null }));
 app.post('/api/admin/push', auth, async (req, res) => {
   const sub = req.body?.sub;
@@ -314,6 +378,66 @@ app.get('/api/admin/stats', auth, async (req, res) => {
     aanvragen: Object.fromEntries(aan.map((r) => [r.status, N(r.n)])),
   });
 });
+/* ---------- media en instellingen ---------- */
+app.get('/media/:id', async (req, res) => {
+  const id = Number(req.params.id); if (!Number.isInteger(id)) return res.status(404).end();
+  const r = (await db.all('SELECT type, data FROM media WHERE id=$1', [id]))[0];
+  if (!r) return res.status(404).end();
+  res.set({ 'Content-Type': r.type, 'Cache-Control': 'public, max-age=31536000, immutable' }).send(Buffer.from(r.data));
+});
+app.post('/api/admin/media', auth, express.raw({ type: ['image/webp', 'image/jpeg', 'image/png'], limit: '4mb' }), async (req, res) => {
+  if (!Buffer.isBuffer(req.body) || req.body.length < 100) return res.status(400).json({ fout: 'Geen afbeelding ontvangen.' });
+  const type = req.get('content-type').split(';')[0];
+  const sig = req.body.subarray(0, 12).toString('latin1');
+  const ok = (type === 'image/png' && sig.startsWith('\x89PNG')) || (type === 'image/jpeg' && req.body[0] === 0xff && req.body[1] === 0xd8) || (type === 'image/webp' && sig.startsWith('RIFF') && sig.slice(8, 12) === 'WEBP');
+  if (!ok) return res.status(400).json({ fout: 'Dit bestand is geen geldige foto.' });
+  const r = await db.run('INSERT INTO media(ts, type, data) VALUES($1, $2, $3)', [Date.now(), type, req.body]);
+  res.json({ url: '/media/' + r.id });
+});
+let DEF_GAL = null;
+function defaultGallery() {
+  if (DEF_GAL) return DEF_GAL;
+  const h = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+  try {
+    const pics = JSON.parse(h.match(/const pics=CFG\.pics\|\|(\[[\s\S]*?\]\s*\]);/)[1]);
+    const cats = Object.fromEntries(JSON.parse(h.match(/const cats=CFG\.cats\|\|(\[[\s\S]*?\]\]);/)[1]));
+    DEF_GAL = pics.map(([f, titel, c]) => ({ src: `/img/${f}.webp`, titel, cat: cats[c] || '' }));
+  } catch { DEF_GAL = []; }
+  return DEF_GAL;
+}
+app.get('/api/admin/site', auth, (req, res) => res.json({
+  velden: CFG_FIELDS.map(([key, label, groep]) => ({ key, label, groep, origineel: DEF[key], waarde: texts['cfg-' + key] ?? '' })),
+  fotos: slots().map((s) => ({ ...s, url: imgOf(s.key) })),
+  galerij: gallery() || defaultGallery(), galerijAangepast: !!gallery(),
+}));
+const validSrc = (u) => typeof u === 'string' && (/^\/media\/\d+$/.test(u) || /^\/img\/[\w-]+\.webp$/.test(u));
+async function setText(k, v) {
+  await db.run('DELETE FROM teksten WHERE k=$1', [k]);
+  if (v == null || v === '') delete texts[k]; else { await db.all('INSERT INTO teksten(k, v) VALUES($1, $2)', [k, v]); texts[k] = v; }
+}
+app.put('/api/admin/site', auth, async (req, res) => {
+  const b = req.body || {};
+  for (const [k, v] of Object.entries(b.cfg || {})) {
+    if (!(k in DEF) || typeof v !== 'string') continue;
+    let val = v.replace(/\r/g, '').trim().slice(0, 2000);
+    if (['accent', 'donker', 'achtergrond'].includes(k) && val && !isColor(val)) continue;
+    if (val === DEF[k]) val = '';
+    await setText('cfg-' + k, val);
+  }
+  const keys = new Set(slots().map((s) => s.key));
+  for (const [k, v] of Object.entries(b.img || {})) if (keys.has(k) && (v === null || (typeof v === 'string' && /^\/media\/\d+$/.test(v)))) await setText('img-' + k, v);
+  if (b.galerij === null) await setText('cfg-galerij', null);
+  else if (Array.isArray(b.galerij)) {
+    const g = b.galerij.filter((x) => x && validSrc(x.src)).slice(0, 80).map((x) => ({ src: x.src, titel: str(x.titel, 120), cat: str(x.cat, 40) }));
+    await setText('cfg-galerij', g.length ? JSON.stringify(g) : null);
+  }
+  // opruimen: foto's die nergens meer gebruikt worden
+  const used = new Set([...Object.entries(texts).filter(([k]) => k.startsWith('img-')).map(([, v]) => v), ...(gallery() || []).map((x) => x.src)]);
+  const all = await db.all('SELECT id, ts FROM media');
+  for (const m of all) if (!used.has('/media/' + m.id) && Date.now() - Number(m.ts) > 6 * 3600e3) await db.run('DELETE FROM media WHERE id=$1', [m.id]);
+  pageCache = null; FIELDS = null;
+  res.json({ ok: true });
+});
 app.get('/api/admin/seo', auth, (req, res) => res.json(seoCheck()));
 
 app.get('/api/admin/teksten', auth, (req, res) => res.json(fields().map((f) => ({ key: f.key, groep: f.group, label: f.label, origineel: f.def, waarde: texts[f.key] ?? f.def }))));
@@ -334,9 +458,9 @@ app.put('/api/admin/teksten', auth, async (req, res) => {
 const NOT_FOUND = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="only light"><title>Pagina niet gevonden | Enamour Decoration</title><link rel="icon" href="/img/logo-icoon.png"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#faf6f0;color:#3a2e25;font:17px/1.6 Jost,system-ui,sans-serif;text-align:center;padding:24px}img{width:min(280px,70vw);height:auto}h1{font:500 clamp(34px,6vw,52px)/1.1 "Cormorant Garamond",serif;margin:18px 0 8px}p{color:#76665a;margin:0 0 26px}a{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;background:#3a2e25;color:#faf6f0;text-decoration:none;font-weight:500}</style></head>
 <body><main><img src="/img/logo-tekst.webp" alt="Enamour Decoration" width="700" height="255"><h1>Deze pagina bestaat niet</h1><p>Misschien is de link verouderd. Op de website vind je alles terug.</p><a href="/">Naar de website</a></main></body></html>`;
-app.use((req, res) => res.status(404).type('html').send(NOT_FOUND));
+app.use((req, res) => res.status(404).type('html').send(brand(NOT_FOUND.replace('src="/img/logo-tekst.webp"', 'data-img="logo" src="/img/logo-tekst.webp"'))));
 
 initDb().then(() => app.listen(PORT, () => {
-  console.log(`Enamour Decoration draait op ${SITE_URL} (database: ${process.env.DATABASE_URL ? 'Postgres' : 'SQLite'})`);
+  console.log(`${cfg('naam')} draait op ${SITE_URL} (database: ${process.env.DATABASE_URL ? 'Postgres' : 'SQLite'})`);
   if (!ADMIN_PASSWORD) console.warn('Let op: ADMIN_PASSWORD is niet ingesteld, de beheerpagina is uit.');
 })).catch((e) => { console.error(e); process.exit(1); });

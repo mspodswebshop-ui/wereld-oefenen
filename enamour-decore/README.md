@@ -32,6 +32,26 @@ Open dan http://localhost:3000 (website) en http://localhost:3000/beheer (beheer
 - In de beheerpagina: belletje met teller, geluidje, pop-up en (na toestemming) een melding van de browser of telefoon.
 - Optioneel per e-mail via Resend.
 
+## Foto's en ontwerp aanpassen
+
+In de beheerpagina, tabblad **Foto's en ontwerp**:
+- Bedrijfsnaam, telefoon, WhatsApp, Instagram en stad (worden overal op de site vervangen)
+- Logo, groot logo en icoon
+- Drie kleuren (accent, donker, achtergrond); de andere tinten worden daaruit berekend
+- Alle foto's op de site (bovenaan, over ons, diensten, Instagram-blok)
+- De galerij: foto's toevoegen, titels en categorieën (= filterknoppen), volgorde, verwijderen
+- De lijst gelegenheden (bewegende band) en de keuzes in het formulier
+
+Foto's worden in de browser verkleind en in de database bewaard (tabel `media`).
+
+## Als sjabloon gebruiken (Weblity)
+
+Deze code werkt voor elk bedrijf. Voor een nieuwe klant:
+1. Kopieer deze repository naar een nieuwe repository.
+2. Maak een nieuwe Postgres-database (bijv. Neon) en een nieuwe web service op Render met `npm ci` en `node server.js`.
+3. Zet de omgevingsvariabelen: `DATABASE_URL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `SITE_URL`, `NODE_ENV=production`, en voor telefoonmeldingen `VAPID_PUBLIC`/`VAPID_PRIVATE` (`npx web-push generate-vapid-keys`).
+4. Log in op `/beheer` en pas alles aan bij **Foto's en ontwerp** en **Teksten**.
+
 ## Teksten aanpassen
 
 In de beheerpagina, tabblad Teksten. Elke tekst op de site met `data-edit="..."` is daar aan te passen. Ook de titel en omschrijving voor Google en de code van Google Search Console.
