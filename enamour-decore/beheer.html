@@ -8,6 +8,11 @@
 <meta name="theme-color" content="#faf6f0">
 <title>Beheer · Enamour Decoration</title>
 <link rel="icon" href="/img/logo-icoon.png">
+<link rel="manifest" href="/beheer.webmanifest">
+<link rel="apple-touch-icon" href="/img/app-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Enamour">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -57,6 +62,12 @@ main{max-width:1240px;margin:0 auto;padding-block:28px 60px}
 .kpi.hl span,.kpi.hl small{color:#d9cbbb}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:18px}
 .panel h3{font-size:24px;margin-bottom:12px}
+.pushp{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-color:var(--gold)}
+.pushp h3{margin:0 0 4px}
+.pushp p{margin:0;color:var(--soft);font-size:15px;max-width:60ch}
+.pushp .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pushp.on{border-color:var(--line)}
+.pushp .st{font-weight:600;color:var(--ink)}
 .tips{background:var(--sand);border-radius:14px;padding:14px 18px;margin-bottom:18px;font-size:15px;color:var(--ink)}
 .tips b{font-weight:600}
 .fld{display:grid;gap:6px;margin-bottom:16px}
@@ -166,6 +177,7 @@ select.sel{padding:8px 12px;border:1px solid var(--line);border-radius:10px;back
 <main class="g">
   <section data-p="overzicht">
     <div class="head"><div><h2 id="hello">Welkom terug</h2><p>Zo staat je website ervoor.</p></div><a class="btn line sm" href="/" target="_blank" rel="noopener">Bekijk de website</a></div>
+    <div class="panel pushp" id="pushp"><div><h3>Meldingen op je telefoon</h3><p id="pushTxt">Krijg een melding zodra iemand een aanvraag verstuurt, ook als deze pagina dicht is.</p></div><div class="acts"><button class="btn sm" id="pushOn">Meldingen aanzetten</button><button class="btn line sm" id="pushTest" hidden>Stuur testmelding</button></div></div>
     <div class="kpis" id="kpis"></div>
     <div class="panel"><h3>Bezoekers, laatste 30 dagen</h3><div id="chart1"></div></div>
     <div class="two">
@@ -277,8 +289,31 @@ let nt;$('reqs').addEventListener('input',e=>{const t=e.target.closest('[data-no
 // meldingen
 function chime(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.6)}catch{}}
 function toast(r){const t=document.createElement('div');t.className='toast';t.innerHTML=`<b>Nieuwe aanvraag</b>${esc(r.naam)} · ${esc(r.soort)}`;t.onclick=()=>{go('aanvragen');openReq(r.id);t.remove()};document.body.append(t);setTimeout(()=>t.remove(),9000)}
-$('bell').onclick=async()=>{if('Notification' in window&&Notification.permission==='default'){await Notification.requestPermission();}
- if('Notification' in window&&Notification.permission==='granted'){$('bell').title='Meldingen staan aan'}go('aanvragen')};
+$('bell').onclick=async()=>{go('overzicht');if(!pushIsOn)enablePush();else go('aanvragen')};
+// pushmeldingen
+let pushIsOn=false;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const b64=k=>{const p='='.repeat((4-k.length%4)%4),r=atob((k+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+function pushState(on,txt){pushIsOn=on;$('pushp').classList.toggle('on',on);$('pushOn').hidden=on;$('pushTest').hidden=!on;$('pushTxt').innerHTML=txt;$('bell').title=on?'Meldingen staan aan':'Meldingen aanzetten'}
+const iosHint='Op een iPhone: open deze pagina in <b>Safari</b>, tik op het deel-icoon <b>(vierkantje met pijl)</b> en kies <b>Zet op beginscherm</b>. Open daarna <b>Enamour</b> vanaf je beginscherm, log in en tik hier op Meldingen aanzetten.';
+async function enablePush(){
+ if(isIOS&&!standalone){pushState(false,iosHint);return}
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){pushState(false,'Deze browser kan geen meldingen ontvangen. Gebruik Chrome op Android, of Safari op iPhone (via Zet op beginscherm).');return}
+ try{const {key}=await api('/api/admin/push');if(!key){pushState(false,'Meldingen zijn nog niet ingesteld op de server.');return}
+  const reg=await navigator.serviceWorker.register('/beheer-sw.js',{scope:'/beheer'});await navigator.serviceWorker.ready;
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){pushState(false,'Je hebt meldingen geweigerd. Zet ze aan in de instellingen van je telefoon of browser voor deze website en probeer opnieuw.');return}
+  const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)});
+  await api('/api/admin/push',{method:'POST',body:JSON.stringify({sub:sub.toJSON()})});
+  pushState(true,'<span class="st">Meldingen staan aan op dit toestel.</span> Je krijgt een melding bij elke nieuwe aanvraag, ook als deze pagina dicht is.');
+ }catch(e){if(e.message!=='auth')pushState(false,'Aanzetten lukte niet: '+esc(e.message||e))}}
+async function checkPush(){try{if(isIOS&&!standalone){pushState(false,'Krijg een melding zodra iemand een aanvraag verstuurt. '+iosHint);return}
+ if(!('serviceWorker' in navigator)||!('Notification' in window)||Notification.permission!=='granted')return;
+ const reg=await navigator.serviceWorker.getRegistration('/beheer');const sub=reg&&await reg.pushManager.getSubscription();
+ if(sub){await api('/api/admin/push',{method:'POST',body:JSON.stringify({sub:sub.toJSON()})});pushState(true,'<span class="st">Meldingen staan aan op dit toestel.</span> Je krijgt een melding bij elke nieuwe aanvraag, ook als deze pagina dicht is.')}}catch{}}
+$('pushOn').onclick=enablePush;
+$('pushTest').onclick=async()=>{const b=$('pushTest');b.disabled=true;try{const r=await api('/api/admin/push-test',{method:'POST'});b.textContent=r.verstuurd?'Verstuurd':'Niet gelukt';}catch{}setTimeout(()=>{b.disabled=false;b.textContent='Stuur testmelding'},3000)};
 async function poll(first){const list=await api('/api/admin/aanvragen');const max=Math.max(0,...list.map(r=>r.id));
  const fresh=first?[]:list.filter(r=>r.id>lastMax);reqs=list;
  if(fresh.length){chime();fresh.forEach(toast);if('Notification' in window&&Notification.permission==='granted'){fresh.forEach(r=>{try{new Notification('Nieuwe aanvraag: '+r.soort,{body:r.naam+(r.datum?' · '+fmtD(r.datum):''),icon:'/img/logo-icoon.png'})}catch{}})}loadStats()}
@@ -311,6 +346,7 @@ addEventListener('beforeunload',e=>{if(Object.keys(edits).length){e.preventDefau
 async function start(){try{await api('/api/admin/check')}catch{return}
  $('login').hidden=true;$('app').hidden=false;
  const h=new Date().getHours();$('hello').textContent=h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond';
+ checkPush();
  await Promise.all([poll(true),loadStats()]);
  const t=location.hash.slice(1);if(['aanvragen','bezoekers','teksten','seo'].includes(t))go(t);
  setInterval(()=>poll().catch(()=>{}),20000);setInterval(()=>loadStats().catch(()=>{}),120000)}

@@ -23,11 +23,18 @@ Open dan http://localhost:3000 (website) en http://localhost:3000/beheer (beheer
 | `SESSION_SECRET` | aanbevolen | Lange willekeurige tekst, zodat je ingelogd blijft na een herstart |
 | `RESEND_API_KEY` + `NOTIFY_EMAIL` | nee | E-mail bij elke nieuwe aanvraag (via resend.com) |
 | `MAIL_FROM` | nee | Afzender van die e-mail |
+| `VAPID_PUBLIC` + `VAPID_PRIVATE` | voor telefoonmeldingen | Sleutels voor pushmeldingen. Maak ze met `npx web-push generate-vapid-keys` |
 
 ## Meldingen
 
+- Telefoonmelding (ook als de beheerpagina dicht is): in de beheerpagina op Overzicht → Meldingen aanzetten. Op iPhone eerst via Safari 'Zet op beginscherm' en de app vanaf het beginscherm openen.
+
 - In de beheerpagina: belletje met teller, geluidje, pop-up en (na toestemming) een melding van de browser of telefoon.
 - Optioneel per e-mail via Resend.
+
+## Teksten aanpassen
+
+In de beheerpagina, tabblad Teksten. Elke tekst op de site met `data-edit="..."` is daar aan te passen. Ook de titel en omschrijving voor Google en de code van Google Search Console.
 
 ## Privacy
 

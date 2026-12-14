@@ -28,7 +28,8 @@ async function initDb() {
     await db.exec(`CREATE TABLE IF NOT EXISTS aanvragen(id SERIAL PRIMARY KEY, ts BIGINT NOT NULL, naam TEXT, contact TEXT, soort TEXT, datum TEXT, gasten TEXT, plaats TEXT, wens TEXT, status TEXT DEFAULT 'nieuw', notitie TEXT DEFAULT '');
       CREATE TABLE IF NOT EXISTS events(id SERIAL PRIMARY KEY, ts BIGINT NOT NULL, day TEXT NOT NULL, type TEXT, name TEXT, path TEXT, ref TEXT, device TEXT, vid TEXT);
       CREATE INDEX IF NOT EXISTS events_day ON events(day);
-      CREATE TABLE IF NOT EXISTS teksten(k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS teksten(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, ts BIGINT NOT NULL);`);
   } else {
     const { DatabaseSync } = require('node:sqlite');
     fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
@@ -42,7 +43,8 @@ async function initDb() {
     await db.exec(`CREATE TABLE IF NOT EXISTS aanvragen(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, naam TEXT, contact TEXT, soort TEXT, datum TEXT, gasten TEXT, plaats TEXT, wens TEXT, status TEXT DEFAULT 'nieuw', notitie TEXT DEFAULT '');
       CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, day TEXT NOT NULL, type TEXT, name TEXT, path TEXT, ref TEXT, device TEXT, vid TEXT);
       CREATE INDEX IF NOT EXISTS events_day ON events(day);
-      CREATE TABLE IF NOT EXISTS teksten(k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS teksten(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, ts INTEGER NOT NULL);`);
   }
   for (const r of await db.all('SELECT k, v FROM teksten')) texts[r.k] = r.v;
 }
@@ -74,6 +76,27 @@ const cookie = (req, n) => (req.headers.cookie || '').split(';').map((c) => c.tr
 function auth(req, res, next) { if (validToken(cookie(req, 'ed_admin'))) return next(); res.status(401).json({ fout: 'Niet ingelogd' }); }
 
 /* ---------- e-mailmelding (optioneel, via Resend) ---------- */
+/* ---------- pushmeldingen naar telefoon ---------- */
+let webpush = null;
+if (process.env.VAPID_PUBLIC && process.env.VAPID_PRIVATE) {
+  webpush = require('web-push');
+  webpush.setVapidDetails(SITE_URL.startsWith('https://') ? SITE_URL : 'mailto:beheer@enamour.invalid', process.env.VAPID_PUBLIC, process.env.VAPID_PRIVATE);
+}
+async function pushAll(payload) {
+  if (!webpush) return 0;
+  const subs = await db.all('SELECT endpoint, sub FROM push_subs');
+  let sent = 0;
+  await Promise.all(subs.map(async (r) => {
+    try { await webpush.sendNotification(JSON.parse(r.sub), JSON.stringify(payload), { TTL: 86400, urgency: 'high' }); sent++; }
+    catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await db.run('DELETE FROM push_subs WHERE endpoint=$1', [r.endpoint]); else console.error('push', e.statusCode || e.message); }
+  }));
+  return sent;
+}
+function pushNotify(a) {
+  const dt = /^\d{4}-\d\d-\d\d$/.test(a.datum) ? new Date(a.datum + 'T12:00:00Z').toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' }) : a.datum;
+  pushAll({ title: `Nieuwe aanvraag: ${a.soort || 'feest'}`, body: [a.naam, dt, a.gasten && a.gasten + ' gasten', a.plaats].filter(Boolean).join(' · '), tag: 'aanvraag-' + a.id, url: '/beheer#aanvragen' }).catch((e) => console.error('push', e.message));
+}
+
 async function mailNotify(a) {
   if (!process.env.RESEND_API_KEY || !process.env.NOTIFY_EMAIL) return;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -102,6 +125,7 @@ function labelOf(k) {
   if (k === 'seo-titel') return 'Titel in Google (30 tot 65 tekens)';
   if (k === 'seo-omschrijving') return 'Omschrijving in Google (70 tot 160 tekens)';
   if (k === 'footer-slot') return 'Kleine tekst helemaal onderaan';
+  if (k === 'seo-google-code') return 'Code van Google Search Console (plak hier de HTML-tag)';
   let m = k.match(/^(vraag|antwoord)(\d)$/); if (m) return (m[1] === 'vraag' ? 'Vraag ' : 'Antwoord ') + m[2];
   m = k.match(/^(kenmerk|punt|dienst|stap)(\d)-(titel|tekst)$/); if (m) return `${{ kenmerk: 'Kenmerk', punt: 'Punt', dienst: 'Dienst', stap: 'Stap' }[m[1]]} ${m[2]}: ${m[3]}`;
   return k.endsWith('-titel') ? 'Titel' : k.endsWith('-tekst') ? 'Tekst' : k;
@@ -111,10 +135,11 @@ function fields() {
   if (FIELDS) return FIELDS;
   const h = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); const list = [];
   for (const m of h.matchAll(/<(\w+)[^>]*\sdata-edit="([\w-]+)"[^>]*>([\s\S]*?)<\/\1>/g)) list.push({ key: m[2], def: toText(m[3]), html: true });
-  list.push({ key: 'seo-titel', def: SEO_TITLE }, { key: 'seo-omschrijving', def: SEO_DESC });
+  list.push({ key: 'seo-titel', def: SEO_TITLE }, { key: 'seo-omschrijving', def: SEO_DESC }, { key: 'seo-google-code', def: '' });
   for (const f of list) { f.label = labelOf(f.key); f.group = (GROUPS.find(([re]) => new RegExp('^(' + re + ')[\\d-]?').test(f.key)) || [0, 'Overig'])[1]; }
   return (FIELDS = list);
 }
+const googleCode = () => { const v = texts['seo-google-code'] || ''; const m = v.match(/content=["']([^"']+)["']/); return (m ? m[1] : v).replace(/[^\w-]/g, '').slice(0, 100); };
 const seoTitle = () => texts['seo-titel'] || SEO_TITLE;
 const seoDesc = () => texts['seo-omschrijving'] || SEO_DESC;
 
@@ -132,7 +157,12 @@ function seoHead() {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="/img/logo-icoon.png">
 <meta name="api" content="1">
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+${googleCode() ? `<meta name="google-site-verification" content="${googleCode()}">\n` : ''}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+}
+function faqLd(h) {
+  const qa = [...h.matchAll(/<summary data-edit="vraag\d+">([\s\S]*?)<\/summary><p data-edit="antwoord\d+">([\s\S]*?)<\/p>/g)].map((m) => ({ '@type': 'Question', name: toText(m[1]), acceptedAnswer: { '@type': 'Answer', text: toText(m[2]) } }));
+  if (!qa.length) return '';
+  return `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa }).replace(/</g, '\\u003c')}</script>`;
 }
 let pageCache = null;
 function page() {
@@ -141,7 +171,7 @@ function page() {
   h = h.replace(/<(\w+)([^>]*\sdata-edit="([\w-]+)"[^>]*)>([\s\S]*?)<\/\1>/g, (all, tag, attrs, key) => (texts[key] != null ? `<${tag}${attrs}>${toHtml(texts[key])}</${tag}>` : all));
   h = h.replace(/<title>[^<]*<\/title>/, () => `<title>${escH(seoTitle())}</title>`)
        .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${escH(seoDesc())}">`)
-       .replace('</head>', seoHead() + '\n</head>');
+       .replace('</head>', () => seoHead() + faqLd(h) + '\n</head>');
   return (pageCache = h);
 }
 function seoCheck() {
@@ -165,6 +195,8 @@ function seoCheck() {
   add(!/localhost|onrender\.com/.test(SITE_URL), 'Eigen domeinnaam', 'Een eigen adres zoals enamourdecoration.nl scoort beter en is betrouwbaarder.', true);
   add(/href="tel:/.test(h), 'Telefoonnummer op de site', 'Een zichtbaar telefoonnummer helpt bij lokaal zoeken.', true);
   add(/\b(Antwerpen|Brussel|Gent|Rotterdam|Amsterdam|Den Haag|Utrecht|regio)\b/i.test(h), 'Regio of stad genoemd', 'Noem je werkgebied, bijv. "in Antwerpen en omstreken".', true);
+  add(!!googleCode(), 'Gekoppeld aan Google Search Console', 'Maak een account op search.google.com/search-console, kies HTML-tag en plak de code bij Teksten → Google (SEO).', true);
+  add(/FAQPage/.test(h), 'Veelgestelde vragen herkenbaar voor Google', 'Google kan je vragen en antwoorden direct in de zoekresultaten tonen.');
   const ok = checks.filter((c) => c.ok).length;
   return { score: Math.round((ok / checks.length) * 100), checks, title, desc, url: SITE_URL + '/' };
 }
@@ -211,7 +243,7 @@ app.post('/api/aanvraag', async (req, res) => {
     const now = Date.now();
     const r = await db.run('INSERT INTO aanvragen(ts,naam,contact,soort,datum,gasten,plaats,wens) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [now, a.naam, a.contact, a.soort, a.datum, a.gasten, a.plaats, a.wens]);
     await db.run('INSERT INTO events(ts,day,type,name,path,ref,device,vid) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [now, dayOf(now), 'click', 'aanvraag-verstuurd', '/', '', device(req.get('user-agent')), str(b.vid, 40)]);
-    mailNotify(a);
+    mailNotify(a); pushNotify({ ...a, id: r.id });
     res.json({ ok: true, id: r.id });
   } catch (e) { console.error('aanvraag', e.message); res.status(500).json({ fout: 'Er ging iets mis. Stuur ons een bericht via Instagram.' }); }
 });
@@ -228,6 +260,18 @@ app.post('/api/login', (req, res) => {
 });
 app.post('/api/logout', (req, res) => res.set('Set-Cookie', 'ed_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0').json({ ok: true }));
 app.get('/api/admin/check', auth, (req, res) => res.json({ ok: true }));
+app.get('/beheer-sw.js', (req, res) => res.set({ 'Cache-Control': 'no-cache', 'Content-Type': 'text/javascript; charset=utf-8' }).sendFile(path.join(__dirname, 'beheer-sw.js')));
+app.get('/beheer.webmanifest', (req, res) => res.type('application/manifest+json').send(JSON.stringify({ name: 'Enamour Beheer', short_name: 'Enamour', start_url: '/beheer', scope: '/beheer', display: 'standalone', background_color: '#faf6f0', theme_color: '#faf6f0', icons: [{ src: '/img/app-192.png', sizes: '192x192', type: 'image/png' }, { src: '/img/app-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] })));
+app.get('/api/admin/push', auth, (req, res) => res.json({ key: webpush ? process.env.VAPID_PUBLIC : null }));
+app.post('/api/admin/push', auth, async (req, res) => {
+  const sub = req.body?.sub;
+  if (!webpush || !sub || typeof sub.endpoint !== 'string' || !/^https:\/\//.test(sub.endpoint) || !sub.keys?.p256dh || !sub.keys?.auth) return res.status(400).json({ fout: 'Ongeldig' });
+  const clean = JSON.stringify({ endpoint: sub.endpoint.slice(0, 1000), keys: { p256dh: String(sub.keys.p256dh).slice(0, 200), auth: String(sub.keys.auth).slice(0, 100) } });
+  await db.run('DELETE FROM push_subs WHERE endpoint=$1', [sub.endpoint.slice(0, 1000)]);
+  await db.all('INSERT INTO push_subs(endpoint, sub, ts) VALUES($1, $2, $3)', [sub.endpoint.slice(0, 1000), clean, Date.now()]);
+  res.json({ ok: true });
+});
+app.post('/api/admin/push-test', auth, async (req, res) => res.json({ verstuurd: await pushAll({ title: 'Meldingen staan aan', body: 'Zo krijg je een melding als er een nieuwe aanvraag binnenkomt.', tag: 'test', url: '/beheer' }) }));
 
 app.get('/api/admin/aanvragen', auth, async (req, res) => {
   res.json(await db.all('SELECT * FROM aanvragen ORDER BY id DESC LIMIT 500'));

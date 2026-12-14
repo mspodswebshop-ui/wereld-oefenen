@@ -189,6 +189,18 @@ footer a:hover{text-decoration:underline}
 .copy{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--soft);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .top{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;text-decoration:none;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
 .top.on{opacity:1;pointer-events:auto}
+.callbar{display:none}
+.hcall{margin:18px 0 0;font-size:16px;color:var(--soft)}
+.hcall a{color:var(--ink);font-weight:500;text-decoration:none;border-bottom:1px solid var(--gold)}
+@media(max-width:900px){
+ .callbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:35;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:rgba(250,246,240,.97);border-top:1px solid var(--line)}
+ .callbar a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;text-decoration:none;font-weight:500;font-size:16px}
+ .callbar svg{width:20px;height:20px}
+ .callbar .c1{background:var(--ink);color:var(--bg)}
+ .callbar .c2{background:#2f7d4f;color:#fff}
+ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+ .top{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
 @media(max-width:600px){.band{padding-block:56px}.grid button{margin-bottom:10px;border-radius:10px}.grid span{font-size:13px;padding:24px 10px 8px}.filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scrollbar-width:none}.filters button{white-space:nowrap;flex:none}.track{font-size:22px;gap:28px}.about figcaption{font-size:19px;padding:12px 16px}.lead{font-size:17px}.htext p{font-size:17px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.copy{flex-direction:column}}
 @media(max-width:600px){.brand img{height:46px}}
 @media(max-width:380px){.row .btn{width:100%}}
@@ -233,6 +245,7 @@ footer a:hover{text-decoration:underline}
         <a class="btn dark" href="#contact">Vraag een offerte aan</a>
         <a class="btn line" href="#galerij">Bekijk ons werk</a>
       </div>
+      <p class="hcall">Liever bellen of appen? <a href="tel:+32487595763">+32 487 59 57 63</a></p>
       <div class="trust">
         <div><b data-edit="kenmerk1-titel">Op maat</b><span data-edit="kenmerk1-tekst">jullie kleuren en stijl</span></div>
         <div><b data-edit="kenmerk2-titel">Compleet</b><span data-edit="kenmerk2-tekst">van kleed tot tafelstuk</span></div>
@@ -336,7 +349,7 @@ footer a:hover{text-decoration:underline}
       <details><summary data-edit="vraag2">Wat kost tafelstyling?</summary><p data-edit="antwoord2">De prijs hangt af van het aantal tafels, de bloemen en de extra's die jullie kiezen. Na een kort gesprek ontvangen jullie een voorstel met een duidelijke prijs.</p></details>
       <details><summary data-edit="vraag3">Kunnen we zelf kleuren en thema kiezen?</summary><p data-edit="antwoord3">Zeker. Of het nu bordeaux en goud, wit met groen, pastel of iets heel anders is: we stemmen alles af op jullie wensen.</p></details>
       <details><summary data-edit="vraag4">Verzorgen jullie ook de opbouw en afbouw?</summary><p data-edit="antwoord4">Ja. Wij dekken en stylen de tafels op de dag zelf en ruimen na afloop alles weer op.</p></details>
-      <details><summary data-edit="vraag5">In welke regio werken jullie?</summary><p data-edit="antwoord5">We werken in Antwerpen en omstreken. Is jullie feest verder weg? Vraag het gerust, vaak is er wel iets mogelijk.</p></details>
+      <details><summary data-edit="vraag5">In welke regio werken jullie?</summary><p data-edit="antwoord5">We werken in heel Antwerpen en omstreken, onder andere in Berchem, Borgerhout, Deurne, Merksem, Hoboken, Wilrijk, Mortsel, Edegem, Schoten, Brasschaat, Kapellen en Boom. Is jullie feest verder weg? Vraag het gerust, vaak is er wel iets mogelijk.</p></details>
       <details><summary data-edit="vraag6">Doen jullie ook kleine feesten?</summary><p data-edit="antwoord6">Ja, van een intiem diner of bridal shower tot een grote zaal vol gasten.</p></details>
     </div>
   </div>
@@ -414,6 +427,7 @@ footer a:hover{text-decoration:underline}
     <div class="copy"><span>© <span id="y"></span> Enamour Decoration</span><span data-edit="footer-slot">Met liefde gestyled</span></div>
   </div>
 </footer>
+<nav class="callbar" aria-label="Snel contact"><a class="c1" href="tel:+32487595763"><svg><use href="#tel"/></svg>Bel ons</a><a class="c2" href="https://wa.me/32487595763"><svg><use href="#wa"/></svg>WhatsApp</a></nav>
 <a class="top" id="totop" href="#top" aria-label="Terug naar boven"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
 
 <script>
