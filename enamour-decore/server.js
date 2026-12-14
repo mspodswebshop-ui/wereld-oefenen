@@ -209,6 +209,7 @@ app.use((req, res, next) => {
   res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'SAMEORIGIN' });
   next();
 });
+app.use(require('compression')());
 app.use(express.json({ limit: '20kb' }));
 app.use(express.text({ type: 'text/plain', limit: '4kb' }));
 
@@ -330,7 +331,10 @@ app.put('/api/admin/teksten', auth, async (req, res) => {
   res.json({ ok: true, opgeslagen: n });
 });
 
-app.use((req, res) => res.status(404).type('html').send('<p style="font-family:sans-serif">Pagina niet gevonden. <a href="/">Naar de website</a></p>'));
+const NOT_FOUND = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="only light"><title>Pagina niet gevonden | Enamour Decoration</title><link rel="icon" href="/img/logo-icoon.png"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#faf6f0;color:#3a2e25;font:17px/1.6 Jost,system-ui,sans-serif;text-align:center;padding:24px}img{width:min(280px,70vw);height:auto}h1{font:500 clamp(34px,6vw,52px)/1.1 "Cormorant Garamond",serif;margin:18px 0 8px}p{color:#76665a;margin:0 0 26px}a{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;background:#3a2e25;color:#faf6f0;text-decoration:none;font-weight:500}</style></head>
+<body><main><img src="/img/logo-tekst.webp" alt="Enamour Decoration" width="700" height="255"><h1>Deze pagina bestaat niet</h1><p>Misschien is de link verouderd. Op de website vind je alles terug.</p><a href="/">Naar de website</a></main></body></html>`;
+app.use((req, res) => res.status(404).type('html').send(NOT_FOUND));
 
 initDb().then(() => app.listen(PORT, () => {
   console.log(`Enamour Decoration draait op ${SITE_URL} (database: ${process.env.DATABASE_URL ? 'Postgres' : 'SQLite'})`);

@@ -51,8 +51,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .barin{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;height:88px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
 .brand img{height:56px;width:auto}
-.brand.big img{height:auto;width:min(340px,86vw);margin-left:-14px}
+.brand.big img{height:auto;width:min(300px,80vw)}
 .biglogo{width:min(420px,100%);height:auto;margin:-10px 0 18px -18px}
+@media(max-width:899px){.biglogo{display:none}}
 .menu{display:flex;align-items:center;gap:30px}
 .menu a{text-decoration:none;font-size:16px;padding:6px 0;position:relative}
 .menu a:not(.btn)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .25s}
@@ -120,11 +121,12 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
 .filters button{font:500 15px Jost,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.grid{columns:2;column-gap:10px;margin-top:26px}
-@media(min-width:760px){.grid{columns:3;column-gap:14px}}
-@media(min-width:1100px){.grid{columns:4}}
-.grid button{display:block;width:100%;margin:0 0 14px;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;position:relative;break-inside:avoid;color:#fff}
-.grid img{width:100%;height:auto;transition:transform .5s}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.grid button{display:block;font:inherit;width:100%;aspect-ratio:4/5;margin:0;padding:0;border:0;background:var(--sand);cursor:zoom-in;border-radius:14px;overflow:hidden;position:relative;color:#fff}
+.grid img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.more{display:flex;justify-content:center;margin-top:30px}
 .grid button:hover img{transform:scale(1.04)}
 .grid span{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(transparent,rgba(30,20,12,.72));font-size:15px;text-align:left;opacity:.95}
 dialog{border:0;padding:0;background:transparent;max-width:min(92vw,560px);width:100%}
@@ -203,10 +205,12 @@ footer a:hover{text-decoration:underline}
  body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
  .top{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
-@media(max-width:600px){.band{padding-block:56px}.grid button{margin-bottom:10px;border-radius:10px}.grid span{font-size:13px;padding:24px 10px 8px}.filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scrollbar-width:none}.filters button{white-space:nowrap;flex:none}.track{font-size:22px;gap:28px}.about figcaption{font-size:19px;padding:12px 16px}.lead{font-size:17px}.htext p{font-size:17px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.copy{flex-direction:column}}
+@media(max-width:600px){.band{padding-block:56px}.grid button{border-radius:10px}.grid span{font-size:13px;padding:24px 10px 8px}.filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scrollbar-width:none}.filters button{white-space:nowrap;flex:none}.track{font-size:22px;gap:28px}.about figcaption{font-size:19px;padding:12px 16px}.lead{font-size:17px}.htext p{font-size:17px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.copy{flex-direction:column}}
 @media(max-width:600px){.brand img{height:46px}}
 @media(max-width:380px){.row .btn{width:100%}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track{animation:none}.grid img{transition:none}}
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track{animation:none}.grid img{transition:none}.js .rv{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
@@ -221,7 +225,7 @@ footer a:hover{text-decoration:underline}
 <header class="bar g" id="bar">
   <div class="barin">
     <a class="brand" href="#top" aria-label="Enamour Decoration, naar boven" title="Enamour Decoration">
-      <img src="img/logo-tekst.png" alt="Enamour Decoration" width="700" height="255">
+      <img src="img/logo-tekst.webp" alt="Enamour Decoration" width="700" height="255">
     </a>
     <button class="burger" id="burger" aria-label="Menu openen" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     <nav class="menu" id="menu" aria-label="Hoofdmenu">
@@ -255,10 +259,10 @@ footer a:hover{text-decoration:underline}
       </div>
     </div>
     <div class="pics">
-      <div class="arch"><img src="img/achthoek-bordeaux.jpg" alt="Gedekte tafel met wit kleed, bordeaux borden en een wit Marokkaans achthoekig tafelstuk met rode bloemen"></div>
+      <div class="arch"><img fetchpriority="high" src="img/achthoek-bordeaux.webp" alt="Gedekte tafel met wit kleed, bordeaux borden en een wit Marokkaans achthoekig tafelstuk met rode bloemen"></div>
       <div class="side">
-        <div class="ph"><img src="img/eucalyptus.jpg" alt="Naturel gedekte tafel met stenen vazen, eucalyptus en druiven"></div>
-        <div class="ph"><img src="img/gouden-schaal.jpg" alt="Gouden schaal met rode rozen en gipskruid"></div>
+        <div class="ph"><img src="img/eucalyptus.webp" alt="Naturel gedekte tafel met stenen vazen, eucalyptus en druiven"></div>
+        <div class="ph"><img src="img/gouden-schaal.webp" alt="Gouden schaal met rode rozen en gipskruid"></div>
       </div>
     </div>
   </div>
@@ -271,11 +275,11 @@ footer a:hover{text-decoration:underline}
 <section class="band about g" id="over">
   <div class="wrap">
     <figure>
-      <img src="img/wit-groen.jpg" alt="Witte tafel met een stenen vaas vol witte en groene bloemen" loading="lazy">
+      <img src="img/wit-groen.webp" alt="Witte tafel met een stenen vaas vol witte en groene bloemen" loading="lazy">
       <figcaption>Elke tafel vertelt jullie verhaal</figcaption>
     </figure>
     <div>
-      <img class="biglogo" src="img/logo.png" alt="Logo van Enamour Decoration: een gedekte tafel met bloemen en kaarsen onder een gouden boog" width="900" height="510" loading="lazy">
+      <img class="biglogo" src="img/logo.webp" alt="Logo van Enamour Decoration: een gedekte tafel met bloemen en kaarsen onder een gouden boog" width="900" height="510" loading="lazy">
       <h2 data-edit="over-titel">Over Enamour Decoration</h2>
       <p data-edit="over-tekst" class="lead">Enamour komt van verliefd zijn, en dat is precies wat we willen dat jullie gasten voelen als ze de zaal binnenkomen. We combineren Marokkaanse elegantie met een moderne, rustige stijl.</p>
       <ul class="vals">
@@ -293,10 +297,10 @@ footer a:hover{text-decoration:underline}
     <h2 data-edit="diensten-titel">Wat we verzorgen</h2>
     <p data-edit="diensten-tekst" class="lead">Alles voor een prachtig gedekte zaal, in één hand.</p>
     <div class="svc">
-      <article><img src="img/bordeaux-steen.jpg" alt="Bordeaux gedekte tafel met witte borden en gouden bestek" loading="lazy"><div><h3 data-edit="dienst1-titel">Tafelstyling</h3><p data-edit="dienst1-tekst">Tafelkleden, borden, kristallen glazen, gouden of zilveren bestek en servetten in jullie kleur.</p></div></article>
-      <article><img src="img/rood-wit.jpg" alt="Tafel met rode bloemen, tafellampje en bordeaux servetten" loading="lazy"><div><h3 data-edit="dienst2-titel">Bloemen en tafelstukken</h3><p data-edit="dienst2-tekst">Bloemstukken met rozen, hortensia, amaranthus of eucalyptus, in vazen, schalen of op een verhoging.</p></div></article>
-      <article><img src="img/leylat-el-henna.jpg" alt="Hennatafel met tamboerijn, rode kaars en gouden accessoires" loading="lazy"><div><h3 data-edit="dienst3-titel">Marokkaanse accenten</h3><p data-edit="dienst3-tekst">Achthoekige tafelstukken, gouden sprenkelaars, kandelaars en een complete hennatafel.</p></div></article>
-      <article><img src="img/wit-marhba.jpg" alt="Wit gedekte tafel met persoonlijke menukaarten" loading="lazy"><div><h3 data-edit="dienst4-titel">Kaarten en bedankjes</h3><p data-edit="dienst4-tekst">Menukaarten, naamkaartjes en kleine bedankjes, afgestemd op het thema van jullie feest.</p></div></article>
+      <article><img src="img/bordeaux-steen.webp" alt="Bordeaux gedekte tafel met witte borden en gouden bestek" loading="lazy"><div><h3 data-edit="dienst1-titel">Tafelstyling</h3><p data-edit="dienst1-tekst">Tafelkleden, borden, kristallen glazen, gouden of zilveren bestek en servetten in jullie kleur.</p></div></article>
+      <article><img src="img/rood-wit.webp" alt="Tafel met rode bloemen, tafellampje en bordeaux servetten" loading="lazy"><div><h3 data-edit="dienst2-titel">Bloemen en tafelstukken</h3><p data-edit="dienst2-tekst">Bloemstukken met rozen, hortensia, amaranthus of eucalyptus, in vazen, schalen of op een verhoging.</p></div></article>
+      <article><img src="img/leylat-el-henna.webp" alt="Hennatafel met tamboerijn, rode kaars en gouden accessoires" loading="lazy"><div><h3 data-edit="dienst3-titel">Marokkaanse accenten</h3><p data-edit="dienst3-tekst">Achthoekige tafelstukken, gouden sprenkelaars, kandelaars en een complete hennatafel.</p></div></article>
+      <article><img src="img/wit-marhba.webp" alt="Wit gedekte tafel met persoonlijke menukaarten" loading="lazy"><div><h3 data-edit="dienst4-titel">Kaarten en bedankjes</h3><p data-edit="dienst4-tekst">Menukaarten, naamkaartjes en kleine bedankjes, afgestemd op het thema van jullie feest.</p></div></article>
     </div>
   </div>
 </section>
@@ -313,6 +317,7 @@ footer a:hover{text-decoration:underline}
     </div>
     <div class="filters" id="filters" role="group" aria-label="Filter op stijl"></div>
     <div class="grid" id="grid"></div>
+    <div class="more"><button type="button" class="btn line" id="more" hidden>Toon alle foto's</button></div>
   </div>
 </section>
 
@@ -365,7 +370,7 @@ footer a:hover{text-decoration:underline}
       <a class="btn dark" href="https://www.instagram.com/enamour_decoration/"><svg><use href="#igi"/></svg>@enamour_decoration</a>
     </div>
     <div class="strip">
-      <img src="img/bordeaux-marokkaans.jpg" alt="" loading="lazy"><img src="img/blauw.jpg" alt="" loading="lazy"><img src="img/daoud.jpg" alt="" loading="lazy"><img src="img/saba3.jpg" alt="" loading="lazy">
+      <img src="img/bordeaux-marokkaans.webp" alt="" loading="lazy"><img src="img/blauw.webp" alt="" loading="lazy"><img src="img/daoud.webp" alt="" loading="lazy"><img src="img/saba3.webp" alt="" loading="lazy">
     </div>
   </div>
 </section>
@@ -420,7 +425,7 @@ footer a:hover{text-decoration:underline}
   <div class="wrap">
     <div class="fgrid">
       <div>
-        <a class="brand big" href="#top"><img src="img/logo.png" alt="Enamour Decoration" width="900" height="510" loading="lazy"></a>
+        <a class="brand big" href="#top"><img src="img/logo-tekst.webp" alt="Enamour Decoration" width="700" height="255" loading="lazy"></a>
         <p data-edit="footer-tekst" style="color:var(--soft);font-size:16px;margin-top:16px;max-width:36ch">Tafelstyling en decoratie voor henna-avonden, bruiloften en elk feest dat het verdient.</p>
       </div>
       <div><h4>Menu</h4><ul><li><a href="#over">Over ons</a></li><li><a href="#diensten">Diensten</a></li><li><a href="#galerij">Galerij</a></li><li><a href="#vragen">Vragen</a></li></ul></div>
@@ -459,18 +464,25 @@ const cats=[["alle","Alles"],["rood","Bordeaux en goud"],["wit","Wit en naturel"
 const grid=document.getElementById('grid'),fl=document.getElementById('filters');
 let shown=pics.map((p,i)=>i),cur=0;
 fl.innerHTML=cats.map(([k,l],i)=>`<button type="button" data-k="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+const moreB=document.getElementById('more');let allOpen=false;
+const LIMIT=matchMedia('(min-width:1100px)').matches?8:6;
 const render=k=>{shown=pics.map((p,i)=>i).filter(i=>k==='alle'||pics[i][2]===k);
- grid.innerHTML=shown.map(i=>`<button type="button" data-i="${i}"><img src="img/${pics[i][0]}.jpg" alt="${pics[i][1]}" loading="lazy" width="720" height="1160"><span>${pics[i][1]}</span></button>`).join('')};
+ const vis=allOpen?shown:shown.slice(0,LIMIT);
+ grid.innerHTML=vis.map(i=>`<button type="button" data-i="${i}" aria-label="${pics[i][1]}, groot bekijken"><img src="img/${pics[i][0]}.webp" alt="${pics[i][1]}" loading="lazy" decoding="async" width="720" height="900"><span>${pics[i][1]}</span></button>`).join('');
+ moreB.hidden=vis.length>=shown.length;moreB.textContent=`Toon alle ${shown.length} foto's`};
 render('alle');
+moreB.addEventListener('click',()=>{allOpen=true;render(fl.querySelector('[aria-pressed=true]').dataset.k)});
 fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render(b.dataset.k)});
 const dlg=document.getElementById('dlg'),li=document.getElementById('lbimg'),lc=document.getElementById('lbcap');
-const show=n=>{cur=(n+shown.length)%shown.length;const p=pics[shown[cur]];li.src=`img/${p[0]}.jpg`;li.alt=p[1];lc.textContent=p[1]};
+const show=n=>{cur=(n+shown.length)%shown.length;const p=pics[shown[cur]];li.src=`img/${p[0]}.webp`;li.alt=p[1];lc.textContent=p[1]};
 grid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(shown.indexOf(+b.dataset.i));if(dlg.showModal)dlg.showModal()});
 document.getElementById('prev').onclick=()=>show(cur-1);
 document.getElementById('next').onclick=()=>show(cur+1);
 document.getElementById('close').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+let tx=null;dlg.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+dlg.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>45)show(cur+(dx<0?1:-1));tx=null},{passive:true});
 
 const burger=document.getElementById('burger'),menu=document.getElementById('menu');
 const setMenu=o=>{burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Menu sluiten':'Menu openen');menu.classList.toggle('open',o);document.body.classList.toggle('lock',o)};
@@ -484,6 +496,10 @@ const onScroll=()=>{const y=scrollY;bar.classList.toggle('on',y>10);tt.classList
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 
 document.getElementById('y').textContent=new Date().getFullYear();
+try{const t=new Date();document.getElementById('datum').min=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)}catch(e){}
+if('IntersectionObserver' in window){document.documentElement.classList.add('js');
+ const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
+ document.querySelectorAll('.band .orn,.band h2,.band .lead,.about figure,.vals li,.svc article,.steps li,.faq details,.strip img,.cgrid .ig,#f,.more').forEach((el,i)=>{el.classList.add('rv');const sib=[...el.parentElement.children].indexOf(el);el.style.transitionDelay=Math.min(sib,4)*80+'ms';io.observe(el)});}
 const v=id=>document.getElementById(id).value.trim();
 const API=!!document.querySelector('meta[name=api]');
 let vid='';try{vid=localStorage.getItem('ed_vid')||'';if(!vid){vid=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ed_vid',vid)}}catch(e){vid='s'+Math.random().toString(36).slice(2)}
