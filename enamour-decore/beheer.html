@@ -57,6 +57,19 @@ main{max-width:1240px;margin:0 auto;padding-block:28px 60px}
 .kpi.hl span,.kpi.hl small{color:#d9cbbb}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:18px}
 .panel h3{font-size:24px;margin-bottom:12px}
+.tips{background:var(--sand);border-radius:14px;padding:14px 18px;margin-bottom:18px;font-size:15px;color:var(--ink)}
+.tips b{font-weight:600}
+.fld{display:grid;gap:6px;margin-bottom:16px}
+.fld:last-child{margin-bottom:0}
+.fld .lb{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:15px;font-weight:500}
+.fld .lb small{color:var(--soft);font-weight:400;font-size:13px}
+.fld textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;line-height:1.45;resize:vertical;min-height:48px}
+.fld textarea:focus{outline:none;border-color:var(--gold)}
+.fld.ch textarea{border-color:var(--gold);background:#fffaf0}
+.fld .rs{border:0;background:none;color:var(--brown);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+.savebar{position:sticky;bottom:12px;z-index:5;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px 12px 20px;margin-top:6px;box-shadow:0 10px 30px rgba(58,46,37,.25)}
+.savebar .btn{background:var(--gold);border-color:var(--gold);color:#fff}
+.savebar .btn.line{background:transparent;border-color:var(--bg);color:var(--bg)}
 .two{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 /* chart */
@@ -145,6 +158,7 @@ select.sel{padding:8px 12px;border:1px solid var(--line);border-radius:10px;back
     <button role="tab" data-t="overzicht" aria-selected="true">Overzicht</button>
     <button role="tab" data-t="aanvragen" aria-selected="false">Aanvragen <span class="cnt" id="tabN" hidden></span></button>
     <button role="tab" data-t="bezoekers" aria-selected="false">Bezoekers en klikken</button>
+    <button role="tab" data-t="teksten" aria-selected="false">Teksten</button>
     <button role="tab" data-t="seo" aria-selected="false">SEO</button>
   </nav>
 </header>
@@ -176,6 +190,13 @@ select.sel{padding:8px 12px;border:1px solid var(--line);border-radius:10px;back
       <div class="panel"><h3>Waar komen bezoekers vandaan</h3><div id="refs"></div></div>
     </div>
     <div class="panel"><h3>Apparaten</h3><div id="devs"></div></div>
+  </section>
+
+  <section data-p="teksten" hidden>
+    <div class="head"><div><h2>Teksten van de website</h2><p>Pas hier de teksten aan. Na opslaan staan ze meteen op je website.</p></div><a class="btn line sm" href="/" target="_blank" rel="noopener">Bekijk de website</a></div>
+    <div class="tips"><b>Tips:</b> zet een woord tussen sterretjes, zoals <b>*onvergetelijk*</b>, om het schuin te maken. Met Enter begin je een nieuwe regel. Leeg laten zet de originele tekst terug.</div>
+    <div id="txts"><p class="note">Laden...</p></div>
+    <div class="savebar" id="savebar" hidden><span id="saveTxt">Je hebt wijzigingen</span><span style="display:flex;gap:8px"><button class="btn line sm" id="undo">Ongedaan maken</button><button class="btn sm" id="save">Opslaan</button></span></div>
   </section>
 
   <section data-p="seo" hidden>
@@ -211,7 +232,7 @@ $('logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});showLog
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function go(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
  document.querySelectorAll('[data-p]').forEach(s=>s.hidden=s.dataset.p!==t);try{history.replaceState(null,'','#'+t)}catch{}
- if(t==='seo')loadSeo();if(t==='bezoekers')loadStats(+$('range').value,true);}
+ if(t==='seo')loadSeo();if(t==='teksten'&&!txts)loadTxt();if(t==='bezoekers')loadStats(+$('range').value,true);}
 
 // chart + rows
 function chart(el,days){const max=Math.max(1,...days.map(d=>d.views));
@@ -270,11 +291,28 @@ async function loadSeo(){const s=await api('/api/admin/seo');const C=2*Math.PI*5
  $('chk').innerHTML=s.checks.sort((a,b)=>a.ok-b.ok).map(c=>`<li class="${c.ok?'ok':c.warn?'warn':'no'}"><span class="ic">${c.ok?'✓':'!'}</span><span>${esc(c.label)}<small>${esc(c.tip)}</small></span></li>`).join('')}
 $('seoRe').onclick=loadSeo;
 
+// teksten
+let txts=null;const edits={};
+async function loadTxt(){txts=await api('/api/admin/teksten');for(const k in edits)delete edits[k];
+ const groups=[...new Set(txts.map(f=>f.groep))];
+ $('txts').innerHTML=groups.map(g=>`<div class="panel"><h3>${esc(g)}</h3>${txts.filter(f=>f.groep===g).map(f=>`<div class="fld${f.waarde!==f.origineel?' ch':''}" data-k="${esc(f.key)}"><span class="lb"><label for="t-${esc(f.key)}">${esc(f.label)}</label><small>${f.waarde!==f.origineel?'<button class="rs" data-rs>Origineel terugzetten</button>':''}${f.key.startsWith('seo')?' <span data-len>'+f.waarde.length+' tekens</span>':''}</small></span><textarea id="t-${esc(f.key)}" rows="${Math.max(1,Math.ceil(f.waarde.length/60))}">${esc(f.waarde)}</textarea></div>`).join('')}</div>`).join('');document.querySelectorAll('#txts textarea').forEach(grow);bar()}
+function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+function bar(){const n=Object.keys(edits).length;$('savebar').hidden=!n;$('saveTxt').textContent=n===1?'1 tekst gewijzigd':n+' teksten gewijzigd'}
+$('txts').addEventListener('input',e=>{const t=e.target.closest('textarea');if(!t)return;grow(t);const d=t.closest('[data-k]'),f=txts.find(x=>x.key===d.dataset.k);
+ if(t.value!==f.waarde)edits[f.key]=t.value;else delete edits[f.key];d.classList.toggle('ch',t.value!==f.origineel);const l=d.querySelector('[data-len]');if(l)l.textContent=t.value.length+' tekens';bar()});
+$('txts').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;const d=b.closest('[data-k]'),f=txts.find(x=>x.key===d.dataset.k),t=d.querySelector('textarea');t.value=f.origineel;t.dispatchEvent(new Event('input',{bubbles:true}))});
+$('undo').onclick=()=>loadTxt();
+$('save').onclick=async()=>{const b=$('save');b.disabled=true;b.textContent='Opslaan...';
+ try{await api('/api/admin/teksten',{method:'PUT',body:JSON.stringify(edits)});await loadTxt();$('saveTxt').textContent='';const ok=document.createElement('div');ok.className='toast';ok.innerHTML='<b>Opgeslagen</b>Je website is bijgewerkt.';document.body.append(ok);setTimeout(()=>ok.remove(),4000)}
+ catch(err){if(err.message!=='auth')alert('Opslaan lukte niet. Probeer het opnieuw.')}
+ b.disabled=false;b.textContent='Opslaan'};
+addEventListener('beforeunload',e=>{if(Object.keys(edits).length){e.preventDefault();e.returnValue=''}});
+
 async function start(){try{await api('/api/admin/check')}catch{return}
  $('login').hidden=true;$('app').hidden=false;
  const h=new Date().getHours();$('hello').textContent=h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond';
  await Promise.all([poll(true),loadStats()]);
- const t=location.hash.slice(1);if(['aanvragen','bezoekers','seo'].includes(t))go(t);
+ const t=location.hash.slice(1);if(['aanvragen','bezoekers','teksten','seo'].includes(t))go(t);
  setInterval(()=>poll().catch(()=>{}),20000);setInterval(()=>loadStats().catch(()=>{}),120000)}
 start();
 }

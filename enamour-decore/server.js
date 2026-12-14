@@ -27,7 +27,8 @@ async function initDb() {
     };
     await db.exec(`CREATE TABLE IF NOT EXISTS aanvragen(id SERIAL PRIMARY KEY, ts BIGINT NOT NULL, naam TEXT, contact TEXT, soort TEXT, datum TEXT, gasten TEXT, plaats TEXT, wens TEXT, status TEXT DEFAULT 'nieuw', notitie TEXT DEFAULT '');
       CREATE TABLE IF NOT EXISTS events(id SERIAL PRIMARY KEY, ts BIGINT NOT NULL, day TEXT NOT NULL, type TEXT, name TEXT, path TEXT, ref TEXT, device TEXT, vid TEXT);
-      CREATE INDEX IF NOT EXISTS events_day ON events(day);`);
+      CREATE INDEX IF NOT EXISTS events_day ON events(day);
+      CREATE TABLE IF NOT EXISTS teksten(k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
   } else {
     const { DatabaseSync } = require('node:sqlite');
     fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
@@ -40,8 +41,10 @@ async function initDb() {
     };
     await db.exec(`CREATE TABLE IF NOT EXISTS aanvragen(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, naam TEXT, contact TEXT, soort TEXT, datum TEXT, gasten TEXT, plaats TEXT, wens TEXT, status TEXT DEFAULT 'nieuw', notitie TEXT DEFAULT '');
       CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, day TEXT NOT NULL, type TEXT, name TEXT, path TEXT, ref TEXT, device TEXT, vid TEXT);
-      CREATE INDEX IF NOT EXISTS events_day ON events(day);`);
+      CREATE INDEX IF NOT EXISTS events_day ON events(day);
+      CREATE TABLE IF NOT EXISTS teksten(k TEXT PRIMARY KEY, v TEXT NOT NULL);`);
   }
+  for (const r of await db.all('SELECT k, v FROM teksten')) texts[r.k] = r.v;
 }
 
 /* ---------- hulpjes ---------- */
@@ -87,14 +90,42 @@ async function mailNotify(a) {
 /* ---------- SEO ---------- */
 const SEO_TITLE = 'Enamour Decoration | Tafeldecoratie in Antwerpen';
 const SEO_DESC = 'Tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3, verlovingen en andere feesten in Antwerpen en omstreken. Op maat en zorgeloos.';
+/* ---------- aanpasbare teksten ---------- */
+const texts = {};
+const escH = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const unH = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+// tekst -> html: *woord* wordt schuin/goud, Enter wordt een nieuwe regel
+const toHtml = (t) => escH(t).replace(/\*([^*\n]+)\*/g, '<em>$1</em>').replace(/\r?\n/g, '<br>');
+const toText = (h) => unH(h.replace(/<em>([\s\S]*?)<\/em>/g, '*$1*').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '')).trim();
+const GROUPS = [['hero|kenmerk', 'Bovenaan de website'], ['over|punt', 'Over ons'], ['diensten|dienst', 'Diensten'], ['galerij', 'Galerij'], ['werkwijze|stap', 'Werkwijze'], ['vragen|vraag|antwoord', 'Veelgestelde vragen'], ['insta', 'Instagram'], ['contact', 'Contact'], ['footer', 'Onderaan de website'], ['seo', 'Google (SEO)']];
+function labelOf(k) {
+  if (k === 'seo-titel') return 'Titel in Google (30 tot 65 tekens)';
+  if (k === 'seo-omschrijving') return 'Omschrijving in Google (70 tot 160 tekens)';
+  if (k === 'footer-slot') return 'Kleine tekst helemaal onderaan';
+  let m = k.match(/^(vraag|antwoord)(\d)$/); if (m) return (m[1] === 'vraag' ? 'Vraag ' : 'Antwoord ') + m[2];
+  m = k.match(/^(kenmerk|punt|dienst|stap)(\d)-(titel|tekst)$/); if (m) return `${{ kenmerk: 'Kenmerk', punt: 'Punt', dienst: 'Dienst', stap: 'Stap' }[m[1]]} ${m[2]}: ${m[3]}`;
+  return k.endsWith('-titel') ? 'Titel' : k.endsWith('-tekst') ? 'Tekst' : k;
+}
+let FIELDS = null;
+function fields() {
+  if (FIELDS) return FIELDS;
+  const h = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'); const list = [];
+  for (const m of h.matchAll(/<(\w+)[^>]*\sdata-edit="([\w-]+)"[^>]*>([\s\S]*?)<\/\1>/g)) list.push({ key: m[2], def: toText(m[3]), html: true });
+  list.push({ key: 'seo-titel', def: SEO_TITLE }, { key: 'seo-omschrijving', def: SEO_DESC });
+  for (const f of list) { f.label = labelOf(f.key); f.group = (GROUPS.find(([re]) => new RegExp('^(' + re + ')[\\d-]?').test(f.key)) || [0, 'Overig'])[1]; }
+  return (FIELDS = list);
+}
+const seoTitle = () => texts['seo-titel'] || SEO_TITLE;
+const seoDesc = () => texts['seo-omschrijving'] || SEO_DESC;
+
 function seoHead() {
-  const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'Enamour Decoration', description: SEO_DESC, url: SITE_URL + '/', image: SITE_URL + '/img/logo-beige.jpg', logo: SITE_URL + '/img/logo.png', sameAs: ['https://www.instagram.com/enamour_decoration/'], priceRange: '€€', telephone: '+32487595763', address: { '@type': 'PostalAddress', addressLocality: 'Antwerpen', addressCountry: 'BE' }, areaServed: { '@type': 'City', name: 'Antwerpen' } };
+  const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'Enamour Decoration', description: seoDesc(), url: SITE_URL + '/', image: SITE_URL + '/img/logo-beige.jpg', logo: SITE_URL + '/img/logo.png', sameAs: ['https://www.instagram.com/enamour_decoration/'], priceRange: '€€', telephone: '+32487595763', address: { '@type': 'PostalAddress', addressLocality: 'Antwerpen', addressCountry: 'BE' }, areaServed: { '@type': 'City', name: 'Antwerpen' } };
   return `<link rel="canonical" href="${SITE_URL}/">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Enamour Decoration">
-<meta property="og:title" content="${SEO_TITLE}">
-<meta property="og:description" content="${SEO_DESC}">
+<meta property="og:title" content="${escH(seoTitle())}">
+<meta property="og:description" content="${escH(seoDesc())}">
 <meta property="og:url" content="${SITE_URL}/">
 <meta property="og:image" content="${SITE_URL}/img/logo-beige.jpg">
 <meta property="og:locale" content="nl_NL">
@@ -107,17 +138,18 @@ let pageCache = null;
 function page() {
   if (pageCache && process.env.NODE_ENV === 'production') return pageCache;
   let h = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
-  h = h.replace(/<title>[^<]*<\/title>/, `<title>${SEO_TITLE}</title>`)
-       .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${SEO_DESC}">`)
+  h = h.replace(/<(\w+)([^>]*\sdata-edit="([\w-]+)"[^>]*)>([\s\S]*?)<\/\1>/g, (all, tag, attrs, key) => (texts[key] != null ? `<${tag}${attrs}>${toHtml(texts[key])}</${tag}>` : all));
+  h = h.replace(/<title>[^<]*<\/title>/, () => `<title>${escH(seoTitle())}</title>`)
+       .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${escH(seoDesc())}">`)
        .replace('</head>', seoHead() + '\n</head>');
   return (pageCache = h);
 }
 function seoCheck() {
   const h = page(); const checks = [];
   const add = (ok, label, tip, warn) => checks.push({ ok, warn: !ok && !!warn, label, tip });
-  const title = (h.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+  const title = seoTitle();
   add(title.length >= 30 && title.length <= 65, `Paginatitel (${title.length} tekens)`, 'Tussen 30 en 65 tekens, met je naam en wat je doet.');
-  const desc = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+  const desc = seoDesc();
   add(desc.length >= 70 && desc.length <= 160, `Omschrijving voor Google (${desc.length} tekens)`, 'Tussen 70 en 160 tekens.');
   const h1 = (h.match(/<h1[\s>]/g) || []).length; add(h1 === 1, `Eén hoofdkop (h1): ${h1} gevonden`, 'Precies één h1 per pagina.');
   add((h.match(/<h2[\s>]/g) || []).length >= 3, 'Tussenkoppen (h2) aanwezig', 'Gebruik koppen per onderdeel.');
@@ -238,6 +270,21 @@ app.get('/api/admin/stats', auth, async (req, res) => {
   });
 });
 app.get('/api/admin/seo', auth, (req, res) => res.json(seoCheck()));
+
+app.get('/api/admin/teksten', auth, (req, res) => res.json(fields().map((f) => ({ key: f.key, groep: f.group, label: f.label, origineel: f.def, waarde: texts[f.key] ?? f.def }))));
+app.put('/api/admin/teksten', auth, async (req, res) => {
+  const b = req.body || {}; const known = new Map(fields().map((f) => [f.key, f]));
+  let n = 0;
+  for (const [k, v] of Object.entries(b)) {
+    const f = known.get(k); if (!f || typeof v !== 'string') continue;
+    const val = v.replace(/\r/g, '').trim().slice(0, 1500);
+    if (!val || val === f.def) { await db.run('DELETE FROM teksten WHERE k=$1', [k]); delete texts[k]; }
+    else { await db.run('DELETE FROM teksten WHERE k=$1', [k]); await db.all('INSERT INTO teksten(k, v) VALUES($1, $2)', [k, val]); texts[k] = val; }
+    n++;
+  }
+  pageCache = null;
+  res.json({ ok: true, opgeslagen: n });
+});
 
 app.use((req, res) => res.status(404).type('html').send('<p style="font-family:sans-serif">Pagina niet gevonden. <a href="/">Naar de website</a></p>'));
 
