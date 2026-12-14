@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enamour Decoration</title>
-<meta name="claude:search" content="Website voor Enamour Decoration, tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en andere feesten. Bezoekers bekijken een fotogalerij met filters, lezen over de diensten, werkwijze en veelgestelde vragen en sturen een aanvraag via Instagram. Zachte beige en zandtinten met een goud logo in de vorm van een Marokkaanse boog, en een hamburgermenu op de telefoon. Een one-page bedrijfswebsite of portfolio.">
+<meta name="claude:search" content="Website voor Enamour Decoration, altijd in lichte weergave, tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en andere feesten. Bezoekers bekijken een fotogalerij met filters, lezen over de diensten, werkwijze en veelgestelde vragen en sturen een aanvraag via Instagram. Zachte beige en zandtinten met een goud logo in de vorm van een Marokkaanse boog, en een hamburgermenu op de telefoon. Een one-page bedrijfswebsite of portfolio.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#faf6f0">
 <meta name="description" content="Enamour Decoration verzorgt tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en andere feesten.">
 <link rel="icon" href="img/logo-icoon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,8 +19,8 @@
    COLOUR linen ground, sand bands, deep taupe ink, gold accent
    TYPE Cormorant Garamond + Jost
    LAYOUT laptop: sticky bar, title left, arch photo + two photos right; phone: hamburger, title, arch photo, buttons */
-:root{color-scheme:light dark;--bg:light-dark(#faf6f0,#1b1612);--paper:light-dark(#fffdf9,#241e19);--sand:light-dark(#efe5d8,#2a221c);--sand2:light-dark(#e4d6c3,#342a22);--ink:light-dark(#3a2e25,#f3ebe0);--soft:light-dark(#76665a,#c4b6a6);--brown:light-dark(#7a5c44,#d6b791);--gold:#b8955a;--line:light-dark(#e6dacb,#3d3229)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light only;--bg:#faf6f0;--paper:#fffdf9;--sand:#efe5d8;--sand2:#e4d6c3;--ink:#3a2e25;--soft:#76665a;--brown:#7a5c44;--gold:#b8955a;--line:#e6dacb}
+:root[data-theme]{color-scheme:light only}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{background:var(--bg);color:var(--ink);font:17px/1.65 Jost,system-ui,sans-serif;overflow-x:clip;margin:0}
@@ -83,9 +85,10 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .ph{position:relative;border-radius:18px;overflow:hidden}
 .side{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:14px;padding-block:7px}
 @media(min-width:900px){.heroin{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.pics{height:600px}}
-.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px;padding-top:24px;border-top:1px solid var(--line);max-width:520px}
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:34px;padding-top:24px;border-top:1px solid var(--line);max-width:520px}
 .trust b{display:block;font:600 22px/1.1 "Cormorant Garamond",serif}
-.trust span{font-size:14px;color:var(--soft)}
+.trust span{font-size:14px;line-height:1.35;color:var(--soft);display:block;margin-top:4px}
+@media(max-width:420px){.trust b{font-size:19px}.trust span{font-size:13px}}
 /* occasions marquee */
 .occ{background:var(--ink);color:var(--bg);overflow:hidden;padding-block:18px}
 .track{display:flex;gap:40px;width:max-content;animation:mq 38s linear infinite;font:italic 500 26px "Cormorant Garamond",serif;white-space:nowrap}
@@ -95,7 +98,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .about .wrap{display:grid;gap:44px;grid-template-columns:minmax(0,1fr);align-items:center}
 @media(min-width:900px){.about .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .about figure{margin:0;position:relative}
-.about figure img{border-radius:18px;width:100%;aspect-ratio:4/5;object-fit:cover}
+.about figure img{border-radius:18px;width:100%;aspect-ratio:4/5;max-height:560px;object-fit:cover}
 .about figcaption{position:absolute;left:-1px;bottom:24px;background:var(--paper);padding:16px 22px;border-radius:0 14px 14px 0;font:italic 500 22px "Cormorant Garamond",serif;box-shadow:0 2px 0 var(--line)}
 .vals{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:16px}
 .vals li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px}
@@ -104,7 +107,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .vals span{color:var(--soft);font-size:16px}
 /* services */
 .svcband{background:var(--sand)}
-.svc{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:40px}
+.svc{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin-top:40px}
+@media(min-width:560px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1040px){.svc{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .svc article{background:var(--paper);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .svc img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .svc div{padding:22px 22px 24px}
@@ -115,7 +120,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
 .filters button{font:500 15px Jost,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.grid{columns:4 230px;column-gap:14px;margin-top:26px}
+.grid{columns:2;column-gap:10px;margin-top:26px}
+@media(min-width:760px){.grid{columns:3;column-gap:14px}}
+@media(min-width:1100px){.grid{columns:4}}
 .grid button{display:block;width:100%;margin:0 0 14px;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;position:relative;break-inside:avoid;color:#fff}
 .grid img{width:100%;height:auto;transition:transform .5s}
 .grid button:hover img{transform:scale(1.04)}
@@ -132,7 +139,9 @@ dialog::backdrop{background:rgba(25,18,12,.9)}
 /* steps */
 .stepband{background:var(--ink);color:var(--bg)}
 .stepband .lead{color:color-mix(in srgb,var(--bg) 75%,transparent)}
-.steps{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:s}
+.steps{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:30px;grid-template-columns:minmax(0,1fr);counter-reset:s}
+@media(min-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1040px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .steps li{counter-increment:s;border-top:1px solid var(--gold);padding-top:18px}
 .steps li::before{content:counter(s,decimal-leading-zero);font:italic 500 44px "Cormorant Garamond",serif;color:var(--gold);display:block;line-height:1}
 .steps h3{margin:10px 0 8px;font-size:26px}
@@ -179,6 +188,8 @@ footer a:hover{text-decoration:underline}
 .copy{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--soft);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .top{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;text-decoration:none;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
 .top.on{opacity:1;pointer-events:auto}
+@media(max-width:600px){.band{padding-block:56px}.grid button{margin-bottom:10px;border-radius:10px}.grid span{font-size:13px;padding:24px 10px 8px}.filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scrollbar-width:none}.filters button{white-space:nowrap;flex:none}.track{font-size:22px;gap:28px}.about figcaption{font-size:19px;padding:12px 16px}.lead{font-size:17px}.htext p{font-size:17px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.copy{flex-direction:column}}
+@media(max-width:380px){.brand b{font-size:23px}.brand small{letter-spacing:.32em}.brand svg{width:34px;height:44px}.row .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track{animation:none}.grid img{transition:none}}
 </style>
 </head>
