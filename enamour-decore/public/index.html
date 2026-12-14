@@ -174,6 +174,7 @@ label{display:grid;gap:6px;font-size:15px;font-weight:500}
 input,select,textarea{font:16px Jost,sans-serif;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 textarea{min-height:110px;resize:vertical}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 .out{grid-column:1/-1;background:var(--sand);border-radius:14px;padding:18px}
 .out pre{white-space:pre-wrap;font:15px/1.55 Jost,sans-serif;margin:0 0 14px;overflow-wrap:anywhere}
 .out .msg{font-size:15px;margin:10px 0 0}
@@ -356,7 +357,7 @@ footer a:hover{text-decoration:underline}
     <div>
       <svg class="orn" aria-hidden="true"><use href="#orn"/></svg>
       <h2>Plan jullie feest met ons</h2>
-      <p class="lead">Vul het formulier in en wij zetten je bericht klaar. Kopieer het en stuur het als DM, dan hebben we meteen alle informatie.</p>
+      <p class="lead">Vul het formulier in en we nemen zo snel mogelijk contact met je op. Liever direct een bericht? Stuur ons een DM op Instagram.</p>
       <a class="ig" href="https://www.instagram.com/enamour_decoration/">
         <svg><use href="#igi"/></svg>
         <span><b>@enamour_decoration</b><small>Stuur ons een bericht op Instagram</small></span>
@@ -364,6 +365,8 @@ footer a:hover{text-decoration:underline}
     </div>
     <form id="f" novalidate>
       <label>Naam<input id="naam" required autocomplete="name"></label>
+      <label>Telefoon of e-mail<input id="bereik" required autocomplete="tel" placeholder="Zodat we je kunnen bereiken"></label>
+      <label class="hp" aria-hidden="true">Website<input id="website" tabindex="-1" autocomplete="off"></label>
       <label>Soort feest
         <select id="soort"><option>Henna-avond</option><option>Bruiloft</option><option>Verloving</option><option>Sbou3 of aqiqa</option><option>Geboortefeest</option><option>Bridal shower</option><option>Verjaardag</option><option>Iets anders</option></select>
       </label>
@@ -371,7 +374,8 @@ footer a:hover{text-decoration:underline}
       <label>Aantal gasten<input id="gasten" type="number" min="1" inputmode="numeric" placeholder="bijv. 120"></label>
       <label class="full">Locatie of plaats<input id="plaats" placeholder="Naam van de zaal of de plaats"></label>
       <label class="full">Kleuren en wensen<textarea id="wens" placeholder="Bijv. beige en goud, Marokkaanse tafelstukken, naamkaartjes…"></textarea></label>
-      <div class="full row"><button class="btn dark" type="submit">Zet mijn bericht klaar</button></div>
+      <div class="full row"><button class="btn dark" type="submit" id="send">Verstuur aanvraag</button></div>
+      <div class="out" id="thanks" hidden><p style="margin:0 0 6px;font:500 24px/1.2 'Cormorant Garamond',serif">Bedankt, je aanvraag is binnen!</p><p style="margin:0" id="thanksTxt">We nemen zo snel mogelijk contact met je op.</p></div>
       <div class="out" id="out" hidden>
         <pre id="txt"></pre>
         <div class="row">
@@ -453,15 +457,35 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 
 document.getElementById('y').textContent=new Date().getFullYear();
 const v=id=>document.getElementById(id).value.trim();
-document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();
- const out=document.getElementById('out'),txt=document.getElementById('txt');
- out.hidden=false;document.getElementById('msg').textContent='';
- if(!v('naam')){txt.textContent='Vul eerst je naam in.';return;}
+const API=!!document.querySelector('meta[name=api]');
+let vid='';try{vid=localStorage.getItem('ed_vid')||'';if(!vid){vid=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ed_vid',vid)}}catch(e){vid='s'+Math.random().toString(36).slice(2)}
+const track=(type,name)=>{if(!API)return;const b=JSON.stringify({type,name,path:location.pathname,ref:document.referrer,vid});try{navigator.sendBeacon?navigator.sendBeacon('/api/event',new Blob([b],{type:'text/plain'})):fetch('/api/event',{method:'POST',body:b,headers:{'Content-Type':'text/plain'},keepalive:true})}catch(e){}};
+track('view');
+document.addEventListener('click',e=>{const a=e.target.closest('a,button');if(!a)return;const h=a.getAttribute('href')||'';
+ if(h.includes('instagram.com'))track('click','instagram');
+ else if(h==='#contact')track('click','offerte-knop');
+ else if(h==='#galerij'&&a.classList.contains('btn'))track('click','galerij-knop');
+ else if(a.closest('#grid'))track('click','foto-bekeken');
+ else if(a.closest('#filters')&&a.dataset.k&&a.dataset.k!=='alle')track('click','filter-'+a.textContent.trim().toLowerCase());
+ else if(a.id==='burger'&&a.getAttribute('aria-expanded')==='true')track('click','menu-geopend');});
+const showMsg=()=>{const out=document.getElementById('out'),txt=document.getElementById('txt');
  let d=v('datum');if(d){const [y,m,dd]=d.split('-');d=`${dd}-${m}-${y}`}
- txt.textContent=['Hallo Enamour Decoration!',`Ik ben ${v('naam')} en ik wil graag een offerte voor een ${v('soort').toLowerCase()}.`,d&&`Datum: ${d}`,v('gasten')&&`Aantal gasten: ${v('gasten')}`,v('plaats')&&`Locatie: ${v('plaats')}`,v('wens')&&`Wensen: ${v('wens')}`].filter(Boolean).join('\n');
+ txt.textContent=['Hallo Enamour Decoration!',`Ik ben ${v('naam')} en ik wil graag een offerte voor een ${v('soort').toLowerCase()}.`,v("bereik")&&`Contact: ${v("bereik")}`,d&&`Datum: ${d}`,v('gasten')&&`Aantal gasten: ${v('gasten')}`,v('plaats')&&`Locatie: ${v('plaats')}`,v('wens')&&`Wensen: ${v('wens')}`].filter(Boolean).join('\n');
+ out.hidden=false;document.getElementById('msg').textContent=''};
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();
+ const out=document.getElementById('out'),txt=document.getElementById('txt'),btn=document.getElementById('send');
+ if(!v('naam')||!v("bereik")){out.hidden=false;txt.textContent='Vul je naam en je telefoonnummer of e-mail in.';return;}
+ track('click','formulier');
+ if(!API){showMsg();return;}
+ btn.disabled=true;btn.textContent='Bezig met versturen…';
+ try{const r=await fetch('/api/aanvraag',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({naam:v('naam'),contact:v("bereik"),soort:v('soort'),datum:v('datum'),gasten:v('gasten'),plaats:v('plaats'),wens:v('wens'),website:v('website'),vid})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.fout||'');
+  out.hidden=true;document.getElementById('thanks').hidden=false;document.getElementById('thanksTxt').textContent=`We nemen zo snel mogelijk contact met je op via ${v("bereik")}.`;
+  e.target.querySelectorAll('input,select,textarea').forEach(el=>{if(el.tagName!=='SELECT')el.value=''});btn.textContent='Verstuurd';
+ }catch(err){btn.disabled=false;btn.textContent='Verstuur aanvraag';showMsg();document.getElementById('msg').textContent=(err.message?err.message+' ':'')+'Versturen lukte niet. Kopieer je bericht en stuur het via Instagram.';}
 });
 document.getElementById('copy').addEventListener('click',async()=>{const m=document.getElementById('msg');
- try{await navigator.clipboard.writeText(document.getElementById('txt').textContent);m.textContent='Gekopieerd. Plak het bericht in een DM op Instagram.'}
+ try{await navigator.clipboard.writeText(document.getElementById('txt').textContent);track('click','bericht-gekopieerd');m.textContent='Gekopieerd. Plak het bericht in een DM op Instagram.'}
  catch(err){m.textContent='Kopiëren lukte niet. Selecteer de tekst hierboven en kopieer hem zelf.'}});
 }
 </script>

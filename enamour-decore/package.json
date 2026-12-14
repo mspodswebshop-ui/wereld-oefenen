@@ -1,0 +1,17 @@
+{
+  "name": "enamour-decoration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website en beheerpagina voor Enamour Decoration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "pg": "^8.23.1"
+  }
+}

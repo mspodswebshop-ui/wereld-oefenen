@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#faf6f0">
+<title>Beheer · Enamour Decoration</title>
+<link rel="icon" href="/img/logo-icoon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light only;--bg:#faf6f0;--paper:#fffdf9;--sand:#efe5d8;--sand2:#e4d6c3;--ink:#3a2e25;--soft:#76665a;--brown:#7a5c44;--gold:#b8955a;--line:#e6dacb;--ok:#3f7a4d;--okbg:#e6f1e4;--warn:#a5671c;--warnbg:#f8ecd8;--bad:#a8443a;--badbg:#f7e3df}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.g{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:500;text-decoration:none;font-size:15px}
+.btn.line{background:transparent;color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn:hover{background:var(--brown);border-color:var(--brown);color:#fff}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* login */
+#login{min-height:100svh;display:grid;place-items:center;padding:24px}
+.lcard{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:36px 30px;width:min(400px,100%);text-align:center}
+.lcard img{width:220px;margin:0 auto 10px;display:block}
+.lcard h1{font-size:30px;margin-bottom:18px}
+.lcard input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:12px;font-size:16px}
+.lcard .btn{width:100%}
+.err{color:var(--bad);font-size:15px;min-height:22px;margin:10px 0 0}
+/* app */
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.hin{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;height:68px}
+.hin img{height:42px}
+.hin .title{font:600 20px "Cormorant Garamond",serif;color:var(--soft);border-left:1px solid var(--line);padding-left:14px}
+.hin .sp{flex:1}
+.bell{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;display:grid;place-items:center}
+.bell svg{width:20px;height:20px}
+.bell b{position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;font-size:12px;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
+nav.tabs{max-width:1240px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex:none;border:0;background:none;padding:12px 14px;cursor:pointer;border-bottom:2px solid transparent;color:var(--soft);font-weight:500;white-space:nowrap;display:flex;gap:8px;align-items:center}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+nav.tabs .cnt{background:var(--bad);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;line-height:20px}
+main{max-width:1240px;margin:0 auto;padding-block:28px 60px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.head h2{font-size:clamp(30px,4vw,40px)}
+.head p{margin:4px 0 0;color:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kpi span{display:block;color:var(--soft);font-size:14px}
+.kpi b{display:block;font:600 34px/1.15 Jost,sans-serif;margin-top:4px;font-variant-numeric:lining-nums tabular-nums}
+.kpi small{color:var(--soft);font-size:13px}
+.kpi.hl{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kpi.hl span,.kpi.hl small{color:#d9cbbb}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:18px}
+.panel h3{font-size:24px;margin-bottom:12px}
+.two{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:3px;height:220px;padding-top:24px;position:relative;border-bottom:1px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.bar i{display:block;background:var(--sand2);border-radius:4px 4px 0 0;min-height:2px}
+.bar i.v{background:var(--gold)}
+.bar:hover i{filter:brightness(.92)}
+.bar .tip{position:absolute;bottom:calc(100% + 4px);left:50%;translate:-50% 0;background:var(--ink);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;z-index:2}
+.bar:hover .tip{display:block}
+.axis{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;margin-top:6px}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--soft);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rows{display:grid;gap:10px}
+.r{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.r .tr{background:var(--sand);height:10px;border-radius:99px;overflow:hidden}
+.r .tr i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.r b{font-variant-numeric:tabular-nums;font-weight:500;min-width:2.5em;text-align:right}
+.empty{color:var(--soft);font-size:15px;padding:8px 0}
+select.sel{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+/* aanvragen */
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.flt button{border:1px solid var(--line);background:var(--paper);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+.flt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.req{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.req.new{border-left:4px solid var(--gold)}
+.rq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:16px 18px;cursor:pointer;align-items:center}
+.rq h4{margin:0;font-size:18px;font-weight:500}
+.rq .meta{color:var(--soft);font-size:14px}
+.pill{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--sand);white-space:nowrap}
+.pill.nieuw{background:var(--warnbg);color:var(--warn)}
+.pill.geboekt,.pill.afgerond{background:var(--okbg);color:var(--ok)}
+.pill.geannuleerd{background:var(--badbg);color:var(--bad)}
+.rd{border-top:1px solid var(--line);padding:16px 18px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.rd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.rd dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;font-size:15px}
+.rd dt{color:var(--soft)}
+.rd dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.rd label{display:grid;gap:6px;font-size:14px;font-weight:500;margin-bottom:10px}
+.rd select,.rd textarea{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:15px}
+.rd textarea{min-height:90px;resize:vertical}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+/* seo */
+.score{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ring{width:120px;height:120px;flex:none}
+.ring text{font:600 30px Jost,sans-serif;fill:var(--ink)}
+.gprev{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;font-family:Arial,sans-serif;max-width:600px}
+.gprev .u{color:#202124;font-size:13px}
+.gprev .t{color:#1a0dab;font-size:19px;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gprev .d{color:#4d5156;font-size:14px;line-height:1.5}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:2px}
+.chk li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600}
+.chk .ok .ic{background:var(--okbg);color:var(--ok)}
+.chk .warn .ic{background:var(--warnbg);color:var(--warn)}
+.chk .no .ic{background:var(--badbg);color:var(--bad)}
+.chk small{display:block;color:var(--soft);font-size:14px}
+.toast{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:14px 18px;border-radius:14px;max-width:min(360px,calc(100vw - 32px));z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.2);cursor:pointer}
+.toast b{display:block}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+@media(max-width:600px){.hin .title{display:none}.hin img{height:36px}.kpi b{font-size:28px}.r{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}}
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <form class="lcard" id="lf">
+    <img src="/img/logo.png" alt="Enamour Decoration">
+    <h1>Beheer</h1>
+    <input type="password" id="pw" placeholder="Wachtwoord" autocomplete="current-password" aria-label="Wachtwoord" required>
+    <button class="btn" type="submit">Inloggen</button>
+    <p class="err" id="lerr" role="alert"></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+<header class="g">
+  <div class="hin">
+    <a href="/" title="Naar de website"><img src="/img/logo-tekst.png" alt="Enamour Decoration"></a>
+    <span class="title">Beheer</span>
+    <span class="sp"></span>
+    <button class="bell" id="bell" title="Meldingen aanzetten" aria-label="Meldingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="bellN" hidden>0</b></button>
+    <button class="btn line sm" id="logout">Uitloggen</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-t="overzicht" aria-selected="true">Overzicht</button>
+    <button role="tab" data-t="aanvragen" aria-selected="false">Aanvragen <span class="cnt" id="tabN" hidden></span></button>
+    <button role="tab" data-t="bezoekers" aria-selected="false">Bezoekers en klikken</button>
+    <button role="tab" data-t="seo" aria-selected="false">SEO</button>
+  </nav>
+</header>
+
+<main class="g">
+  <section data-p="overzicht">
+    <div class="head"><div><h2 id="hello">Welkom terug</h2><p>Zo staat je website ervoor.</p></div><a class="btn line sm" href="/" target="_blank" rel="noopener">Bekijk de website</a></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="panel"><h3>Bezoekers, laatste 30 dagen</h3><div id="chart1"></div></div>
+    <div class="two">
+      <div class="panel"><h3>Nieuwste aanvragen</h3><div id="latest"></div></div>
+      <div class="panel"><h3>Waar wordt op geklikt</h3><div id="clicks1"></div></div>
+    </div>
+  </section>
+
+  <section data-p="aanvragen" hidden>
+    <div class="head"><div><h2>Aanvragen</h2><p>Alles wat via het formulier op de website binnenkomt.</p></div></div>
+    <div class="flt" id="rflt"></div>
+    <div id="reqs"></div>
+  </section>
+
+  <section data-p="bezoekers" hidden>
+    <div class="head"><div><h2>Bezoekers en klikken</h2><p>Zonder cookies geteld. Robots en zoekmachines tellen niet mee.</p></div>
+      <select class="sel" id="range" aria-label="Periode"><option value="7">Laatste 7 dagen</option><option value="30" selected>Laatste 30 dagen</option><option value="90">Laatste 90 dagen</option><option value="365">Laatste jaar</option></select></div>
+    <div class="kpis" id="kpis2"></div>
+    <div class="panel"><h3>Per dag</h3><div id="chart2"></div></div>
+    <div class="two">
+      <div class="panel"><h3>Klikken</h3><div id="clicks2"></div></div>
+      <div class="panel"><h3>Waar komen bezoekers vandaan</h3><div id="refs"></div></div>
+    </div>
+    <div class="panel"><h3>Apparaten</h3><div id="devs"></div></div>
+  </section>
+
+  <section data-p="seo" hidden>
+    <div class="head"><div><h2>SEO: vindbaar in Google</h2><p>Een automatische controle van je website.</p></div><button class="btn line sm" id="seoRe">Opnieuw controleren</button></div>
+    <div class="two">
+      <div class="panel"><div class="score" id="score"></div></div>
+      <div class="panel"><h3>Zo zie je eruit in Google</h3><div class="gprev" id="gprev"></div><p class="note">Na het online zetten: meld je site aan bij Google Search Console en voeg sitemap.xml toe.</p></div>
+    </div>
+    <div class="panel"><h3>Controlepunten</h3><ul class="chk" id="chk"></ul></div>
+  </section>
+</main>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(u,o={})=>{const r=await fetch(u,{...o,headers:{'Content-Type':'application/json'},credentials:'same-origin'});if(r.status===401){showLogin();throw new Error('auth')}return r.json()};
+const fmtDT=ms=>new Date(Number(ms)).toLocaleString('nl-BE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmtD=d=>{if(!d)return'';const [y,m,dd]=d.split('-');return `${dd}-${m}-${y}`};
+const LABEL={'offerte-knop':'Knop offerte aanvragen','instagram':'Naar Instagram','foto-bekeken':'Foto groot bekeken','formulier':'Formulier ingevuld','aanvraag-verstuurd':'Aanvraag verstuurd','bericht-gekopieerd':'Bericht gekopieerd','menu-geopend':'Menu geopend op telefoon','galerij-knop':'Knop bekijk ons werk'};
+const lab=n=>LABEL[n]||(n.startsWith('filter-')?'Filter: '+n.slice(7):n);
+let reqs=[],lastMax=+(localStorage.getItem('ed_lastid')||0),seen=new Set(),open=new Set(),rf='alle',stats=null;
+
+function showLogin(){$('app').hidden=true;$('login').hidden=false;$('pw').focus()}
+$('lf').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';
+ const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({wachtwoord:$('pw').value})});
+ const j=await r.json().catch(()=>({}));if(!r.ok){$('lerr').textContent=j.fout||'Inloggen mislukt.';return}
+ $('pw').value='';start();});
+$('logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});showLogin()};
+
+// tabs
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function go(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ document.querySelectorAll('[data-p]').forEach(s=>s.hidden=s.dataset.p!==t);try{history.replaceState(null,'','#'+t)}catch{}
+ if(t==='seo')loadSeo();if(t==='bezoekers')loadStats(+$('range').value,true);}
+
+// chart + rows
+function chart(el,days){const max=Math.max(1,...days.map(d=>d.views));
+ el.innerHTML=`<div class="chart">${days.map(d=>`<div class="bar"><span class="tip">${fmtD(d.dag)}: ${d.visitors} bezoekers, ${d.views} keer bekeken</span><i style="height:${(d.views-d.visitors)/max*100}%"></i><i class="v" style="height:${d.visitors/max*100}%"></i></div>`).join('')}</div>
+ <div class="axis"><span>${fmtD(days[0].dag)}</span><span>${fmtD(days[Math.floor(days.length/2)].dag)}</span><span>vandaag</span></div>
+ <div class="legend"><span><i style="background:var(--gold)"></i>Bezoekers</span><span><i style="background:var(--sand2)"></i>Extra keren bekeken</span></div>`}
+function rows(el,list,key,val,lb=x=>x){if(!list.length){el.innerHTML='<p class="empty">Nog niets geteld in deze periode.</p>';return}
+ const max=Math.max(...list.map(x=>x[val]));el.innerHTML='<div class="rows">'+list.map(x=>`<div class="r"><span>${esc(lb(x[key]))}</span><span class="tr"><i style="width:${x[val]/max*100}%"></i></span><b>${x[val]}</b></div>`).join('')+'</div>'}
+function kpis(el,s,extra){const nieuw=s.aanvragen.nieuw||0,tot=Object.values(s.aanvragen).reduce((a,b)=>a+b,0);
+ const k=[['Bezoekers vandaag',s.vandaag.visitors,`${s.vandaag.views} keer bekeken`],['Bezoekers deze week',s.week.visitors,`${s.week.views} keer bekeken`],['Bezoekers totaal',s.totaal.visitors,`${s.totaal.views} keer bekeken`]];
+ if(extra)k.unshift(['Nieuwe aanvragen',nieuw,`${tot} in totaal`,1]);
+ el.innerHTML=k.map(([a,b,c,h])=>`<div class="kpi${h?' hl':''}"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}
+
+async function loadStats(d=30,second){const s=await api('/api/admin/stats?dagen='+d);
+ if(second){kpis($('kpis2'),s);chart($('chart2'),s.dagen);rows($('clicks2'),s.klikken,'naam','n',lab);rows($('refs'),s.bronnen,'bron','n');rows($('devs'),s.apparaten,'apparaat','n')}
+ else{stats=s;kpis($('kpis'),s,true);chart($('chart1'),s.dagen);rows($('clicks1'),s.klikken.slice(0,6),'naam','n',lab)}}
+$('range').onchange=()=>loadStats(+$('range').value,true);
+
+// aanvragen
+const ST=['nieuw','gelezen','in behandeling','geboekt','afgerond','geannuleerd'];
+function renderReqs(){const n=reqs.filter(r=>r.status==='nieuw').length;
+ $('tabN').hidden=!n;$('tabN').textContent=n;$('bellN').hidden=!n;$('bellN').textContent=n;document.title=(n?`(${n}) `:'')+'Beheer · Enamour Decoration';
+ $('rflt').innerHTML=['alle',...ST].map(s=>{const c=s==='alle'?reqs.length:reqs.filter(r=>r.status===s).length;return `<button data-s="${s}" aria-pressed="${rf===s}">${s==='alle'?'Alle':s[0].toUpperCase()+s.slice(1)} (${c})</button>`}).join('');
+ const list=reqs.filter(r=>rf==='alle'||r.status===rf);
+ $('reqs').innerHTML=list.length?list.map(r=>`<article class="req${r.status==='nieuw'?' new':''}" data-id="${r.id}">
+  <div class="rq" data-open="${r.id}"><div><h4>${esc(r.naam)} · ${esc(r.soort)}</h4><div class="meta">${fmtDT(r.ts)}${r.datum?' · feest op '+esc(fmtD(r.datum)):''}${r.gasten?' · '+esc(r.gasten)+' gasten':''}</div></div><span class="pill ${esc(r.status.replace(' ','-'))}">${esc(r.status)}</span></div>
+  ${open.has(r.id)?`<div class="rd"><dl><dt>Contact</dt><dd>${esc(r.contact)}</dd><dt>Feest</dt><dd>${esc(r.soort)}</dd><dt>Datum</dt><dd>${esc(fmtD(r.datum))||'-'}</dd><dt>Gasten</dt><dd>${esc(r.gasten)||'-'}</dd><dt>Locatie</dt><dd>${esc(r.plaats)||'-'}</dd><dt>Wensen</dt><dd>${esc(r.wens)||'-'}</dd></dl>
+   <div><label>Status<select data-st="${r.id}">${ST.map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select></label>
+   <label>Eigen notitie<textarea data-no="${r.id}" placeholder="Bijv. prijs doorgestuurd op…">${esc(r.notitie)}</textarea></label>
+   <div class="acts">${/@/.test(r.contact)?`<a class="btn sm" href="mailto:${esc(r.contact)}">E-mail sturen</a>`:''}${/^[+\d][\d\s\-/()]{6,}$/.test(r.contact)?`<a class="btn sm" href="https://wa.me/${esc(r.contact.replace(/\D/g,'').replace(/^0/,'32'))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn line sm" href="tel:${esc(r.contact.replace(/[^\d+]/g,''))}">Bellen</a>`:''}<button class="btn line sm" data-del="${r.id}">Verwijderen</button></div></div></div>`:''}
+ </article>`).join(''):'<div class="panel"><p class="empty">Nog geen aanvragen in deze lijst.</p></div>';
+ const latest=reqs.slice(0,4);$('latest').innerHTML=latest.length?'<div class="rows">'+latest.map(r=>`<div class="r" style="grid-template-columns:minmax(0,1fr) auto;cursor:pointer" data-goto="${r.id}"><span><b style="text-align:left;font-weight:500">${esc(r.naam)}</b> · ${esc(r.soort)}<br><small style="color:var(--soft)">${fmtDT(r.ts)}</small></span><span class="pill ${esc(r.status.replace(' ','-'))}">${esc(r.status)}</span></div>`).join('')+'</div>':'<p class="empty">Nog geen aanvragen. Ze verschijnen hier zodra iemand het formulier invult.</p>'}
+$('rflt').onclick=e=>{const b=e.target.closest('button');if(b){rf=b.dataset.s;renderReqs()}};
+$('latest').onclick=e=>{const r=e.target.closest('[data-goto]');if(r){open.add(+r.dataset.goto);go('aanvragen');openReq(+r.dataset.goto)}};
+$('reqs').addEventListener('click',async e=>{const o=e.target.closest('[data-open]');const d=e.target.closest('[data-del]');
+ if(d){if(d.dataset.sure){await api('/api/admin/aanvragen/'+d.dataset.del,{method:'DELETE'});reqs=reqs.filter(r=>r.id!=d.dataset.del);renderReqs();}else{d.dataset.sure=1;d.textContent='Zeker? Klik nog eens';}return}
+ if(o){const id=+o.dataset.open;if(open.has(id))open.delete(id);else openReq(id);renderReqs()}});
+function openReq(id){open.add(id);const r=reqs.find(x=>x.id==id);if(r&&r.status==='nieuw'){r.status='gelezen';api('/api/admin/aanvragen/'+id,{method:'PATCH',body:JSON.stringify({status:'gelezen'})})}renderReqs()}
+$('reqs').addEventListener('change',e=>{const s=e.target.closest('[data-st]');if(s){const r=reqs.find(x=>x.id==s.dataset.st);r.status=s.value;api('/api/admin/aanvragen/'+r.id,{method:'PATCH',body:JSON.stringify({status:s.value})});renderReqs()}});
+let nt;$('reqs').addEventListener('input',e=>{const t=e.target.closest('[data-no]');if(t){const r=reqs.find(x=>x.id==t.dataset.no);r.notitie=t.value;clearTimeout(nt);nt=setTimeout(()=>api('/api/admin/aanvragen/'+r.id,{method:'PATCH',body:JSON.stringify({notitie:r.notitie})}),600)}});
+
+// meldingen
+function chime(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.6)}catch{}}
+function toast(r){const t=document.createElement('div');t.className='toast';t.innerHTML=`<b>Nieuwe aanvraag</b>${esc(r.naam)} · ${esc(r.soort)}`;t.onclick=()=>{go('aanvragen');openReq(r.id);t.remove()};document.body.append(t);setTimeout(()=>t.remove(),9000)}
+$('bell').onclick=async()=>{if('Notification' in window&&Notification.permission==='default'){await Notification.requestPermission();}
+ if('Notification' in window&&Notification.permission==='granted'){$('bell').title='Meldingen staan aan'}go('aanvragen')};
+async function poll(first){const list=await api('/api/admin/aanvragen');const max=Math.max(0,...list.map(r=>r.id));
+ const fresh=first?[]:list.filter(r=>r.id>lastMax);reqs=list;
+ if(fresh.length){chime();fresh.forEach(toast);if('Notification' in window&&Notification.permission==='granted'){fresh.forEach(r=>{try{new Notification('Nieuwe aanvraag: '+r.soort,{body:r.naam+(r.datum?' · '+fmtD(r.datum):''),icon:'/img/logo-icoon.png'})}catch{}})}loadStats()}
+ lastMax=Math.max(lastMax,max);try{localStorage.setItem('ed_lastid',lastMax)}catch{}renderReqs()}
+
+// seo
+async function loadSeo(){const s=await api('/api/admin/seo');const C=2*Math.PI*52,col=s.score>=80?'var(--ok)':s.score>=60?'var(--gold)':'var(--bad)';
+ $('score').innerHTML=`<svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--sand)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*s.score/100} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="70" text-anchor="middle">${s.score}</text></svg><div><h3 style="margin:0 0 6px">SEO-score ${s.score} van 100</h3><p style="margin:0;color:var(--soft)">${s.checks.filter(c=>c.ok).length} van de ${s.checks.length} punten in orde.${s.score<100?' De oranje punten kun je zelf verbeteren.':''}</p></div>`;
+ $('gprev').innerHTML=`<div class="u">${esc(s.url.replace(/^https?:\/\//,''))}</div><div class="t">${esc(s.title)}</div><div class="d">${esc(s.desc)}</div>`;
+ $('chk').innerHTML=s.checks.sort((a,b)=>a.ok-b.ok).map(c=>`<li class="${c.ok?'ok':c.warn?'warn':'no'}"><span class="ic">${c.ok?'✓':'!'}</span><span>${esc(c.label)}<small>${esc(c.tip)}</small></span></li>`).join('')}
+$('seoRe').onclick=loadSeo;
+
+async function start(){try{await api('/api/admin/check')}catch{return}
+ $('login').hidden=true;$('app').hidden=false;
+ const h=new Date().getHours();$('hello').textContent=h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond';
+ await Promise.all([poll(true),loadStats()]);
+ const t=location.hash.slice(1);if(['aanvragen','bezoekers','seo'].includes(t))go(t);
+ setInterval(()=>poll().catch(()=>{}),20000);setInterval(()=>loadStats().catch(()=>{}),120000)}
+start();
+}
+</script>
+</body>
+</html>

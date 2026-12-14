@@ -1,0 +1,247 @@
+// Enamour Decoration: website, aanvragen, bezoekersteller en beheerpagina.
+// Start: ADMIN_PASSWORD=... node server.js
+// Database: Postgres via DATABASE_URL, anders een lokaal SQLite-bestand (data/enamour.db).
+'use strict';
+const express = require('express');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const PORT = process.env.PORT || 3000;
+const SITE_URL = (process.env.SITE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const TZ = process.env.TZ_SITE || 'Europe/Brussels';
+const PUB = path.join(__dirname, 'public');
+
+/* ---------- database (Postgres of SQLite) ---------- */
+let db;
+async function initDb() {
+  if (process.env.DATABASE_URL) {
+    const { Pool } = require('pg');
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false } });
+    db = {
+      all: async (sql, p = []) => (await pool.query(sql, p)).rows,
+      run: async (sql, p = []) => { const r = await pool.query(sql + (/^\s*insert/i.test(sql) ? ' RETURNING id' : ''), p); return { id: r.rows[0]?.id, changes: r.rowCount }; },
+      exec: (sql) => pool.query(sql),
+    };
+    await db.exec(`CREATE TABLE IF NOT EXISTS aanvragen(id SERIAL PRIMARY KEY, ts BIGINT NOT NULL, naam TEXT, contact TEXT, soort TEXT, datum TEXT, gasten TEXT, plaats TEXT, wens TEXT, status TEXT DEFAULT 'nieuw', notitie TEXT DEFAULT '');
+      CREATE TABLE IF NOT EXISTS events(id SERIAL PRIMARY KEY, ts BIGINT NOT NULL, day TEXT NOT NULL, type TEXT, name TEXT, path TEXT, ref TEXT, device TEXT, vid TEXT);
+      CREATE INDEX IF NOT EXISTS events_day ON events(day);`);
+  } else {
+    const { DatabaseSync } = require('node:sqlite');
+    fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
+    const s = new DatabaseSync(path.join(__dirname, 'data', 'enamour.db'));
+    const conv = (sql) => sql.replace(/\$\d+/g, '?');
+    db = {
+      all: async (sql, p = []) => s.prepare(conv(sql)).all(...p),
+      run: async (sql, p = []) => { const r = s.prepare(conv(sql)).run(...p); return { id: Number(r.lastInsertRowid), changes: r.changes }; },
+      exec: async (sql) => s.exec(sql),
+    };
+    await db.exec(`CREATE TABLE IF NOT EXISTS aanvragen(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, naam TEXT, contact TEXT, soort TEXT, datum TEXT, gasten TEXT, plaats TEXT, wens TEXT, status TEXT DEFAULT 'nieuw', notitie TEXT DEFAULT '');
+      CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, day TEXT NOT NULL, type TEXT, name TEXT, path TEXT, ref TEXT, device TEXT, vid TEXT);
+      CREATE INDEX IF NOT EXISTS events_day ON events(day);`);
+  }
+}
+
+/* ---------- hulpjes ---------- */
+const dayOf = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+const str = (v, max) => (typeof v === 'string' ? v : v == null ? '' : String(v)).trim().slice(0, max);
+const isBot = (ua) => /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit/i.test(ua || '');
+const device = (ua) => /ipad|tablet/i.test(ua) ? 'Tablet' : /mobi|iphone|android/i.test(ua) ? 'Telefoon' : 'Computer';
+const refHost = (r) => { try { const h = new URL(r).hostname.replace(/^www\./, ''); return h === new URL(SITE_URL).hostname.replace(/^www\./, '') ? '' : h; } catch { return ''; } };
+
+const buckets = new Map();
+function limit(key, max, windowMs) {
+  const now = Date.now(); const b = buckets.get(key) || { n: 0, t: now };
+  if (now - b.t > windowMs) { b.n = 0; b.t = now; }
+  b.n++; buckets.set(key, b); return b.n <= max;
+}
+setInterval(() => { const now = Date.now(); for (const [k, b] of buckets) if (now - b.t > 3600e3) buckets.delete(k); }, 600e3).unref();
+
+function sign(exp) { return crypto.createHmac('sha256', SECRET).update('admin.' + exp).digest('hex'); }
+function makeToken() { const exp = Date.now() + 7 * 864e5; return exp + '.' + sign(exp); }
+function validToken(t) {
+  if (!t) return false; const [exp, sig] = t.split('.');
+  if (!exp || !sig || Number(exp) < Date.now()) return false;
+  const a = Buffer.from(sig), b = Buffer.from(sign(exp));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+const cookie = (req, n) => (req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).find(([k]) => k === n)?.[1];
+function auth(req, res, next) { if (validToken(cookie(req, 'ed_admin'))) return next(); res.status(401).json({ fout: 'Niet ingelogd' }); }
+
+/* ---------- e-mailmelding (optioneel, via Resend) ---------- */
+async function mailNotify(a) {
+  if (!process.env.RESEND_API_KEY || !process.env.NOTIFY_EMAIL) return;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rows = [['Naam', a.naam], ['Contact', a.contact], ['Feest', a.soort], ['Datum', a.datum], ['Gasten', a.gasten], ['Locatie', a.plaats], ['Wensen', a.wens]].filter((r) => r[1]);
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: process.env.MAIL_FROM || 'Enamour Decoration <onboarding@resend.dev>', to: [process.env.NOTIFY_EMAIL], subject: `Nieuwe aanvraag: ${a.soort} van ${a.naam}`,
+        html: `<h2>Nieuwe aanvraag</h2><table>${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#76665a">${k}</td><td>${esc(v)}</td></tr>`).join('')}</table><p><a href="${SITE_URL}/beheer">Open de beheerpagina</a></p>` }),
+    });
+  } catch (e) { console.error('Mail mislukt:', e.message); }
+}
+
+/* ---------- SEO ---------- */
+const SEO_TITLE = 'Enamour Decoration | Tafeldecoratie voor henna en feesten';
+const SEO_DESC = 'Enamour Decoration verzorgt tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3, verlovingen en andere feesten. Op maat, compleet en zorgeloos.';
+function seoHead() {
+  const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'Enamour Decoration', description: SEO_DESC, url: SITE_URL + '/', image: SITE_URL + '/img/logo-beige.jpg', logo: SITE_URL + '/img/logo.png', sameAs: ['https://www.instagram.com/enamour_decoration/'], priceRange: '€€' };
+  return `<link rel="canonical" href="${SITE_URL}/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Enamour Decoration">
+<meta property="og:title" content="${SEO_TITLE}">
+<meta property="og:description" content="${SEO_DESC}">
+<meta property="og:url" content="${SITE_URL}/">
+<meta property="og:image" content="${SITE_URL}/img/logo-beige.jpg">
+<meta property="og:locale" content="nl_NL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/img/logo-icoon.png">
+<meta name="api" content="1">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+}
+let pageCache = null;
+function page() {
+  if (pageCache && process.env.NODE_ENV === 'production') return pageCache;
+  let h = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
+  h = h.replace(/<title>[^<]*<\/title>/, `<title>${SEO_TITLE}</title>`)
+       .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${SEO_DESC}">`)
+       .replace('</head>', seoHead() + '\n</head>');
+  return (pageCache = h);
+}
+function seoCheck() {
+  const h = page(); const checks = [];
+  const add = (ok, label, tip, warn) => checks.push({ ok, warn: !ok && !!warn, label, tip });
+  const title = (h.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+  add(title.length >= 30 && title.length <= 65, `Paginatitel (${title.length} tekens)`, 'Tussen 30 en 65 tekens, met je naam en wat je doet.');
+  const desc = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+  add(desc.length >= 70 && desc.length <= 160, `Omschrijving voor Google (${desc.length} tekens)`, 'Tussen 70 en 160 tekens.');
+  const h1 = (h.match(/<h1[\s>]/g) || []).length; add(h1 === 1, `Eén hoofdkop (h1): ${h1} gevonden`, 'Precies één h1 per pagina.');
+  add((h.match(/<h2[\s>]/g) || []).length >= 3, 'Tussenkoppen (h2) aanwezig', 'Gebruik koppen per onderdeel.');
+  const imgs = h.match(/<img[^>]*>/g) || []; const noAlt = imgs.filter((i) => !/\salt="/.test(i)).length;
+  add(noAlt === 0, `Alle ${imgs.length} afbeeldingen hebben een alt-tekst`, 'Beschrijf elke foto voor Google en voor blinde bezoekers.');
+  add(/<html lang="nl"/.test(h), 'Taal ingesteld op Nederlands', 'Zet lang="nl" op de pagina.');
+  add(/name="viewport"/.test(h), 'Geschikt voor telefoons (viewport)', 'Nodig voor mobiel zoeken.');
+  add(/rel="canonical"/.test(h), 'Canonieke link', 'Voorkomt dubbele pagina\'s in Google.');
+  add(/og:image/.test(h), 'Voorbeeldafbeelding bij delen (Open Graph)', 'Toont het logo als de link gedeeld wordt in WhatsApp of Instagram.');
+  add(/application\/ld\+json/.test(h), 'Bedrijfsgegevens voor Google (schema.org)', 'Helpt Google je bedrijf te begrijpen.');
+  add(true, 'robots.txt en sitemap.xml', 'Worden automatisch gemaakt.');
+  add(SITE_URL.startsWith('https://'), 'Beveiligde verbinding (https)', 'Zet SITE_URL op je echte https-adres.', true);
+  add(!/localhost|onrender\.com/.test(SITE_URL), 'Eigen domeinnaam', 'Een eigen adres zoals enamourdecoration.nl scoort beter en is betrouwbaarder.', true);
+  add(/href="tel:/.test(h), 'Telefoonnummer op de site', 'Een zichtbaar telefoonnummer helpt bij lokaal zoeken.', true);
+  add(/\b(Antwerpen|Brussel|Gent|Rotterdam|Amsterdam|Den Haag|Utrecht|regio)\b/i.test(h), 'Regio of stad genoemd', 'Noem je werkgebied, bijv. "in Antwerpen en omstreken".', true);
+  const ok = checks.filter((c) => c.ok).length;
+  return { score: Math.round((ok / checks.length) * 100), checks, title, desc, url: SITE_URL + '/' };
+}
+
+/* ---------- app ---------- */
+const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use((req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'SAMEORIGIN' });
+  next();
+});
+app.use(express.json({ limit: '20kb' }));
+app.use(express.text({ type: 'text/plain', limit: '4kb' }));
+
+app.get('/', (req, res) => res.type('html').send(page()));
+app.get('/index.html', (req, res) => res.redirect(301, '/'));
+app.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nAllow: /\nDisallow: /beheer\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`));
+app.get('/sitemap.xml', (req, res) => res.type('xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE_URL}/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><priority>1.0</priority></url></urlset>`));
+app.use('/img', express.static(path.join(PUB, 'img'), { maxAge: '30d' }));
+
+// bezoek of klik registreren
+app.post('/api/event', async (req, res) => {
+  res.status(204).end();
+  try {
+    const ua = req.get('user-agent'); if (isBot(ua)) return;
+    if (!limit('ev' + req.ip, 120, 60e3)) return;
+    const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    const type = b.type === 'click' ? 'click' : 'view';
+    const now = Date.now();
+    await db.run('INSERT INTO events(ts,day,type,name,path,ref,device,vid) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
+      [now, dayOf(now), type, str(b.name, 60), str(b.path, 120), type === 'view' ? refHost(str(b.ref, 300)) : '', device(ua), str(b.vid, 40)]);
+  } catch (e) { console.error('event', e.message); }
+});
+
+// aanvraag via het formulier
+app.post('/api/aanvraag', async (req, res) => {
+  if (!limit('aa' + req.ip, 5, 600e3)) return res.status(429).json({ fout: 'Te veel aanvragen, probeer het later nog eens.' });
+  const b = req.body || {};
+  if (b.website) return res.json({ ok: true }); // honeypot voor spam-robots
+  const a = { naam: str(b.naam, 100), contact: str(b.contact, 150), soort: str(b.soort, 60), datum: str(b.datum, 20), gasten: str(b.gasten, 10), plaats: str(b.plaats, 150), wens: str(b.wens, 2000) };
+  if (!a.naam || !a.contact) return res.status(400).json({ fout: 'Vul je naam en je telefoonnummer of e-mail in.' });
+  try {
+    const now = Date.now();
+    const r = await db.run('INSERT INTO aanvragen(ts,naam,contact,soort,datum,gasten,plaats,wens) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [now, a.naam, a.contact, a.soort, a.datum, a.gasten, a.plaats, a.wens]);
+    await db.run('INSERT INTO events(ts,day,type,name,path,ref,device,vid) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [now, dayOf(now), 'click', 'aanvraag-verstuurd', '/', '', device(req.get('user-agent')), str(b.vid, 40)]);
+    mailNotify(a);
+    res.json({ ok: true, id: r.id });
+  } catch (e) { console.error('aanvraag', e.message); res.status(500).json({ fout: 'Er ging iets mis. Stuur ons een bericht via Instagram.' }); }
+});
+
+/* ---------- beheer ---------- */
+app.get('/beheer', (req, res) => { res.set('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'beheer.html')); });
+app.post('/api/login', (req, res) => {
+  if (!ADMIN_PASSWORD) return res.status(503).json({ fout: 'Er is nog geen wachtwoord ingesteld (ADMIN_PASSWORD).' });
+  if (!limit('lg' + req.ip, 8, 900e3)) return res.status(429).json({ fout: 'Te vaak geprobeerd. Wacht een kwartier.' });
+  const pw = Buffer.from(str(req.body?.wachtwoord, 200)); const ok = Buffer.from(ADMIN_PASSWORD);
+  if (pw.length !== ok.length || !crypto.timingSafeEqual(pw, ok)) return res.status(401).json({ fout: 'Wachtwoord klopt niet.' });
+  const secure = req.secure ? '; Secure' : '';
+  res.set('Set-Cookie', `ed_admin=${makeToken()}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${7 * 86400}${secure}`).json({ ok: true });
+});
+app.post('/api/logout', (req, res) => res.set('Set-Cookie', 'ed_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0').json({ ok: true }));
+app.get('/api/admin/check', auth, (req, res) => res.json({ ok: true }));
+
+app.get('/api/admin/aanvragen', auth, async (req, res) => {
+  res.json(await db.all('SELECT * FROM aanvragen ORDER BY id DESC LIMIT 500'));
+});
+app.patch('/api/admin/aanvragen/:id', auth, async (req, res) => {
+  const id = Number(req.params.id); const b = req.body || {};
+  if (b.status && ['nieuw', 'gelezen', 'in behandeling', 'geboekt', 'afgerond', 'geannuleerd'].includes(b.status)) await db.run('UPDATE aanvragen SET status=$1 WHERE id=$2', [b.status, id]);
+  if (typeof b.notitie === 'string') await db.run('UPDATE aanvragen SET notitie=$1 WHERE id=$2', [str(b.notitie, 2000), id]);
+  res.json({ ok: true });
+});
+app.delete('/api/admin/aanvragen/:id', auth, async (req, res) => { await db.run('DELETE FROM aanvragen WHERE id=$1', [Number(req.params.id)]); res.json({ ok: true }); });
+
+app.get('/api/admin/stats', auth, async (req, res) => {
+  const days = Math.min(365, Math.max(7, Number(req.query.dagen) || 30));
+  const now = Date.now(); const list = [];
+  for (let i = days - 1; i >= 0; i--) list.push(dayOf(now - i * 864e5));
+  const from = list[0], today = list[list.length - 1], week = list.slice(-7)[0];
+  const q = (sql, p) => db.all(sql, p);
+  const [perDay, clicks, refs, devs, tot, aan, todayV, weekV] = await Promise.all([
+    q(`SELECT day, COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM events WHERE type='view' AND day>=$1 GROUP BY day`, [from]),
+    q(`SELECT name, COUNT(*) AS n FROM events WHERE type='click' AND day>=$1 GROUP BY name ORDER BY n DESC`, [from]),
+    q(`SELECT ref, COUNT(*) AS n FROM events WHERE type='view' AND day>=$1 AND ref<>'' GROUP BY ref ORDER BY n DESC LIMIT 10`, [from]),
+    q(`SELECT device, COUNT(DISTINCT vid) AS n FROM events WHERE type='view' AND day>=$1 GROUP BY device ORDER BY n DESC`, [from]),
+    q(`SELECT COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM events WHERE type='view'`),
+    q(`SELECT status, COUNT(*) AS n FROM aanvragen GROUP BY status`),
+    q(`SELECT COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM events WHERE type='view' AND day=$1`, [today]),
+    q(`SELECT COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM events WHERE type='view' AND day>=$1`, [week]),
+  ]);
+  const m = Object.fromEntries(perDay.map((r) => [r.day, r]));
+  const N = (v) => Number(v || 0);
+  res.json({
+    dagen: list.map((d) => ({ dag: d, views: N(m[d]?.views), visitors: N(m[d]?.visitors) })),
+    klikken: clicks.map((r) => ({ naam: r.name, n: N(r.n) })),
+    bronnen: refs.map((r) => ({ bron: r.ref, n: N(r.n) })),
+    apparaten: devs.map((r) => ({ apparaat: r.device, n: N(r.n) })),
+    totaal: { views: N(tot[0]?.views), visitors: N(tot[0]?.visitors) },
+    vandaag: { views: N(todayV[0]?.views), visitors: N(todayV[0]?.visitors) },
+    week: { views: N(weekV[0]?.views), visitors: N(weekV[0]?.visitors) },
+    aanvragen: Object.fromEntries(aan.map((r) => [r.status, N(r.n)])),
+  });
+});
+app.get('/api/admin/seo', auth, (req, res) => res.json(seoCheck()));
+
+app.use((req, res) => res.status(404).type('html').send('<p style="font-family:sans-serif">Pagina niet gevonden. <a href="/">Naar de website</a></p>'));
+
+initDb().then(() => app.listen(PORT, () => {
+  console.log(`Enamour Decoration draait op ${SITE_URL} (database: ${process.env.DATABASE_URL ? 'Postgres' : 'SQLite'})`);
+  if (!ADMIN_PASSWORD) console.warn('Let op: ADMIN_PASSWORD is niet ingesteld, de beheerpagina is uit.');
+})).catch((e) => { console.error(e); process.exit(1); });
