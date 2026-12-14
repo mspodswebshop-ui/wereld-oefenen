@@ -85,10 +85,10 @@ async function mailNotify(a) {
 }
 
 /* ---------- SEO ---------- */
-const SEO_TITLE = 'Enamour Decoration | Tafeldecoratie voor henna en feesten';
-const SEO_DESC = 'Enamour Decoration verzorgt tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3, verlovingen en andere feesten. Op maat, compleet en zorgeloos.';
+const SEO_TITLE = 'Enamour Decoration | Tafeldecoratie in Antwerpen';
+const SEO_DESC = 'Tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3, verlovingen en andere feesten in Antwerpen en omstreken. Op maat en zorgeloos.';
 function seoHead() {
-  const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'Enamour Decoration', description: SEO_DESC, url: SITE_URL + '/', image: SITE_URL + '/img/logo-beige.jpg', logo: SITE_URL + '/img/logo.png', sameAs: ['https://www.instagram.com/enamour_decoration/'], priceRange: '€€' };
+  const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'Enamour Decoration', description: SEO_DESC, url: SITE_URL + '/', image: SITE_URL + '/img/logo-beige.jpg', logo: SITE_URL + '/img/logo.png', sameAs: ['https://www.instagram.com/enamour_decoration/'], priceRange: '€€', telephone: '+32487595763', address: { '@type': 'PostalAddress', addressLocality: 'Antwerpen', addressCountry: 'BE' }, areaServed: { '@type': 'City', name: 'Antwerpen' } };
   return `<link rel="canonical" href="${SITE_URL}/">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">

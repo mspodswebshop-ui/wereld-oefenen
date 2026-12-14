@@ -196,7 +196,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const api=async(u,o={})=>{const r=await fetch(u,{...o,headers:{'Content-Type':'application/json'},credentials:'same-origin'});if(r.status===401){showLogin();throw new Error('auth')}return r.json()};
 const fmtDT=ms=>new Date(Number(ms)).toLocaleString('nl-BE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fmtD=d=>{if(!d)return'';const [y,m,dd]=d.split('-');return `${dd}-${m}-${y}`};
-const LABEL={'offerte-knop':'Knop offerte aanvragen','instagram':'Naar Instagram','foto-bekeken':'Foto groot bekeken','formulier':'Formulier ingevuld','aanvraag-verstuurd':'Aanvraag verstuurd','bericht-gekopieerd':'Bericht gekopieerd','menu-geopend':'Menu geopend op telefoon','galerij-knop':'Knop bekijk ons werk'};
+const LABEL={'offerte-knop':'Knop offerte aanvragen','instagram':'Naar Instagram','foto-bekeken':'Foto groot bekeken','formulier':'Formulier ingevuld','aanvraag-verstuurd':'Aanvraag verstuurd','bericht-gekopieerd':'Bericht gekopieerd','menu-geopend':'Menu geopend op telefoon','galerij-knop':'Knop bekijk ons werk','bellen':'Bellen','whatsapp':'Naar WhatsApp'};
 const lab=n=>LABEL[n]||(n.startsWith('filter-')?'Filter: '+n.slice(7):n);
 let reqs=[],lastMax=+(localStorage.getItem('ed_lastid')||0),seen=new Set(),open=new Set(),rf='alle',stats=null;
 
