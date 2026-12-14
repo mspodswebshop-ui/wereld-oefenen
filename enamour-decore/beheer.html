@@ -51,6 +51,7 @@ nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
 nav.tabs .cnt{background:var(--bad);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;line-height:20px}
 main{max-width:1240px;margin:0 auto;padding-block:28px 60px}
 .head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.hbtn{display:flex;gap:8px;flex-wrap:wrap}
 .head h2{font-size:clamp(30px,4vw,40px)}
 .head p{margin:4px 0 0;color:var(--soft)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin-bottom:22px}
@@ -195,7 +196,7 @@ select.sel{padding:8px 12px;border:1px solid var(--line);border-radius:10px;back
 
 <main class="g">
   <section data-p="overzicht">
-    <div class="head"><div><h2 id="hello">Welkom terug</h2><p>Zo staat je website ervoor.</p></div><a class="btn line sm" href="/" target="_blank" rel="noopener">Bekijk de website</a></div>
+    <div class="head"><div><h2 id="hello">Welkom terug</h2><p>Zo staat je website ervoor.</p></div><div class="hbtn"><a class="btn sm" href="/?bewerken">Website bewerken</a><a class="btn line sm" href="/" target="_blank" rel="noopener">Bekijk</a></div></div>
     <div class="panel pushp" id="pushp"><div><h3>Meldingen op je telefoon</h3><p id="pushTxt">Krijg een melding zodra iemand een aanvraag verstuurt, ook als deze pagina dicht is.</p></div><div class="acts"><button class="btn sm" id="pushOn">Meldingen aanzetten</button><button class="btn line sm" id="pushTest" hidden>Stuur testmelding</button></div></div>
     <div class="kpis" id="kpis"></div>
     <div class="panel"><h3>Bezoekers, laatste 30 dagen</h3><div id="chart1"></div></div>
@@ -224,14 +225,14 @@ select.sel{padding:8px 12px;border:1px solid var(--line);border-radius:10px;back
   </section>
 
   <section data-p="teksten" hidden>
-    <div class="head"><div><h2>Teksten van de website</h2><p>Pas hier de teksten aan. Na opslaan staan ze meteen op je website.</p></div><a class="btn line sm" href="/" target="_blank" rel="noopener">Bekijk de website</a></div>
+    <div class="head"><div><h2>Teksten van de website</h2><p>Pas hier de teksten aan. Na opslaan staan ze meteen op je website.</p></div><div class="hbtn"><a class="btn sm" href="/?bewerken">Website bewerken</a><a class="btn line sm" href="/" target="_blank" rel="noopener">Bekijk</a></div></div>
     <div class="tips"><b>Tips:</b> zet een woord tussen sterretjes, zoals <b>*onvergetelijk*</b>, om het schuin te maken. Met Enter begin je een nieuwe regel. Leeg laten zet de originele tekst terug.</div>
     <div id="txts"><p class="note">Laden...</p></div>
     <div class="savebar" id="savebar" hidden><span id="saveTxt">Je hebt wijzigingen</span><span style="display:flex;gap:8px"><button class="btn line sm" id="undo">Ongedaan maken</button><button class="btn sm" id="save">Opslaan</button></span></div>
   </section>
 
   <section data-p="ontwerp" hidden>
-    <div class="head"><div><h2>Foto's en ontwerp</h2><p>Verander foto's, logo, kleuren, naam en nummer. Na opslaan staat het meteen op je website.</p></div><a class="btn line sm" href="/" target="_blank" rel="noopener">Bekijk de website</a></div>
+    <div class="head"><div><h2>Foto's en ontwerp</h2><p>Verander foto's, logo, kleuren, naam en nummer. Na opslaan staat het meteen op je website.</p></div><div class="hbtn"><a class="btn sm" href="/?bewerken">Website bewerken</a><a class="btn line sm" href="/" target="_blank" rel="noopener">Bekijk</a></div></div>
     <div id="ontw"><p class="note">Laden...</p></div>
     <div class="savebar" id="savebar2" hidden><span id="saveTxt2">Je hebt wijzigingen</span><span style="display:flex;gap:8px"><button class="btn line sm" id="undo2">Ongedaan maken</button><button class="btn sm" id="save2">Opslaan</button></span></div>
     <input type="file" id="pick" accept="image/*" hidden><input type="file" id="pickMany" accept="image/*" multiple hidden>

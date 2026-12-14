@@ -59,3 +59,8 @@ In de beheerpagina, tabblad Teksten. Elke tekst op de site met `data-edit="..."`
 ## Privacy
 
 Bezoekers worden zonder cookies geteld met een willekeurige code in de browser. Er worden geen IP-adressen bewaard. Robots en zoekmachines tellen niet mee.
+
+## Bewerkmodus (klikken op de site)
+
+Log in op `/beheer` en klik op **Website bewerken** (of open `/?bewerken`). Je ziet dan je echte website:
+klik op een tekst om hem te typen, klik op een foto om hem te vervangen, en kies kleuren en gegevens in de balk onderaan. Klik op **Opslaan** en het staat meteen online.

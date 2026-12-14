@@ -325,6 +325,7 @@ app.post('/api/login', (req, res) => {
 });
 app.post('/api/logout', (req, res) => res.set('Set-Cookie', 'ed_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0').json({ ok: true }));
 app.get('/api/admin/check', auth, (req, res) => res.json({ ok: true }));
+app.get('/bewerk.js', (req, res) => res.set({ 'Cache-Control': 'no-cache', 'Content-Type': 'text/javascript; charset=utf-8' }).sendFile(path.join(__dirname, 'bewerk.js')));
 app.get('/beheer-sw.js', (req, res) => res.set({ 'Cache-Control': 'no-cache', 'Content-Type': 'text/javascript; charset=utf-8' }).sendFile(path.join(__dirname, 'beheer-sw.js')));
 app.get('/beheer.webmanifest', (req, res) => { const ic = imgOf('icoon'); res.type('application/manifest+json').send(JSON.stringify({ name: cfg('naam') + ' beheer', short_name: cfg('naam').split(' ')[0].slice(0, 12), start_url: '/beheer', scope: '/beheer', display: 'standalone', background_color: cfg('achtergrond'), theme_color: cfg('achtergrond'), icons: ic ? [{ src: ic, sizes: 'any', type: 'image/webp' }] : [{ src: '/img/app-192.png', sizes: '192x192', type: 'image/png' }, { src: '/img/app-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] })); });
 app.get('/api/admin/push', auth, (req, res) => res.json({ key: webpush ? process.env.VAPID_PUBLIC : null }));

@@ -505,8 +505,10 @@ if('IntersectionObserver' in window){document.documentElement.classList.add('js'
  document.querySelectorAll('.band .orn,.band h2,.band .lead,.about figure,.vals li,.svc article,.steps li,.faq details,.strip img,.cgrid .ig,#f,.more').forEach((el,i)=>{el.classList.add('rv');const sib=[...el.parentElement.children].indexOf(el);el.style.transitionDelay=Math.min(sib,4)*80+'ms';io.observe(el)});}
 const v=id=>document.getElementById(id).value.trim();
 const API=!!document.querySelector('meta[name=api]');
+const EDIT=API&&new URLSearchParams(location.search).has('bewerken');
+if(EDIT){const s=document.createElement('script');s.src='/bewerk.js';document.body.append(s)}
 let vid='';try{vid=localStorage.getItem('ed_vid')||'';if(!vid){vid=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ed_vid',vid)}}catch(e){vid='s'+Math.random().toString(36).slice(2)}
-const track=(type,name)=>{if(!API)return;const b=JSON.stringify({type,name,path:location.pathname,ref:document.referrer,vid});try{navigator.sendBeacon?navigator.sendBeacon('/api/event',new Blob([b],{type:'text/plain'})):fetch('/api/event',{method:'POST',body:b,headers:{'Content-Type':'text/plain'},keepalive:true})}catch(e){}};
+const track=(type,name)=>{if(!API||EDIT)return;const b=JSON.stringify({type,name,path:location.pathname,ref:document.referrer,vid});try{navigator.sendBeacon?navigator.sendBeacon('/api/event',new Blob([b],{type:'text/plain'})):fetch('/api/event',{method:'POST',body:b,headers:{'Content-Type':'text/plain'},keepalive:true})}catch(e){}};
 track('view');
 document.addEventListener('click',e=>{const a=e.target.closest('a,button');if(!a)return;const h=a.getAttribute('href')||'';
  if(h.includes('instagram.com'))track('click','instagram');
