@@ -3,338 +3,283 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Enamour Decore</title>
-<meta name="claude:search" content="Website voor Enamour Decore, een decoratiestudio voor bruiloften, feesten en evenementen. Bezoekers bekijken diensten, pakketten met prijzen, de verhuurcollectie en sturen een aanvraag via het contactformulier. Bordeaux en blush met een geïllustreerde bloemenboog met kaarsen. Een one-page bedrijfswebsite of landingspagina.">
+<title>Enamour Decoration</title>
+<meta name="claude:search" content="Website voor Enamour Decoration, tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en andere feesten. Bezoekers bekijken echte foto's van gedekte tafels in een fotogalerij, lezen wat er verzorgd wordt en sturen een aanvraag via Instagram. Bordeaux, oudroze en goud met het ronde roze logo. Een one-page bedrijfswebsite of portfolio.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: romantic, calm, elegant
-   IDEA a styled wedding backdrop: wine-coloured velvet, blush flowers, champagne gold candlelight
-   PICTURE a large illustrated floral arch with draped fabric, candles and a sweetheart table
-   COLOUR wine ground band, blush, champagne gold accent, warm white paper
-   TYPE Cormorant Garamond + Jost
-   LAYOUT laptop: nav, title left in quiet corner over full-width arch scene; phone: title, scene, buttons */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a0f14);--paper:light-dark(#fbf3f3,#251720);--ink:light-dark(#2a1520,#f6e9ec);--soft:light-dark(#6e5562,#c9b3bc);--wine:#5c1a33;--wine2:#7a2846;--blush:#f2c4cc;--rose:#d98a9a;--gold:#d4ac62;--line:light-dark(#ecd9dd,#3c2631)}
+/* VOICE occasion: warm, elegant, festive
+   IDEA a set table seen from above: bordeaux cloth, white plates, gold cutlery, the brand's rose logo
+   PICTURE their own photos: a tall mosaic of three set tables in the hero, then a full gallery
+   COLOUR bordeaux ground, logo rose, gold accent, white
+   TYPE Allura for the wordmark, Cormorant Garamond headings, Jost text
+   LAYOUT laptop: title left on bordeaux, photo mosaic right; phone: title, photos in a row, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a0d12);--paper:light-dark(#faf1f0,#26141b);--ink:light-dark(#2b1118,#f6e9ea);--soft:light-dark(#6f5058,#c8aeb4);--wine:#6b1426;--wine2:#4a0d1a;--rose:#d89e97;--rosebg:light-dark(#f6e4e1,#3a1e25);--gold:#c9a45c;--line:light-dark(#efdedb,#3d2229)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a0f14}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font:17px/1.6 Jost,system-ui,sans-serif;overflow-x:clip;margin:0}
-.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(52px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1200px;margin:0 auto}
 h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0}
 h2{font-size:clamp(36px,5vw,52px);margin-bottom:14px}
-h3{font-size:28px}
+h3{font-size:27px}
 p{margin:0 0 14px}
 a{color:inherit}
 .lead{font-size:19px;color:var(--soft);max-width:60ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;font:500 16px Jost,sans-serif;text-decoration:none;border:1.5px solid transparent;cursor:pointer}
-.btn.gold{background:var(--gold);color:#2a1520}
-.btn.gold:hover{background:#e2bd78}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border-radius:999px;font:500 16px Jost,sans-serif;text-decoration:none;border:1.5px solid transparent;cursor:pointer}
+.btn.gold{background:var(--gold);color:#2b1118}
+.btn.gold:hover{background:#d8b672}
 .btn.line{border-color:currentColor;color:inherit;background:transparent}
-.btn.line:hover{background:rgba(255,255,255,.1)}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-/* header + hero */
-.hero{background:var(--wine);color:#fbeef0;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1200px;margin:0 auto;padding-bottom:10px}
-.logo{font:600 30px "Cormorant Garamond",serif;text-decoration:none;display:flex;align-items:center;gap:10px}
-.logo svg{width:34px;height:34px}
-nav{display:flex;gap:4px 22px;flex-wrap:wrap}
-nav a{text-decoration:none;font-size:16px;opacity:.9;padding:6px 0}
-nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--gold)}
-.heroin{max-width:1200px;margin:0 auto;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-.htext{padding-top:clamp(20px,4vw,48px);max-width:620px}
-.htext h1{font-size:clamp(46px,7vw,80px)}
-.htext p{font-size:19px;opacity:.9;margin:18px 0 26px;max-width:46ch}
+.btn.wine{background:var(--wine);color:#fff}
+.btn.wine:hover{background:#80192f}
+.btn svg{width:20px;height:20px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row{display:flex;gap:12px;flex-wrap:wrap}
-.scene{position:relative;height:clamp(300px,42vw,500px);margin-top:10px}
-.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-@media(min-width:900px){.heroin{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:end}.scene{height:560px;margin-top:0}.htext{padding-bottom:90px}}
-.facts{background:var(--paper);border-bottom:1px solid var(--line)}
-.facts .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 32px}
-.facts b{display:block;font:600 24px "Cormorant Garamond",serif}
-.facts span{color:var(--soft);font-size:15px}
-/* diensten */
-.svc{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:34px}
-.svc article{background:var(--paper);border-radius:22px;padding:0 0 22px;overflow:hidden;border:1px solid var(--line)}
-.svc article svg{display:block;width:100%;height:150px}
-.svc article div{padding:18px 22px 0}
+/* hero */
+.hero{background:var(--wine);color:#fbeef0;padding-top:18px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-bottom:clamp(40px,6vw,80px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;max-width:1200px;margin:0 auto 22px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo img{width:58px;height:58px;border-radius:50%}
+.logo span{font:400 36px/1 Allura,cursive;color:#fff}
+nav{display:flex;gap:4px 22px;flex-wrap:wrap}
+nav a{text-decoration:none;font-size:16px;opacity:.88;padding:6px 0}
+nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--gold)}
+.heroin{max-width:1200px;margin:0 auto;display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+.htext h1{font-size:clamp(44px,6.4vw,76px)}
+.htext p{font-size:19px;opacity:.92;margin:20px 0 28px;max-width:44ch}
+.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;height:clamp(260px,62vw,420px)}
+.mosaic img{width:100%;height:100%;object-fit:cover;border-radius:16px}
+.mosaic img:nth-child(2){transform:translateY(-14px)}
+@media(min-width:900px){.heroin{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}.mosaic{height:540px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.mosaic img:first-child{grid-row:1/3}.mosaic img:nth-child(2){transform:none}}
+/* occasions */
+.occ{background:var(--rosebg)}
+.occ .wrap{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.occ b{font:600 24px "Cormorant Garamond",serif;margin-right:8px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:16px;white-space:nowrap}
+/* services */
+.svc{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:34px}
+.svc article{background:var(--paper);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.svc img{width:100%;height:100%;min-height:190px;object-fit:cover}
+.svc div{padding:20px 20px 18px}
 .svc p{color:var(--soft);font-size:16px;margin:8px 0 0}
-/* werkwijze */
-.how{background:var(--wine);color:#fbeef0}
-.how .lead{color:#e8cdd4}
+/* gallery */
+.gal{background:var(--wine2);color:#fbeef0}
+.gal .lead{color:#e6c9cf}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.grid{columns:4 220px;column-gap:14px;margin-top:30px}
+.grid button{display:block;width:100%;margin:0 0 14px;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;position:relative;break-inside:avoid;color:#fff}
+.grid img{width:100%;height:auto;transition:transform .4s}
+.grid button:hover img{transform:scale(1.04)}
+.grid span{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 10px;background:linear-gradient(transparent,rgba(30,5,12,.78));font-size:15px;text-align:left}
+dialog{border:0;padding:0;background:transparent;max-width:min(92vw,560px);width:100%}
+dialog::backdrop{background:rgba(20,4,9,.88)}
+.lb{position:relative}
+.lb img{width:100%;max-height:82svh;object-fit:contain;border-radius:14px;background:#000}
+.lb p{color:#fff;text-align:center;margin:10px 0 0}
+.lbn{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#2b1118;font-size:24px;cursor:pointer}
+.lbn.p{left:8px}.lbn.n{right:8px}
+.lbx{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:22px;cursor:pointer;color:#2b1118}
+/* steps */
 .steps{list-style:none;padding:0;margin:34px 0 0;display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:s}
-.steps li{counter-increment:s;border-top:1.5px solid var(--gold);padding-top:16px}
-.steps li::before{content:counter(s);font:600 46px "Cormorant Garamond",serif;color:var(--gold);display:block;line-height:1}
+.steps li{counter-increment:s;border-top:1.5px solid var(--rose);padding-top:16px}
+.steps li::before{content:counter(s);font:600 46px "Cormorant Garamond",serif;color:var(--wine);display:block;line-height:1}
+:root[data-theme=dark] .steps li::before{color:var(--rose)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .steps li::before{color:var(--rose)}}
 .steps h3{margin:8px 0}
-.steps p{opacity:.85;font-size:16px}
-/* pakketten */
-.pk{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:34px;align-items:stretch}
-.pk article{border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;background:var(--bg)}
-.pk article.hl{background:var(--paper);border:2px solid var(--rose)}
-.pk .tag{align-self:flex-start;background:var(--rose);color:#2a1520;font-size:14px;font-weight:500;padding:3px 12px;border-radius:999px;margin-bottom:10px}
-.price{font:600 46px "Cormorant Garamond",serif;margin:10px 0 2px;white-space:nowrap}
-.price small{font:400 15px Jost,sans-serif;color:var(--soft)}
-.pk ul{padding:0;margin:16px 0 24px;list-style:none;flex:1}
-.pk li{padding:7px 0 7px 26px;border-bottom:1px solid var(--line);position:relative;font-size:16px}
-.pk li::before{content:"";position:absolute;left:4px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
-.note{font-size:14px;color:var(--soft);margin-top:18px}
-/* verhuur */
-.rent{background:var(--paper)}
-.rentgrid{display:grid;gap:34px;grid-template-columns:minmax(0,1fr);align-items:center}
-@media(min-width:860px){.rentgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:16px}
-th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}
-th{font-weight:500;color:var(--soft);font-size:14px}
-td.n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-th.n{text-align:right}
-.rentpic{height:320px;position:relative}
-.rentpic svg{position:absolute;inset:0;width:100%;height:100%}
+.steps p{color:var(--soft);font-size:16px}
 /* contact */
+.contact{background:var(--paper)}
 .cgrid{display:grid;gap:36px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:860px){.cgrid{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}}
-.info dl{margin:24px 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 18px}
-.info dt{color:var(--soft)}
-.info dd{margin:0;overflow-wrap:anywhere}
-form{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,32px);display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.ig{display:flex;align-items:center;gap:16px;margin:24px 0;padding:16px;border-radius:18px;background:var(--bg);border:1px solid var(--line);text-decoration:none}
+.ig img{width:64px;height:64px;border-radius:50%}
+.ig b{display:block;font-size:18px}
+.ig small{color:var(--soft);font-size:15px}
+form{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,32px);display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:560px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.full{grid-column:1/-1}}
 label{display:grid;gap:6px;font-size:15px;font-weight:500}
 input,select,textarea{font:16px Jost,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
-textarea{min-height:120px;resize:vertical}
-.ok{grid-column:1/-1;background:var(--blush);color:#2a1520;padding:14px 18px;border-radius:12px}
-footer{background:#2a0d19;color:#e8cdd4;font-size:15px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer a{color:#fbeef0}
-.flame{transform-box:fill-box;transform-origin:50% 100%;animation:fl 2.4s ease-in-out infinite alternate}
-@keyframes fl{to{transform:scaleY(1.18) scaleX(.9)}}
-@media(prefers-reduced-motion:reduce){.flame{animation:none}html{scroll-behavior:auto}}
+textarea{min-height:110px;resize:vertical}
+.out{grid-column:1/-1;background:var(--rosebg);border-radius:14px;padding:16px}
+.out pre{white-space:pre-wrap;font:15px/1.5 Jost,sans-serif;margin:0 0 12px;overflow-wrap:anywhere}
+.out .msg{font-size:15px;margin:10px 0 0}
+footer{background:var(--wine);color:#f0d7dc;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer .logo span{font-size:30px}
+footer a{color:#fff}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grid img{transition:none}}
 </style>
 </head>
 <body>
 
-<header class="hero">
+<header class="hero" id="top">
   <div class="top">
-    <a class="logo" href="#top" aria-label="Enamour Decore, naar boven">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#d4ac62" stroke-width="1.5"/><g fill="#f2c4cc"><ellipse cx="20" cy="13" rx="5" ry="7"/><ellipse cx="20" cy="27" rx="5" ry="7"/><ellipse cx="13" cy="20" rx="7" ry="5"/><ellipse cx="27" cy="20" rx="7" ry="5"/></g><circle cx="20" cy="20" r="4" fill="#d4ac62"/></svg>
-      Enamour Decore
-    </a>
+    <a class="logo" href="#top" aria-label="Enamour Decoration, naar boven"><img src="img/logo.png" alt="" width="58" height="58"><span>Enamour Decoration</span></a>
     <nav aria-label="Hoofdmenu">
       <a href="#diensten">Diensten</a>
+      <a href="#galerij">Galerij</a>
       <a href="#werkwijze">Werkwijze</a>
-      <a href="#pakketten">Pakketten</a>
-      <a href="#verhuur">Verhuur</a>
       <a href="#contact">Contact</a>
     </nav>
   </div>
-  <div class="heroin" id="top">
+  <div class="heroin">
     <div class="htext">
-      <h1>Decoratie waar iedereen verliefd op wordt</h1>
-      <p>Bloemenbogen, tafelstyling en sfeervolle backdrops voor bruiloften, feesten en evenementen. Wij bedenken, bouwen op en ruimen weer op.</p>
+      <h1>Tafels die jullie feest onvergetelijk maken</h1>
+      <p>Tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en andere feesten. Van bordeaux en goud tot wit met groen: elke tafel in jullie eigen stijl.</p>
       <div class="row">
         <a class="btn gold" href="#contact">Vraag een offerte aan</a>
-        <a class="btn line" href="#pakketten">Bekijk pakketten</a>
+        <a class="btn line" href="#galerij">Bekijk ons werk</a>
       </div>
     </div>
-    <div class="scene" aria-hidden="true">
-      <svg viewBox="0 0 640 560" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1428"/><stop offset="1" stop-color="#3a0f20"/></linearGradient>
-          <linearGradient id="drape" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbeef0"/><stop offset=".5" stop-color="#f7dde2"/><stop offset="1" stop-color="#ecc6ce"/></linearGradient>
-          <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeef0"/><stop offset="1" stop-color="#e9c3cb"/></linearGradient>
-          <radialGradient id="glow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
-          <g id="rose"><circle r="13" fill="#d98a9a"/><circle r="9" fill="#e9a3b1"/><path d="M-5 -2a6 6 0 0 1 10 0a5 5 0 0 1 -6 6" fill="none" stroke="#b86b7c" stroke-width="2"/></g>
-          <g id="peony"><circle r="16" fill="#f2c4cc"/><circle r="11" fill="#f8d9de"/><circle r="5" fill="#ecb3be"/></g>
-          <g id="white"><circle r="11" fill="#fff7f2"/><circle r="5" fill="#f1e2d6"/></g>
-          <path id="leaf" d="M0 0q12 -10 26 0q-14 10 -26 0z" fill="#6f8a6a"/>
-          <g id="candle"><rect x="-6" y="-60" width="12" height="60" rx="2" fill="#fbeef0"/><rect x="-6" y="-60" width="4" height="60" fill="#fff"/><ellipse class="flame" cx="0" cy="-70" rx="4.5" ry="9" fill="#ffc861"/><circle cx="0" cy="-66" r="28" fill="url(#glow)"/></g>
-        </defs>
-        <rect x="0" y="470" width="640" height="90" fill="url(#floor)"/>
-        <!-- arch -->
-        <path d="M150 480V230a170 170 0 0 1 340 0V480" fill="none" stroke="#d4ac62" stroke-width="7"/>
-        <path d="M168 480V232a152 152 0 0 1 304 0V480" fill="none" stroke="#d4ac62" stroke-width="2" opacity=".6"/>
-        <!-- drapes -->
-        <path d="M180 120q60 40 70 120q10 120 -30 240h-72q36 -150 6 -260q-10 -60 26 -100z" fill="url(#drape)"/>
-        <path d="M460 120q-60 40 -70 120q-10 120 30 240h72q-36 -150 -6 -260q10 -60 -26 -100z" fill="url(#drape)"/>
-        <path d="M220 200q10 100 -14 280" stroke="#e5b8c1" stroke-width="3" fill="none"/>
-        <path d="M420 200q-10 100 14 280" stroke="#e5b8c1" stroke-width="3" fill="none"/>
-        <g id="flowers"></g>
-        <!-- table -->
-        <path d="M200 400h240l18 80h-276z" fill="url(#cloth)"/>
-        <path d="M200 400h240v10h-240z" fill="#fff"/>
-        <path d="M230 410q-6 40 -12 70M270 410q-3 40 -5 70M320 410v70M370 410q3 40 5 70M410 410q6 40 12 70" stroke="#e3b9c2" stroke-width="2" fill="none"/>
-        <ellipse cx="320" cy="482" rx="150" ry="8" fill="#2a0d19" opacity=".5"/>
-        <!-- centrepiece -->
-        <rect x="306" y="372" width="28" height="28" rx="4" fill="#d4ac62"/>
-        <use href="#leaf" transform="translate(320 366) rotate(200)"/><use href="#leaf" transform="translate(320 366) rotate(-20)"/>
-        <use href="#peony" transform="translate(320 358)"/><use href="#rose" transform="translate(300 368) scale(.8)"/><use href="#rose" transform="translate(340 368) scale(.8)"/>
-        <use href="#candle" transform="translate(262 400) scale(.8)"/><use href="#candle" transform="translate(378 400) scale(.65)"/>
-        <!-- floor candles -->
-        <use href="#candle" transform="translate(104 482) scale(1.3)"/><use href="#candle" transform="translate(130 482) scale(.9)"/>
-        <use href="#candle" transform="translate(536 482) scale(1.3)"/><use href="#candle" transform="translate(510 482) scale(.9)"/>
-        <!-- petals -->
-        <g fill="#f2c4cc" opacity=".9"><ellipse cx="180" cy="508" rx="6" ry="3"/><ellipse cx="250" cy="520" rx="5" ry="2.5"/><ellipse cx="400" cy="514" rx="6" ry="3"/><ellipse cx="470" cy="530" rx="5" ry="2.5"/><ellipse cx="320" cy="540" rx="6" ry="3"/></g>
-      </svg>
+    <div class="mosaic">
+      <img src="img/achthoek-bordeaux.jpg" alt="Tafel met wit kleed, bordeaux borden en een wit Marokkaans achthoekig tafelstuk met rode bloemen">
+      <img src="img/bordeaux-marokkaans.jpg" alt="Ronde tafel met bordeaux kleed, bordeaux reliëfborden, kristallen glazen en gouden bestek">
+      <img src="img/wit-groen.jpg" alt="Witte tafel met een stenen vaas vol witte en groene bloemen">
     </div>
   </div>
 </header>
 
-<section class="facts band" style="padding-block:28px">
+<section class="band occ" style="padding-block:24px" aria-label="Gelegenheden">
   <div class="wrap">
-    <div><b>Op maat ontworpen</b><span>Elk ontwerp afgestemd op jullie kleuren en locatie</span></div>
-    <div><b>Opbouw en afbouw</b><span>Wij regelen alles op de dag zelf</span></div>
-    <div><b>Verhuur vanaf € 15</b><span>Bogen, kandelaars, vazen en tafelstukken</span></div>
-    <div><b>Heel Nederland en België</b><span>Reiskosten vooraf duidelijk in de offerte</span></div>
+    <b>Voor elk feest</b>
+    <span class="chip">Henna-avond</span><span class="chip">Bruiloft</span><span class="chip">Verloving</span><span class="chip">Sbou3 en aqiqa</span><span class="chip">Geboortefeest</span><span class="chip">Bridal shower</span><span class="chip">Verjaardag</span>
   </div>
 </section>
 
 <section class="band" id="diensten">
   <div class="wrap">
-    <h2>Wat we doen</h2>
-    <p class="lead">Van een intiem diner tot een zaal voor tweehonderd gasten. We beginnen bij jullie verhaal en vertalen dat naar bloemen, stof, licht en details.</p>
-    <div class="svc" id="svc"></div>
+    <h2>Wat we verzorgen</h2>
+    <p class="lead">Wij kleden jullie zaal of huis van tafel tot tafelstuk. Jullie kiezen de kleuren en de sfeer, wij zorgen dat alles klopt tot in het kleinste detail.</p>
+    <div class="svc">
+      <article><img src="img/bordeaux-steen.jpg" alt="Bordeaux gedekte tafel met witte borden en gouden bestek" loading="lazy"><div><h3>Tafelstyling</h3><p>Tafelkleden, borden, kristallen glazen, gouden of zilveren bestek en servetten in jullie kleur.</p></div></article>
+      <article><img src="img/gouden-schaal.jpg" alt="Gouden schaal met rode rozen en gipskruid op een geweven tafelloper" loading="lazy"><div><h3>Bloemen en tafelstukken</h3><p>Centerpieces met rozen, hortensia, amaranthus of eucalyptus, in vazen, schalen of op een verhoging.</p></div></article>
+      <article><img src="img/leylat-el-henna.jpg" alt="Henna-tafel met een tamboerijn met Leylat el Henna, rode kaars en gouden accessoires" loading="lazy"><div><h3>Marokkaanse accenten</h3><p>Witte achthoekige tafelstukken, gouden rozenwatersprenkelaars, kandelaars en een henna-tafel.</p></div></article>
+      <article><img src="img/wit-marhba.jpg" alt="Wit gedekte tafel met menukaart met Marhba en de namen van het paar" loading="lazy"><div><h3>Menukaarten en naamkaartjes</h3><p>Persoonlijke kaarten met namen en welkomsttekst, en kleine bedankjes voor de gasten.</p></div></article>
+    </div>
   </div>
 </section>
 
-<section class="band how" id="werkwijze">
+<section class="band gal" id="galerij">
+  <div class="wrap">
+    <div class="ghead">
+      <div>
+        <h2>Uit onze galerij</h2>
+        <p class="lead">Een greep uit feesten die we de afgelopen tijd mochten stylen. Klik op een foto om hem groot te bekijken.</p>
+      </div>
+      <a class="btn line" href="https://www.instagram.com/enamour_decoration/">Meer op Instagram</a>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<dialog id="dlg" aria-label="Foto vergroot">
+  <div class="lb">
+    <img id="lbimg" alt="">
+    <button class="lbn p" id="prev" aria-label="Vorige foto">‹</button>
+    <button class="lbn n" id="next" aria-label="Volgende foto">›</button>
+    <button class="lbx" id="close" aria-label="Sluiten">×</button>
+    <p id="lbcap"></p>
+  </div>
+</dialog>
+
+<section class="band" id="werkwijze">
   <div class="wrap">
     <h2>Zo werken we</h2>
-    <p class="lead">Rustig, persoonlijk en zonder verrassingen op de dag zelf.</p>
+    <p class="lead">Persoonlijk en zonder zorgen op de dag zelf.</p>
     <ol class="steps">
-      <li><h3>Kennismaken</h3><p>Een gratis gesprek, op locatie of online. We horen jullie wensen, datum, budget en sfeer.</p></li>
-      <li><h3>Moodboard en offerte</h3><p>Binnen een week ontvangen jullie een moodboard met kleuren en materialen, plus een heldere prijs.</p></li>
-      <li><h3>Proefopstelling</h3><p>Bij grotere pakketten maken we een tafel of boog alvast op proef, zodat je precies weet wat je krijgt.</p></li>
-      <li><h3>De grote dag</h3><p>Wij bouwen op, stylen tot in detail en ruimen na afloop alles weer op. Jullie hoeven alleen te genieten.</p></li>
+      <li><h3>Stuur een bericht</h3><p>Laat ons de datum, de locatie, het aantal gasten en de sfeer weten die jullie voor ogen hebben.</p></li>
+      <li><h3>Voorstel op maat</h3><p>We stellen samen de kleuren, bloemen en tafelstukken vast en sturen een prijs voor jullie feest.</p></li>
+      <li><h3>Opbouwen</h3><p>Op de dag zelf dekken en stylen wij alle tafels, zodat de zaal klaar is als de gasten binnenkomen.</p></li>
+      <li><h3>Genieten</h3><p>Jullie vieren het feest, wij halen na afloop alles weer op.</p></li>
     </ol>
   </div>
 </section>
 
-<section class="band" id="pakketten">
-  <div class="wrap">
-    <h2>Pakketten</h2>
-    <p class="lead">Een vertrekpunt; elk pakket passen we aan jullie wensen aan.</p>
-    <div class="pk" id="pk"></div>
-    <p class="note">Prijzen en voorbeeldteksten op deze pagina zijn voorbeelden en worden nog aangepast. Alle prijzen inclusief btw, exclusief reiskosten buiten 30 km.</p>
-  </div>
-</section>
-
-<section class="band rent" id="verhuur">
-  <div class="wrap rentgrid">
-    <div>
-      <h2>Verhuurcollectie</h2>
-      <p class="lead">Liever zelf stylen? Huur losse items voor een weekend. Ophalen in de studio of laten bezorgen.</p>
-      <div class="scroll">
-        <table>
-          <thead><tr><th>Item</th><th>Voorraad</th><th class="n">Per weekend</th></tr></thead>
-          <tbody id="rent"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="rentpic" aria-hidden="true">
-      <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet">
-        <ellipse cx="200" cy="292" rx="180" ry="12" fill="#d98a9a" opacity=".25"/>
-        <!-- candelabra -->
-        <g stroke="#d4ac62" stroke-width="5" fill="none" stroke-linecap="round"><path d="M90 290v-150M90 180q-40 0 -40 -40M90 180q40 0 40 -40"/><path d="M70 290h40"/></g>
-        <g fill="#fbeef0"><rect x="44" y="96" width="12" height="44" rx="2"/><rect x="84" y="80" width="12" height="60" rx="2"/><rect x="124" y="96" width="12" height="44" rx="2"/></g>
-        <g fill="#ffc861"><ellipse class="flame" cx="50" cy="88" rx="4" ry="8"/><ellipse class="flame" cx="90" cy="72" rx="4" ry="8"/><ellipse class="flame" cx="130" cy="88" rx="4" ry="8"/></g>
-        <!-- vase with flowers -->
-        <path d="M230 290q-24 -40 -6 -110h52q18 70 -6 110z" fill="#5c1a33"/>
-        <path d="M230 290q-24 -40 -6 -110h14q-14 70 6 110z" fill="#7a2846"/>
-        <g stroke="#6f8a6a" stroke-width="3"><path d="M250 180l-30 -70M250 180l10 -90M250 180l40 -60"/></g>
-        <circle cx="220" cy="106" r="22" fill="#f2c4cc"/><circle cx="220" cy="106" r="12" fill="#f8d9de"/>
-        <circle cx="262" cy="86" r="18" fill="#d98a9a"/><circle cx="262" cy="86" r="9" fill="#e9a3b1"/>
-        <circle cx="292" cy="124" r="16" fill="#fff7f2"/><circle cx="292" cy="124" r="6" fill="#f1e2d6"/>
-        <!-- glass holders -->
-        <g><rect x="320" y="250" width="30" height="40" rx="4" fill="#f2c4cc" opacity=".5"/><rect x="330" y="262" width="10" height="26" fill="#fbeef0"/><ellipse class="flame" cx="335" cy="256" rx="3" ry="6" fill="#ffc861"/></g>
-        <g><rect x="356" y="262" width="26" height="28" rx="4" fill="#d4ac62" opacity=".45"/><rect x="364" y="270" width="10" height="18" fill="#fbeef0"/><ellipse class="flame" cx="369" cy="265" rx="3" ry="5" fill="#ffc861"/></g>
-      </svg>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="contact">
+<section class="band contact" id="contact">
   <div class="wrap cgrid">
-    <div class="info">
-      <h2>Plan jullie dag met ons</h2>
-      <p class="lead">Vertel ons de datum en een paar woorden over de sfeer. We reageren binnen twee werkdagen met een voorstel voor een kennismaking.</p>
-      <dl>
-        <dt>E-mail</dt><dd>hallo@enamourdecore.nl</dd>
-        <dt>Telefoon</dt><dd>06 12 34 56 78</dd>
-        <dt>Studio</dt><dd>Op afspraak, bezoek na een kort berichtje</dd>
-        <dt>Instagram</dt><dd>@enamourdecore</dd>
-      </dl>
-      <p class="note">Contactgegevens zijn voorbeelden; vervang ze door de echte.</p>
+    <div>
+      <h2>Plan jullie feest met ons</h2>
+      <p class="lead">De snelste manier om ons te bereiken is een bericht via Instagram.</p>
+      <a class="ig" href="https://www.instagram.com/enamour_decoration/">
+        <img src="img/logo.png" alt="" width="64" height="64">
+        <span><b>@enamour_decoration</b><small>Stuur ons een DM op Instagram</small></span>
+      </a>
+      <p style="color:var(--soft);font-size:16px">Vul het formulier in, dan zetten we je bericht klaar. Kopieer het en plak het in een DM, zo hebben wij meteen alle informatie.</p>
     </div>
     <form id="f" novalidate>
-      <label>Naam<input id="naam" name="naam" required autocomplete="name"></label>
-      <label>E-mail<input id="email" name="email" type="email" required autocomplete="email"></label>
-      <label>Soort gelegenheid
-        <select id="soort" name="soort"><option>Bruiloft</option><option>Verjaardag of jubileum</option><option>Babyshower of genderreveal</option><option>Zakelijk evenement</option><option>Alleen verhuur</option><option>Iets anders</option></select>
+      <label>Naam<input id="naam" required autocomplete="name"></label>
+      <label>Soort feest
+        <select id="soort"><option>Henna-avond</option><option>Bruiloft</option><option>Verloving</option><option>Sbou3 of aqiqa</option><option>Geboortefeest</option><option>Bridal shower</option><option>Verjaardag</option><option>Iets anders</option></select>
       </label>
-      <label>Datum<input id="datum" name="datum" type="date"></label>
-      <label>Aantal gasten<input id="gasten" name="gasten" type="number" min="1" inputmode="numeric" placeholder="bijv. 80"></label>
-      <label>Pakket
-        <select id="pakket" name="pakket"><option>Nog geen idee</option><option>Petite</option><option>Romance</option><option>Grand Amour</option></select>
-      </label>
-      <label class="full">Vertel iets over jullie wensen<textarea id="wens" name="wens" placeholder="Kleuren, locatie, stijl, inspiratie…"></textarea></label>
-      <div class="full row"><button class="btn gold" type="submit">Verstuur aanvraag</button></div>
-      <p class="ok" id="ok" hidden role="status"></p>
+      <label>Datum<input id="datum" type="date"></label>
+      <label>Aantal gasten<input id="gasten" type="number" min="1" inputmode="numeric" placeholder="bijv. 120"></label>
+      <label class="full">Locatie of plaats<input id="plaats" placeholder="Naam van de zaal of de plaats"></label>
+      <label class="full">Kleuren en wensen<textarea id="wens" placeholder="Bijv. bordeaux met goud, Marokkaanse tafelstukken, naamkaartjes…"></textarea></label>
+      <div class="full row"><button class="btn wine" type="submit">Zet mijn bericht klaar</button></div>
+      <div class="out" id="out" hidden>
+        <pre id="txt"></pre>
+        <div class="row">
+          <button class="btn gold" type="button" id="copy">Kopieer bericht</button>
+          <a class="btn line" href="https://www.instagram.com/enamour_decoration/">Open Instagram</a>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+      </div>
     </form>
   </div>
 </section>
 
-<footer class="band" style="padding-block:32px">
+<footer class="band" style="padding-block:30px">
   <div class="wrap">
-    <span>© <span id="y"></span> Enamour Decore · Decoratie en styling voor bruiloften en evenementen</span>
-    <a href="#top">Terug naar boven</a>
+    <a class="logo" href="#top"><img src="img/logo.png" alt="" width="44" height="44" style="width:44px;height:44px"><span>Enamour Decoration</span></a>
+    <span>© <span id="y"></span> Enamour Decoration · <a href="https://www.instagram.com/enamour_decoration/">Instagram</a></span>
   </div>
 </footer>
 
 <script>
 {
-const svc=[
- ["Bruiloften","Ceremoniebogen, gangpad, sweetheart table, tafelstyling en een backdrop voor de taart en foto's.","arch"],
- ["Feesten","Verjaardagen, jubilea en verlovingen. Ballonnenbogen, bloemen en een sfeervolle welkomstplek.","balloon"],
- ["Baby en bridal shower","Zachte tinten, een fotomuur, desserttafel en kleine cadeautjes voor gasten.","heart"],
- ["Zakelijk","Gala's, lanceringen en relatie-avonden in de huisstijl van jullie bedrijf.","table"]
+const pics=[
+ ["achthoek-bordeaux","Wit en bordeaux met Marokkaans tafelstuk"],
+ ["bordeaux-marokkaans","Bordeaux met reliëfborden en goud"],
+ ["wit-groen","Wit en groen met stenen vaas"],
+ ["leylat-el-henna","Leylat el Henna"],
+ ["rood-wit","Rode bloemen en bordeaux servetten"],
+ ["daoud","Klassiek servies met rode rozen"],
+ ["bordeaux-lang","Lange bordeaux tafel met bedankjes"],
+ ["saba3","Sbou3 in groen, goud en bordeaux"],
+ ["paars-bordeaux","Bordeaux met lila rozen"],
+ ["blauw","Blauw en wit met hortensia"],
+ ["gouden-schaal","Gouden schaal met rozen en gipskruid"],
+ ["wit-marhba","Henna-feest in wit met menukaarten"],
+ ["eucalyptus","Naturel met eucalyptus en druiven"],
+ ["bordeaux-steen","Bordeaux met tafellampje en hortensia"],
+ ["lounge","Bordeaux tafel bij de lounge"]
 ];
-const ico={
- arch:'<path d="M90 140V70a40 40 0 0 1 80 0v70" fill="none" stroke="#d4ac62" stroke-width="5"/><circle cx="100" cy="58" r="11" fill="#f2c4cc"/><circle cx="116" cy="40" r="9" fill="#d98a9a"/><circle cx="140" cy="34" r="11" fill="#fff7f2"/><circle cx="162" cy="50" r="9" fill="#f2c4cc"/>',
- balloon:'<g><circle cx="104" cy="66" r="24" fill="#f2c4cc"/><circle cx="140" cy="52" r="26" fill="#d98a9a"/><circle cx="168" cy="78" r="20" fill="#d4ac62"/></g><path d="M104 90q6 25 -2 50M140 78q-6 30 2 62M168 98q4 20 -4 42" stroke="#fbeef0" stroke-width="2" fill="none"/>',
- heart:'<path d="M130 132c-40-28-56-50-46-72 8-18 34-20 46 0 12-20 38-18 46 0 10 22-6 44-46 72z" fill="#f2c4cc"/><circle cx="160" cy="44" r="8" fill="#d4ac62"/>',
- table:'<rect x="70" y="96" width="120" height="44" fill="#fbeef0"/><rect x="70" y="92" width="120" height="6" fill="#d4ac62"/><rect x="122" y="60" width="16" height="32" fill="#fbeef0"/><ellipse cx="130" cy="52" rx="4" ry="8" fill="#ffc861"/><circle cx="98" cy="82" r="10" fill="#d98a9a"/><circle cx="162" cy="82" r="10" fill="#f2c4cc"/>'
-};
-document.getElementById('svc').innerHTML=svc.map(([t,d,i])=>`<article><svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="260" height="150" fill="#5c1a33"/>${ico[i]}</svg><div><h3>${t}</h3><p>${d}</p></div></article>`).join('');
-
-const pk=[
- ["Petite","495","Voor een intiem diner of klein feest tot 30 gasten.",["Tafelstyling voor 3 tafels","Bloemstuk en kaarsen per tafel","Welkomstbord met namen","Opbouw en afbouw"],""],
- ["Romance","1.450","Onze favoriet voor bruiloften tot 100 gasten.",["Ceremonieboog met verse of zijden bloemen","Gangpaddecoratie met kaarsen","Sweetheart table met backdrop","Tafelstyling voor 10 tafels","Proefopstelling vooraf"],"Meest gekozen"],
- ["Grand Amour","2.950","Volledige styling van ceremonie tot feestavond.",["Alles uit Romance","Fotomuur en taarttafel","Plafond- of stofdecoratie","Lounge-hoek met kussens en kaarsen","Persoonlijke stylist op de dag"],""]
-];
-document.getElementById('pk').innerHTML=pk.map(([n,p,d,l,t])=>`<article class="${t?'hl':''}">${t?`<span class="tag">${t}</span>`:''}<h3>${n}</h3><p class="price">€ ${p} <small>vanaf</small></p><p style="color:var(--soft);font-size:16px">${d}</p><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn ${t?'gold':'line'}" href="#contact" data-p="${n}">Kies ${n}</a></article>`).join('');
-document.querySelectorAll('[data-p]').forEach(a=>a.addEventListener('click',()=>{document.getElementById('pakket').value=a.dataset.p}));
-
-const rent=[["Gouden ronde boog","2 stuks","€ 75"],["Kandelaar, drie armen","24 stuks","€ 6"],["Glazen windlicht","60 stuks","€ 2"],["Zijden bloemenslinger, 2 m","16 stuks","€ 15"],["Tafelloper blush chiffon","40 stuks","€ 4"],["Welkomstbord met ezel","3 stuks","€ 25"]];
-document.getElementById('rent').innerHTML=rent.map(([a,b,c])=>`<tr><td>${a}</td><td>${b}</td><td class="n">${c}</td></tr>`).join('');
-
-// flowers along the arch
-let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
-const types=['rose','peony','white','rose','peony'];let g='';
-for(let i=0;i<=34;i++){const a=Math.PI*(1-i/34);const cx=320+170*Math.cos(a),cy=230-170*Math.sin(a);
- if(i>6&&i<28)continue;
- g+=`<use href="#leaf" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(r()*360).toFixed(0)})"/>`;
- g+=`<use href="#${types[i%5]}" transform="translate(${(cx+(r()-.5)*14).toFixed(1)} ${(cy+(r()-.5)*14).toFixed(1)}) scale(${(.8+r()*.5).toFixed(2)})"/>`;}
-for(let k=0;k<10;k++){const side=k%2?1:-1;const y=250+k*22;g+=`<use href="#leaf" transform="translate(${320+side*170} ${y}) rotate(${side>0?20:160})"/><use href="#${types[k%3]}" transform="translate(${320+side*(166+r()*8)} ${y}) scale(${(.6+r()*.3).toFixed(2)})"/>`;if(y>300)break;}
-document.getElementById('flowers').innerHTML=g;
+const grid=document.getElementById('grid');
+grid.innerHTML=pics.map(([f,c],i)=>`<button type="button" data-i="${i}"><img src="img/${f}.jpg" alt="${c}" loading="lazy" width="720" height="1160"><span>${c}</span></button>`).join('');
+const dlg=document.getElementById('dlg'),li=document.getElementById('lbimg'),lc=document.getElementById('lbcap');let cur=0;
+const show=i=>{cur=(i+pics.length)%pics.length;li.src=`img/${pics[cur][0]}.jpg`;li.alt=pics[cur][1];lc.textContent=pics[cur][1]};
+grid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(+b.dataset.i);if(dlg.showModal)dlg.showModal();});
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('next').onclick=()=>show(cur+1);
+document.getElementById('close').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
 
 document.getElementById('y').textContent=new Date().getFullYear();
-const f=document.getElementById('f'),ok=document.getElementById('ok');
-f.addEventListener('submit',e=>{e.preventDefault();
- const n=document.getElementById('naam').value.trim(),m=document.getElementById('email').value.trim();
- if(!n||!/^\S+@\S+\.\S+$/.test(m)){ok.hidden=false;ok.textContent='Vul je naam en een geldig e-mailadres in.';return;}
- ok.hidden=false;ok.textContent=`Dank je, ${n}! Je aanvraag staat klaar. Zodra het formulier gekoppeld is aan een e-mailadres komt hij bij ons binnen.`;
+const v=id=>document.getElementById(id).value.trim();
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();
+ const out=document.getElementById('out'),txt=document.getElementById('txt');
+ if(!v('naam')){out.hidden=false;txt.textContent='Vul eerst je naam in.';return;}
+ let d=v('datum');if(d){const [y,m,dd]=d.split('-');d=`${dd}-${m}-${y}`}
+ txt.textContent=[`Hallo Enamour Decoration!`,`Ik ben ${v('naam')} en ik wil graag een offerte voor een ${v('soort').toLowerCase()}.`,d&&`Datum: ${d}`,v('gasten')&&`Aantal gasten: ${v('gasten')}`,v('plaats')&&`Locatie: ${v('plaats')}`,v('wens')&&`Wensen: ${v('wens')}`].filter(Boolean).join('\n');
+ out.hidden=false;document.getElementById('msg').textContent='';
 });
+document.getElementById('copy').addEventListener('click',async()=>{const m=document.getElementById('msg');
+ try{await navigator.clipboard.writeText(document.getElementById('txt').textContent);m.textContent='Gekopieerd. Plak het bericht in een DM op Instagram.'}
+ catch(err){m.textContent='Kopiëren lukte niet. Selecteer de tekst hierboven en kopieer hem zelf.'}});
 }
 </script>
 </body>
