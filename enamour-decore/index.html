@@ -4,173 +4,291 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enamour Decoration</title>
-<meta name="claude:search" content="Website voor Enamour Decoration, tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en andere feesten. Bezoekers bekijken echte foto's van gedekte tafels in een fotogalerij, lezen wat er verzorgd wordt en sturen een aanvraag via Instagram. Bordeaux, oudroze en goud met het ronde roze logo. Een one-page bedrijfswebsite of portfolio.">
+<meta name="claude:search" content="Website voor Enamour Decoration, tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en andere feesten. Bezoekers bekijken een fotogalerij met filters, lezen over de diensten, werkwijze en veelgestelde vragen en sturen een aanvraag via Instagram. Zachte beige en zandtinten met een goud logo in de vorm van een Marokkaanse boog, en een hamburgermenu op de telefoon. Een one-page bedrijfswebsite of portfolio.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Enamour Decoration verzorgt tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en andere feesten.">
+<link rel="icon" href="img/logo-icoon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: warm, elegant, festive
-   IDEA a set table seen from above: bordeaux cloth, white plates, gold cutlery, the brand's rose logo
-   PICTURE their own photos: a tall mosaic of three set tables in the hero, then a full gallery
-   COLOUR soft blush ground from the logo, deep rose accent, gold details, warm white
-   TYPE Allura for the wordmark, Cormorant Garamond headings, Jost text
-   LAYOUT laptop: title left on bordeaux, photo mosaic right; phone: title, photos in a row, buttons */
-:root{color-scheme:light dark;--bg:light-dark(#fffdfc,#1c1214);--paper:light-dark(#fbf4f2,#271a1d);--ink:light-dark(#3b2a2c,#f5eae8);--soft:light-dark(#7d6668,#c9b5b3);--wine:#a8655f;--wine2:light-dark(#f8eeeb,#2b1c1f);--rose:#d89e97;--rosebg:light-dark(#f4e1dd,#33221f);--gold:#c4a166;--line:light-dark(#efe0dc,#3d2a2c)}
+/* VOICE occasion: warm, calm, luxurious
+   IDEA a Moroccan arch framing a set table: sand, linen, gold, the brand's own arch monogram
+   PICTURE their own photos in an arch-shaped frame and a tall mosaic, then a filterable gallery
+   COLOUR linen ground, sand bands, deep taupe ink, gold accent
+   TYPE Cormorant Garamond + Jost
+   LAYOUT laptop: sticky bar, title left, arch photo + two photos right; phone: hamburger, title, arch photo, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#faf6f0,#1b1612);--paper:light-dark(#fffdf9,#241e19);--sand:light-dark(#efe5d8,#2a221c);--sand2:light-dark(#e4d6c3,#342a22);--ink:light-dark(#3a2e25,#f3ebe0);--soft:light-dark(#76665a,#c4b6a6);--brown:light-dark(#7a5c44,#d6b791);--gold:#b8955a;--line:light-dark(#e6dacb,#3d3229)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:17px/1.6 Jost,system-ui,sans-serif;overflow-x:clip;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 Jost,system-ui,sans-serif;overflow-x:clip;margin:0}
+body.lock{overflow:hidden}
 img{max-width:100%;display:block}
-.band{padding-block:clamp(52px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.g{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(56px,8vw,110px)}
 .wrap{max-width:1200px;margin:0 auto}
-h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0}
-h2{font-size:clamp(36px,5vw,52px);margin-bottom:14px}
-h3{font-size:27px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(38px,5vw,56px);margin-bottom:16px}
+h3{font-size:28px}
 p{margin:0 0 14px}
 a{color:inherit}
-.lead{font-size:19px;color:var(--soft);max-width:60ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border-radius:999px;font:500 16px Jost,sans-serif;text-decoration:none;border:1.5px solid transparent;cursor:pointer}
-.btn.gold{background:var(--gold);color:#2b1118}
-.btn.gold:hover{background:#d8b672}
-.btn.line{border-color:currentColor;color:inherit;background:transparent}
-.btn.wine{background:var(--wine);color:#fff}
-.btn.wine:hover{background:#94554f}
+.lead{font-size:19px;color:var(--soft);max-width:58ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 28px;border-radius:999px;font:500 16px Jost,sans-serif;text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:background .2s,color .2s}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.dark:hover{background:var(--brown)}
+.btn.line{border-color:var(--ink);color:var(--ink);background:transparent}
+.btn.line:hover{background:var(--ink);color:var(--bg)}
 .btn svg{width:20px;height:20px}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .row{display:flex;gap:12px;flex-wrap:wrap}
+.orn{display:block;width:120px;height:14px;color:var(--gold);margin-bottom:16px}
+/* header */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:50}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .3s}
+.bar.on{border-color:var(--line)}
+.barin{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;height:76px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand svg{width:40px;height:50px;flex:none}
+.brand b{display:block;font:600 27px/1 "Cormorant Garamond",serif;letter-spacing:.01em}
+.brand small{display:block;font:500 10.5px/1 Jost,sans-serif;letter-spacing:.42em;margin-top:5px;color:var(--brown);padding-left:2px}
+.menu{display:flex;align-items:center;gap:30px}
+.menu a{text-decoration:none;font-size:16px;padding:6px 0;position:relative}
+.menu a:not(.btn)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .25s}
+.menu a:not(.btn):hover::after{transform:scaleX(1)}
+.menu .btn{min-height:44px;padding:0 22px}
+.burger{display:none;width:48px;height:48px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:12px;margin-right:-12px}
+.burger span{display:block;height:1.5px;background:currentColor;margin:6px 0;transition:transform .3s,opacity .3s}
+.burger[aria-expanded=true] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+.burger[aria-expanded=true] span:nth-child(2){opacity:0}
+.burger[aria-expanded=true] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+@media(max-width:900px){
+ .burger{display:block}
+ .menu{position:fixed;inset:calc(76px + env(safe-area-inset-top,0px)) 0 0 0;background:var(--bg);flex-direction:column;align-items:stretch;gap:0;padding:12px max(5vw,16px) calc(32px + env(safe-area-inset-bottom,0px));opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s,transform .3s,visibility .3s;overflow-y:auto}
+ .menu.open{opacity:1;visibility:visible;transform:none}
+ .menu a:not(.btn){font:500 34px/1.2 "Cormorant Garamond",serif;padding:14px 0;border-bottom:1px solid var(--line)}
+ .menu a:not(.btn)::after{display:none}
+ .menu .btn{margin-top:26px;min-height:54px}
+ .menu .mfoot{margin-top:auto;padding-top:30px;color:var(--soft);font-size:15px}
+}
+@media(min-width:901px){.menu .mfoot{display:none}}
 /* hero */
-.hero{background:var(--rosebg);color:var(--ink);padding-top:18px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));padding-bottom:clamp(40px,6vw,80px)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;max-width:1200px;margin:0 auto 22px}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
-.logo img{width:58px;height:58px;border-radius:50%}
-.logo span{font:400 38px/1 Allura,cursive;color:var(--wine)}
-nav{display:flex;gap:4px 22px;flex-wrap:wrap}
-nav a{text-decoration:none;font-size:16px;opacity:.88;padding:6px 0}
-nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--gold)}
-.heroin{max-width:1200px;margin:0 auto;display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
-.htext h1{font-size:clamp(44px,6.4vw,76px)}
-.htext p{font-size:19px;opacity:.92;margin:20px 0 28px;max-width:44ch}
-.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;height:clamp(260px,62vw,420px)}
-.mosaic img{width:100%;height:100%;object-fit:cover;border-radius:16px}
-.mosaic img:nth-child(2){transform:translateY(-14px)}
-@media(min-width:900px){.heroin{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}.mosaic{height:540px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.mosaic img:first-child{grid-row:1/3}.mosaic img:nth-child(2){transform:none}}
-/* occasions */
-.occ{background:var(--bg);border-bottom:1px solid var(--line)}
-.occ .wrap{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
-.occ b{font:600 24px "Cormorant Garamond",serif;margin-right:8px}
-.chip{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:16px;white-space:nowrap}
+.hero{padding-block:clamp(24px,4vw,56px) clamp(56px,7vw,96px)}
+.heroin{display:grid;gap:40px;grid-template-columns:minmax(0,1fr);align-items:center}
+.htext h1{font-size:clamp(46px,6.4vw,82px)}
+.htext h1 em{font-style:italic;color:var(--brown)}
+.htext p{font-size:19px;color:var(--soft);margin:22px 0 30px;max-width:44ch}
+.pics{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;height:clamp(380px,95vw,560px)}
+.arch{border-radius:999px 999px 18px 18px;overflow:hidden;position:relative;outline:1px solid var(--gold);outline-offset:6px;margin:7px}
+.arch img,.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph{position:relative;border-radius:18px;overflow:hidden}
+.side{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:14px;padding-block:7px}
+@media(min-width:900px){.heroin{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.pics{height:600px}}
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px;padding-top:24px;border-top:1px solid var(--line);max-width:520px}
+.trust b{display:block;font:600 22px/1.1 "Cormorant Garamond",serif}
+.trust span{font-size:14px;color:var(--soft)}
+/* occasions marquee */
+.occ{background:var(--ink);color:var(--bg);overflow:hidden;padding-block:18px}
+.track{display:flex;gap:40px;width:max-content;animation:mq 38s linear infinite;font:italic 500 26px "Cormorant Garamond",serif;white-space:nowrap}
+.track i{color:var(--gold);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* about */
+.about .wrap{display:grid;gap:44px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:900px){.about .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.about figure{margin:0;position:relative}
+.about figure img{border-radius:18px;width:100%;aspect-ratio:4/5;object-fit:cover}
+.about figcaption{position:absolute;left:-1px;bottom:24px;background:var(--paper);padding:16px 22px;border-radius:0 14px 14px 0;font:italic 500 22px "Cormorant Garamond",serif;box-shadow:0 2px 0 var(--line)}
+.vals{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:16px}
+.vals li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px}
+.vals svg{width:28px;height:28px;color:var(--gold);margin-top:2px}
+.vals b{display:block;font-weight:500}
+.vals span{color:var(--soft);font-size:16px}
 /* services */
-.svc{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:34px}
-.svc article{background:var(--paper);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
-.svc img{width:100%;height:100%;min-height:190px;object-fit:cover}
-.svc div{padding:20px 20px 18px}
+.svcband{background:var(--sand)}
+.svc{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:40px}
+.svc article{background:var(--paper);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.svc img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.svc div{padding:22px 22px 24px}
+.svc h3{font-size:26px}
 .svc p{color:var(--soft);font-size:16px;margin:8px 0 0}
 /* gallery */
-.gal{background:var(--wine2);color:var(--ink)}
-.gal .lead{color:var(--soft)}
-.ghead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
-.grid{columns:4 220px;column-gap:14px;margin-top:30px}
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:16px 30px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+.filters button{font:500 15px Jost,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{columns:4 230px;column-gap:14px;margin-top:26px}
 .grid button{display:block;width:100%;margin:0 0 14px;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden;position:relative;break-inside:avoid;color:#fff}
-.grid img{width:100%;height:auto;transition:transform .4s}
+.grid img{width:100%;height:auto;transition:transform .5s}
 .grid button:hover img{transform:scale(1.04)}
-.grid span{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 10px;background:linear-gradient(transparent,rgba(30,5,12,.78));font-size:15px;text-align:left}
+.grid span{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(transparent,rgba(30,20,12,.72));font-size:15px;text-align:left;opacity:.95}
 dialog{border:0;padding:0;background:transparent;max-width:min(92vw,560px);width:100%}
-dialog::backdrop{background:rgba(20,4,9,.88)}
+dialog::backdrop{background:rgba(25,18,12,.9)}
 .lb{position:relative}
-.lb img{width:100%;max-height:82svh;object-fit:contain;border-radius:14px;background:#000}
+.lb img{width:100%;max-height:80svh;object-fit:contain;border-radius:14px;background:#000}
 .lb p{color:#fff;text-align:center;margin:10px 0 0}
-.lbn{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#2b1118;font-size:24px;cursor:pointer}
+.lbn,.lbx{position:absolute;width:46px;height:46px;border-radius:50%;border:0;background:rgba(250,246,240,.92);color:#3a2e25;font-size:24px;cursor:pointer;line-height:1}
+.lbn{top:50%;translate:0 -50%}
 .lbn.p{left:8px}.lbn.n{right:8px}
-.lbx{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:22px;cursor:pointer;color:#2b1118}
+.lbx{top:8px;right:8px;font-size:22px}
 /* steps */
-.steps{list-style:none;padding:0;margin:34px 0 0;display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:s}
-.steps li{counter-increment:s;border-top:1.5px solid var(--rose);padding-top:16px}
-.steps li::before{content:counter(s);font:600 46px "Cormorant Garamond",serif;color:var(--wine);display:block;line-height:1}
-:root[data-theme=dark] .steps li::before{color:var(--rose)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .steps li::before{color:var(--rose)}}
-.steps h3{margin:8px 0}
-.steps p{color:var(--soft);font-size:16px}
+.stepband{background:var(--ink);color:var(--bg)}
+.stepband .lead{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.steps{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:s}
+.steps li{counter-increment:s;border-top:1px solid var(--gold);padding-top:18px}
+.steps li::before{content:counter(s,decimal-leading-zero);font:italic 500 44px "Cormorant Garamond",serif;color:var(--gold);display:block;line-height:1}
+.steps h3{margin:10px 0 8px;font-size:26px}
+.steps p{opacity:.8;font-size:16px}
+/* faq */
+.faq .wrap{display:grid;gap:34px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.faq .wrap{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;font:500 23px/1.25 "Cormorant Garamond",serif;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:16px;font:300 28px Jost,sans-serif;color:var(--gold);transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--soft);margin:-6px 0 20px;max-width:60ch}
+/* insta band */
+.insta{background:var(--sand2)}
+.insta .wrap{display:grid;gap:30px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:900px){.insta .wrap{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.strip img{aspect-ratio:1;object-fit:cover;border-radius:12px;width:100%}
 /* contact */
-.contact{background:var(--paper)}
-.cgrid{display:grid;gap:36px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.cgrid{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}}
-.ig{display:flex;align-items:center;gap:16px;margin:24px 0;padding:16px;border-radius:18px;background:var(--bg);border:1px solid var(--line);text-decoration:none}
-.ig img{width:64px;height:64px;border-radius:50%}
-.ig b{display:block;font-size:18px}
+.cgrid{display:grid;gap:40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cgrid{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}}
+.ig{display:flex;align-items:center;gap:16px;margin:26px 0 18px;padding:16px 18px;border-radius:16px;background:var(--paper);border:1px solid var(--line);text-decoration:none}
+.ig svg{width:44px;height:44px;flex:none;color:var(--brown)}
+.ig b{display:block;font-size:18px;font-weight:500}
 .ig small{color:var(--soft);font-size:15px}
-form{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,32px);display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+form{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,34px);display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:560px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.full{grid-column:1/-1}}
 label{display:grid;gap:6px;font-size:15px;font-weight:500}
-input,select,textarea{font:16px Jost,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+input,select,textarea{font:16px Jost,sans-serif;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 textarea{min-height:110px;resize:vertical}
-.out{grid-column:1/-1;background:var(--rosebg);border-radius:14px;padding:16px}
-.out pre{white-space:pre-wrap;font:15px/1.5 Jost,sans-serif;margin:0 0 12px;overflow-wrap:anywhere}
+.out{grid-column:1/-1;background:var(--sand);border-radius:14px;padding:18px}
+.out pre{white-space:pre-wrap;font:15px/1.55 Jost,sans-serif;margin:0 0 14px;overflow-wrap:anywhere}
 .out .msg{font-size:15px;margin:10px 0 0}
-footer{background:var(--rosebg);color:var(--ink);font-size:15px}
-footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-footer .logo span{font-size:30px}
-footer a{color:var(--wine)}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grid img{transition:none}}
+/* footer */
+footer{background:var(--sand);padding-block:54px 30px}
+.fgrid{display:grid;gap:30px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.fgrid{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}}
+footer h4{font:500 15px Jost,sans-serif;color:var(--soft);margin:0 0 10px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+footer a{text-decoration:none}
+footer a:hover{text-decoration:underline}
+.copy{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--soft);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.top{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;text-decoration:none;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
+.top.on{opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track{animation:none}.grid img{transition:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 64 80">
+    <path d="M6 78V36C6 20 18 9 32 2C46 9 58 20 58 36V78Z" fill="none" stroke="#b8955a" stroke-width="1.6"/>
+    <path d="M11 78V37C11 24 21 14 32 8C43 14 53 24 53 37V78" fill="none" stroke="#b8955a" stroke-width=".7"/>
+    <path d="M32 19l1.6 3.4 3.4-1.6-1.6 3.4 3.4 1.6-3.4 1.6 1.6 3.4-3.4-1.6L32 32.6l-1.6-3.4-3.4 1.6 1.6-3.4-3.4-1.6 3.4-1.6-1.6-3.4 3.4 1.6z" fill="#b8955a"/>
+    <text x="32" y="64" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="34" fill="currentColor">E</text>
+  </symbol>
+  <symbol id="orn" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="currentColor" stroke-width="1"/><path d="M60 1l2 4 4-2-2 4 4 2-4 2 2 4-4-2-2 4-2-4-4 2 2-4-4-2 4-2-2-4 4 2z" fill="currentColor"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.6 5.7 5.7-2.6-2.6 5.7 5.7 2.6-5.7 2.6 2.6 5.7-5.7-2.6L12 24.8l-2.6-5.7-5.7 2.6 2.6-5.7L.6 13.4l5.7-2.6-2.6-5.7 5.7 2.6z" transform="scale(.92) translate(1 0)" fill="currentColor"/></symbol>
+  <symbol id="igi" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></symbol>
+</svg>
 
-<header class="hero" id="top">
-  <div class="top">
-    <a class="logo" href="#top" aria-label="Enamour Decoration, naar boven"><img src="img/logo.png" alt="" width="58" height="58"><span>Enamour Decoration</span></a>
-    <nav aria-label="Hoofdmenu">
+<header class="bar g" id="bar">
+  <div class="barin">
+    <a class="brand" href="#top" aria-label="Enamour Decoration, naar boven">
+      <svg><use href="#mark"/></svg>
+      <span><b>Enamour</b><small>DECORATION</small></span>
+    </a>
+    <button class="burger" id="burger" aria-label="Menu openen" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <nav class="menu" id="menu" aria-label="Hoofdmenu">
+      <a href="#over">Over ons</a>
       <a href="#diensten">Diensten</a>
       <a href="#galerij">Galerij</a>
       <a href="#werkwijze">Werkwijze</a>
-      <a href="#contact">Contact</a>
+      <a href="#vragen">Vragen</a>
+      <a class="btn dark" href="#contact">Offerte aanvragen</a>
+      <div class="mfoot">Volg ons op Instagram: <a href="https://www.instagram.com/enamour_decoration/" style="font:inherit;padding:0;border:0">@enamour_decoration</a></div>
     </nav>
-  </div>
-  <div class="heroin">
-    <div class="htext">
-      <h1>Tafels die jullie feest onvergetelijk maken</h1>
-      <p>Tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en andere feesten. Van bordeaux en goud tot wit met groen: elke tafel in jullie eigen stijl.</p>
-      <div class="row">
-        <a class="btn wine" href="#contact">Vraag een offerte aan</a>
-        <a class="btn line" href="#galerij">Bekijk ons werk</a>
-      </div>
-    </div>
-    <div class="mosaic">
-      <img src="img/achthoek-bordeaux.jpg" alt="Tafel met wit kleed, bordeaux borden en een wit Marokkaans achthoekig tafelstuk met rode bloemen">
-      <img src="img/bordeaux-marokkaans.jpg" alt="Ronde tafel met bordeaux kleed, bordeaux reliëfborden, kristallen glazen en gouden bestek">
-      <img src="img/wit-groen.jpg" alt="Witte tafel met een stenen vaas vol witte en groene bloemen">
-    </div>
   </div>
 </header>
 
-<section class="band occ" style="padding-block:24px" aria-label="Gelegenheden">
-  <div class="wrap">
-    <b>Voor elk feest</b>
-    <span class="chip">Henna-avond</span><span class="chip">Bruiloft</span><span class="chip">Verloving</span><span class="chip">Sbou3 en aqiqa</span><span class="chip">Geboortefeest</span><span class="chip">Bridal shower</span><span class="chip">Verjaardag</span>
-  </div>
-</section>
-
-<section class="band" id="diensten">
-  <div class="wrap">
-    <h2>Wat we verzorgen</h2>
-    <p class="lead">Wij kleden jullie zaal of huis van tafel tot tafelstuk. Jullie kiezen de kleuren en de sfeer, wij zorgen dat alles klopt tot in het kleinste detail.</p>
-    <div class="svc">
-      <article><img src="img/bordeaux-steen.jpg" alt="Bordeaux gedekte tafel met witte borden en gouden bestek" loading="lazy"><div><h3>Tafelstyling</h3><p>Tafelkleden, borden, kristallen glazen, gouden of zilveren bestek en servetten in jullie kleur.</p></div></article>
-      <article><img src="img/gouden-schaal.jpg" alt="Gouden schaal met rode rozen en gipskruid op een geweven tafelloper" loading="lazy"><div><h3>Bloemen en tafelstukken</h3><p>Centerpieces met rozen, hortensia, amaranthus of eucalyptus, in vazen, schalen of op een verhoging.</p></div></article>
-      <article><img src="img/leylat-el-henna.jpg" alt="Henna-tafel met een tamboerijn met Leylat el Henna, rode kaars en gouden accessoires" loading="lazy"><div><h3>Marokkaanse accenten</h3><p>Witte achthoekige tafelstukken, gouden rozenwatersprenkelaars, kandelaars en een henna-tafel.</p></div></article>
-      <article><img src="img/wit-marhba.jpg" alt="Wit gedekte tafel met menukaart met Marhba en de namen van het paar" loading="lazy"><div><h3>Menukaarten en naamkaartjes</h3><p>Persoonlijke kaarten met namen en welkomsttekst, en kleine bedankjes voor de gasten.</p></div></article>
+<main id="top">
+<section class="hero g">
+  <div class="wrap heroin">
+    <div class="htext">
+      <svg class="orn" aria-hidden="true"><use href="#orn"/></svg>
+      <h1>Tafels die jullie feest <em>onvergetelijk</em> maken</h1>
+      <p>Tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en elk ander feest. Elke tafel in jullie eigen kleuren, tot in het kleinste detail.</p>
+      <div class="row">
+        <a class="btn dark" href="#contact">Vraag een offerte aan</a>
+        <a class="btn line" href="#galerij">Bekijk ons werk</a>
+      </div>
+      <div class="trust">
+        <div><b>Op maat</b><span>jullie kleuren en stijl</span></div>
+        <div><b>Compleet</b><span>van kleed tot tafelstuk</span></div>
+        <div><b>Zorgeloos</b><span>opbouw en afbouw</span></div>
+      </div>
+    </div>
+    <div class="pics">
+      <div class="arch"><img src="img/achthoek-bordeaux.jpg" alt="Gedekte tafel met wit kleed, bordeaux borden en een wit Marokkaans achthoekig tafelstuk met rode bloemen"></div>
+      <div class="side">
+        <div class="ph"><img src="img/eucalyptus.jpg" alt="Naturel gedekte tafel met stenen vazen, eucalyptus en druiven"></div>
+        <div class="ph"><img src="img/gouden-schaal.jpg" alt="Gouden schaal met rode rozen en gipskruid"></div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="band gal" id="galerij">
+<div class="occ" aria-label="Gelegenheden">
+  <div class="track" id="track"></div>
+</div>
+
+<section class="band about g" id="over">
+  <div class="wrap">
+    <figure>
+      <img src="img/wit-groen.jpg" alt="Witte tafel met een stenen vaas vol witte en groene bloemen" loading="lazy">
+      <figcaption>Elke tafel vertelt jullie verhaal</figcaption>
+    </figure>
+    <div>
+      <svg class="orn" aria-hidden="true"><use href="#orn"/></svg>
+      <h2>Over Enamour Decoration</h2>
+      <p class="lead">Enamour komt van verliefd zijn, en dat is precies wat we willen dat jullie gasten voelen als ze de zaal binnenkomen. We combineren Marokkaanse elegantie met een moderne, rustige stijl.</p>
+      <ul class="vals">
+        <li><svg viewBox="0 0 24 24"><use href="#star"/></svg><span><b>Persoonlijk</b>We luisteren eerst en ontwerpen daarna. Geen twee tafels zijn hetzelfde.</span></li>
+        <li><svg viewBox="0 0 24 24"><use href="#star"/></svg><span><b>Oog voor detail</b>Van de vouw in het servet tot het naamkaartje op het bord.</span></li>
+        <li><svg viewBox="0 0 24 24"><use href="#star"/></svg><span><b>Volledig verzorgd</b>Wij dekken, stylen en ruimen op. Jullie hoeven alleen te genieten.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band svcband g" id="diensten">
+  <div class="wrap">
+    <svg class="orn" aria-hidden="true"><use href="#orn"/></svg>
+    <h2>Wat we verzorgen</h2>
+    <p class="lead">Alles voor een prachtig gedekte zaal, in één hand.</p>
+    <div class="svc">
+      <article><img src="img/bordeaux-steen.jpg" alt="Bordeaux gedekte tafel met witte borden en gouden bestek" loading="lazy"><div><h3>Tafelstyling</h3><p>Tafelkleden, borden, kristallen glazen, gouden of zilveren bestek en servetten in jullie kleur.</p></div></article>
+      <article><img src="img/rood-wit.jpg" alt="Tafel met rode bloemen, tafellampje en bordeaux servetten" loading="lazy"><div><h3>Bloemen en tafelstukken</h3><p>Centerpieces met rozen, hortensia, amaranthus of eucalyptus, in vazen, schalen of op een verhoging.</p></div></article>
+      <article><img src="img/leylat-el-henna.jpg" alt="Henna-tafel met tamboerijn, rode kaars en gouden accessoires" loading="lazy"><div><h3>Marokkaanse accenten</h3><p>Achthoekige tafelstukken, gouden sprenkelaars, kandelaars en een complete henna-tafel.</p></div></article>
+      <article><img src="img/wit-marhba.jpg" alt="Wit gedekte tafel met persoonlijke menukaarten" loading="lazy"><div><h3>Kaarten en bedankjes</h3><p>Menukaarten, naamkaartjes en kleine bedankjes, afgestemd op het thema van jullie feest.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="band g" id="galerij">
   <div class="wrap">
     <div class="ghead">
       <div>
+        <svg class="orn" aria-hidden="true"><use href="#orn"/></svg>
         <h2>Uit onze galerij</h2>
-        <p class="lead">Een greep uit feesten die we de afgelopen tijd mochten stylen. Klik op een foto om hem groot te bekijken.</p>
+        <p class="lead" style="margin:0">Feesten die we mochten stylen. Klik op een foto om hem groot te bekijken.</p>
       </div>
-      <a class="btn line" href="https://www.instagram.com/enamour_decoration/">Meer op Instagram</a>
+      <a class="btn line" href="https://www.instagram.com/enamour_decoration/"><svg><use href="#igi"/></svg>Meer op Instagram</a>
     </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter op stijl"></div>
     <div class="grid" id="grid"></div>
   </div>
 </section>
@@ -185,29 +303,59 @@ footer a{color:var(--wine)}
   </div>
 </dialog>
 
-<section class="band" id="werkwijze">
+<section class="band stepband g" id="werkwijze">
   <div class="wrap">
     <h2>Zo werken we</h2>
-    <p class="lead">Persoonlijk en zonder zorgen op de dag zelf.</p>
+    <p class="lead">Persoonlijk, overzichtelijk en zonder zorgen op de dag zelf.</p>
     <ol class="steps">
-      <li><h3>Stuur een bericht</h3><p>Laat ons de datum, de locatie, het aantal gasten en de sfeer weten die jullie voor ogen hebben.</p></li>
-      <li><h3>Voorstel op maat</h3><p>We stellen samen de kleuren, bloemen en tafelstukken vast en sturen een prijs voor jullie feest.</p></li>
-      <li><h3>Opbouwen</h3><p>Op de dag zelf dekken en stylen wij alle tafels, zodat de zaal klaar is als de gasten binnenkomen.</p></li>
-      <li><h3>Genieten</h3><p>Jullie vieren het feest, wij halen na afloop alles weer op.</p></li>
+      <li><h3>Kennismaken</h3><p>Stuur ons de datum, de locatie, het aantal gasten en de sfeer die jullie voor ogen hebben.</p></li>
+      <li><h3>Voorstel op maat</h3><p>We kiezen samen de kleuren, bloemen en tafelstukken en sturen een prijs voor jullie feest.</p></li>
+      <li><h3>Opbouwen</h3><p>Op de dag zelf dekken en stylen wij alle tafels, zodat alles klaar is als de gasten binnenkomen.</p></li>
+      <li><h3>Genieten</h3><p>Jullie vieren het feest. Na afloop halen wij alles weer op.</p></li>
     </ol>
   </div>
 </section>
 
-<section class="band contact" id="contact">
+<section class="band faq g" id="vragen">
+  <div class="wrap">
+    <div>
+      <svg class="orn" aria-hidden="true"><use href="#orn"/></svg>
+      <h2>Veelgestelde vragen</h2>
+      <p class="lead">Staat je vraag er niet tussen? Stuur ons gerust een bericht.</p>
+    </div>
+    <div>
+      <details open><summary>Hoe ver van tevoren moet ik boeken?</summary><p>Hoe eerder hoe beter, zeker in het trouwseizoen. Neem contact op zodra jullie datum en zaal bekend zijn, dan kijken we samen naar de mogelijkheden.</p></details>
+      <details><summary>Wat kost tafelstyling?</summary><p>De prijs hangt af van het aantal tafels, de bloemen en de extra's die jullie kiezen. Na een kort gesprek ontvangen jullie een voorstel met een duidelijke prijs.</p></details>
+      <details><summary>Kunnen we zelf kleuren en thema kiezen?</summary><p>Zeker. Of het nu bordeaux en goud, wit met groen, pastel of iets heel anders is: we stemmen alles af op jullie wensen.</p></details>
+      <details><summary>Verzorgen jullie ook de opbouw en afbouw?</summary><p>Ja. Wij dekken en stylen de tafels op de dag zelf en ruimen na afloop alles weer op.</p></details>
+      <details><summary>Doen jullie ook kleine feesten?</summary><p>Ja, van een intiem diner of bridal shower tot een grote zaal vol gasten.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band insta g">
+  <div class="wrap">
+    <div>
+      <h2>Volg ons op Instagram</h2>
+      <p class="lead">Daar delen we onze nieuwste tafels en feesten.</p>
+      <a class="btn dark" href="https://www.instagram.com/enamour_decoration/"><svg><use href="#igi"/></svg>@enamour_decoration</a>
+    </div>
+    <div class="strip">
+      <img src="img/bordeaux-marokkaans.jpg" alt="" loading="lazy"><img src="img/blauw.jpg" alt="" loading="lazy"><img src="img/daoud.jpg" alt="" loading="lazy"><img src="img/saba3.jpg" alt="" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="band g" id="contact">
   <div class="wrap cgrid">
     <div>
+      <svg class="orn" aria-hidden="true"><use href="#orn"/></svg>
       <h2>Plan jullie feest met ons</h2>
-      <p class="lead">De snelste manier om ons te bereiken is een bericht via Instagram.</p>
+      <p class="lead">Vul het formulier in en wij zetten je bericht klaar. Kopieer het en stuur het als DM, dan hebben we meteen alle informatie.</p>
       <a class="ig" href="https://www.instagram.com/enamour_decoration/">
-        <img src="img/logo.png" alt="" width="64" height="64">
-        <span><b>@enamour_decoration</b><small>Stuur ons een DM op Instagram</small></span>
+        <svg><use href="#igi"/></svg>
+        <span><b>@enamour_decoration</b><small>Stuur ons een bericht op Instagram</small></span>
       </a>
-      <p style="color:var(--soft);font-size:16px">Vul het formulier in, dan zetten we je bericht klaar. Kopieer het en plak het in een DM, zo hebben wij meteen alle informatie.</p>
     </div>
     <form id="f" novalidate>
       <label>Naam<input id="naam" required autocomplete="name"></label>
@@ -217,12 +365,12 @@ footer a{color:var(--wine)}
       <label>Datum<input id="datum" type="date"></label>
       <label>Aantal gasten<input id="gasten" type="number" min="1" inputmode="numeric" placeholder="bijv. 120"></label>
       <label class="full">Locatie of plaats<input id="plaats" placeholder="Naam van de zaal of de plaats"></label>
-      <label class="full">Kleuren en wensen<textarea id="wens" placeholder="Bijv. bordeaux met goud, Marokkaanse tafelstukken, naamkaartjes…"></textarea></label>
-      <div class="full row"><button class="btn wine" type="submit">Zet mijn bericht klaar</button></div>
+      <label class="full">Kleuren en wensen<textarea id="wens" placeholder="Bijv. beige en goud, Marokkaanse tafelstukken, naamkaartjes…"></textarea></label>
+      <div class="full row"><button class="btn dark" type="submit">Zet mijn bericht klaar</button></div>
       <div class="out" id="out" hidden>
         <pre id="txt"></pre>
         <div class="row">
-          <button class="btn gold" type="button" id="copy">Kopieer bericht</button>
+          <button class="btn dark" type="button" id="copy">Kopieer bericht</button>
           <a class="btn line" href="https://www.instagram.com/enamour_decoration/">Open Instagram</a>
         </div>
         <p class="msg" id="msg" role="status"></p>
@@ -230,52 +378,82 @@ footer a{color:var(--wine)}
     </form>
   </div>
 </section>
+</main>
 
-<footer class="band" style="padding-block:30px">
+<footer class="g">
   <div class="wrap">
-    <a class="logo" href="#top"><img src="img/logo.png" alt="" width="44" height="44" style="width:44px;height:44px"><span>Enamour Decoration</span></a>
-    <span>© <span id="y"></span> Enamour Decoration · <a href="https://www.instagram.com/enamour_decoration/">Instagram</a></span>
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="#top"><svg><use href="#mark"/></svg><span><b>Enamour</b><small>DECORATION</small></span></a>
+        <p style="color:var(--soft);font-size:16px;margin-top:16px;max-width:36ch">Tafelstyling en decoratie voor henna-avonden, bruiloften en elk feest dat het verdient.</p>
+      </div>
+      <div><h4>Menu</h4><ul><li><a href="#over">Over ons</a></li><li><a href="#diensten">Diensten</a></li><li><a href="#galerij">Galerij</a></li><li><a href="#vragen">Vragen</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="https://www.instagram.com/enamour_decoration/">Instagram</a></li><li><a href="#contact">Offerte aanvragen</a></li></ul></div>
+    </div>
+    <div class="copy"><span>© <span id="y"></span> Enamour Decoration</span><span>Met liefde gestyled</span></div>
   </div>
 </footer>
+<a class="top" id="totop" href="#top" aria-label="Terug naar boven"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
 
 <script>
 {
+const occ=['Henna-avond','Bruiloft','Verloving','Sbou3','Aqiqa','Geboortefeest','Bridal shower','Verjaardag'];
+const one=occ.map(o=>`<span>${o}</span><i>✦</i>`).join('');
+document.getElementById('track').innerHTML=one+one;
+
 const pics=[
- ["achthoek-bordeaux","Wit en bordeaux met Marokkaans tafelstuk"],
- ["bordeaux-marokkaans","Bordeaux met reliëfborden en goud"],
- ["wit-groen","Wit en groen met stenen vaas"],
- ["leylat-el-henna","Leylat el Henna"],
- ["rood-wit","Rode bloemen en bordeaux servetten"],
- ["daoud","Klassiek servies met rode rozen"],
- ["bordeaux-lang","Lange bordeaux tafel met bedankjes"],
- ["saba3","Sbou3 in groen, goud en bordeaux"],
- ["paars-bordeaux","Bordeaux met lila rozen"],
- ["blauw","Blauw en wit met hortensia"],
- ["gouden-schaal","Gouden schaal met rozen en gipskruid"],
- ["wit-marhba","Henna-feest in wit met menukaarten"],
- ["eucalyptus","Naturel met eucalyptus en druiven"],
- ["bordeaux-steen","Bordeaux met tafellampje en hortensia"],
- ["lounge","Bordeaux tafel bij de lounge"]
+ ["achthoek-bordeaux","Wit en bordeaux met Marokkaans tafelstuk","rood"],
+ ["bordeaux-marokkaans","Bordeaux met reliëfborden en goud","rood"],
+ ["wit-groen","Wit en groen met stenen vaas","wit"],
+ ["leylat-el-henna","Leylat el Henna","henna"],
+ ["eucalyptus","Naturel met eucalyptus en druiven","wit"],
+ ["daoud","Klassiek servies met rode rozen","henna"],
+ ["bordeaux-lang","Lange bordeaux tafel met bedankjes","rood"],
+ ["saba3","Sbou3 in groen, goud en bordeaux","henna"],
+ ["blauw","Blauw en wit met hortensia","wit"],
+ ["gouden-schaal","Gouden schaal met rozen en gipskruid","henna"],
+ ["paars-bordeaux","Bordeaux met lila rozen","rood"],
+ ["wit-marhba","Henna-feest in wit met menukaarten","wit"],
+ ["rood-wit","Rode bloemen en bordeaux servetten","rood"],
+ ["bordeaux-steen","Bordeaux met tafellampje en hortensia","rood"],
+ ["lounge","Bordeaux tafel bij de lounge","rood"]
 ];
-const grid=document.getElementById('grid');
-grid.innerHTML=pics.map(([f,c],i)=>`<button type="button" data-i="${i}"><img src="img/${f}.jpg" alt="${c}" loading="lazy" width="720" height="1160"><span>${c}</span></button>`).join('');
-const dlg=document.getElementById('dlg'),li=document.getElementById('lbimg'),lc=document.getElementById('lbcap');let cur=0;
-const show=i=>{cur=(i+pics.length)%pics.length;li.src=`img/${pics[cur][0]}.jpg`;li.alt=pics[cur][1];lc.textContent=pics[cur][1]};
-grid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(+b.dataset.i);if(dlg.showModal)dlg.showModal();});
+const cats=[["alle","Alles"],["rood","Bordeaux en goud"],["wit","Wit en naturel"],["henna","Henna en Marokkaans"]];
+const grid=document.getElementById('grid'),fl=document.getElementById('filters');
+let shown=pics.map((p,i)=>i),cur=0;
+fl.innerHTML=cats.map(([k,l],i)=>`<button type="button" data-k="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+const render=k=>{shown=pics.map((p,i)=>i).filter(i=>k==='alle'||pics[i][2]===k);
+ grid.innerHTML=shown.map(i=>`<button type="button" data-i="${i}"><img src="img/${pics[i][0]}.jpg" alt="${pics[i][1]}" loading="lazy" width="720" height="1160"><span>${pics[i][1]}</span></button>`).join('')};
+render('alle');
+fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render(b.dataset.k)});
+const dlg=document.getElementById('dlg'),li=document.getElementById('lbimg'),lc=document.getElementById('lbcap');
+const show=n=>{cur=(n+shown.length)%shown.length;const p=pics[shown[cur]];li.src=`img/${p[0]}.jpg`;li.alt=p[1];lc.textContent=p[1]};
+grid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(shown.indexOf(+b.dataset.i));if(dlg.showModal)dlg.showModal()});
 document.getElementById('prev').onclick=()=>show(cur-1);
 document.getElementById('next').onclick=()=>show(cur+1);
 document.getElementById('close').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
 
+const burger=document.getElementById('burger'),menu=document.getElementById('menu');
+const setMenu=o=>{burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Menu sluiten':'Menu openen');menu.classList.toggle('open',o);document.body.classList.toggle('lock',o)};
+burger.addEventListener('click',()=>setMenu(burger.getAttribute('aria-expanded')!=='true'));
+menu.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+matchMedia('(min-width:901px)').addEventListener('change',()=>setMenu(false));
+
+const bar=document.getElementById('bar'),tt=document.getElementById('totop');
+const onScroll=()=>{const y=scrollY;bar.classList.toggle('on',y>10);tt.classList.toggle('on',y>900)};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
 document.getElementById('y').textContent=new Date().getFullYear();
 const v=id=>document.getElementById(id).value.trim();
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();
  const out=document.getElementById('out'),txt=document.getElementById('txt');
- if(!v('naam')){out.hidden=false;txt.textContent='Vul eerst je naam in.';return;}
- let d=v('datum');if(d){const [y,m,dd]=d.split('-');d=`${dd}-${m}-${y}`}
- txt.textContent=[`Hallo Enamour Decoration!`,`Ik ben ${v('naam')} en ik wil graag een offerte voor een ${v('soort').toLowerCase()}.`,d&&`Datum: ${d}`,v('gasten')&&`Aantal gasten: ${v('gasten')}`,v('plaats')&&`Locatie: ${v('plaats')}`,v('wens')&&`Wensen: ${v('wens')}`].filter(Boolean).join('\n');
  out.hidden=false;document.getElementById('msg').textContent='';
+ if(!v('naam')){txt.textContent='Vul eerst je naam in.';return;}
+ let d=v('datum');if(d){const [y,m,dd]=d.split('-');d=`${dd}-${m}-${y}`}
+ txt.textContent=['Hallo Enamour Decoration!',`Ik ben ${v('naam')} en ik wil graag een offerte voor een ${v('soort').toLowerCase()}.`,d&&`Datum: ${d}`,v('gasten')&&`Aantal gasten: ${v('gasten')}`,v('plaats')&&`Locatie: ${v('plaats')}`,v('wens')&&`Wensen: ${v('wens')}`].filter(Boolean).join('\n');
 });
 document.getElementById('copy').addEventListener('click',async()=>{const m=document.getElementById('msg');
  try{await navigator.clipboard.writeText(document.getElementById('txt').textContent);m.textContent='Gekopieerd. Plak het bericht in een DM op Instagram.'}
