@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enamour Decoration</title>
-<meta name="claude:search" content="Website voor Enamour Decoration, altijd in lichte weergave, tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en andere feesten. Bezoekers bekijken een fotogalerij met filters, lezen over de diensten, werkwijze en veelgestelde vragen en sturen een aanvraag via Instagram. Zachte beige en zandtinten met een goud logo in de vorm van een Marokkaanse boog, en een hamburgermenu op de telefoon. Een one-page bedrijfswebsite of portfolio.">
+<meta name="claude:search" content="Website voor Enamour Decoration, altijd in lichte weergave, tafelstyling en decoratie voor henna-avonden, bruiloften, sbou3 en andere feesten. Bezoekers bekijken een fotogalerij met filters, lezen over de diensten, werkwijze en veelgestelde vragen en sturen een aanvraag via Instagram. Zachte beige en zandtinten met het eigen logo met een gedekte tafel onder een gouden boog, en een hamburgermenu op de telefoon. Een one-page bedrijfswebsite of portfolio.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#faf6f0">
@@ -22,7 +22,7 @@
 :root{color-scheme:light only;--bg:#faf6f0;--paper:#fffdf9;--sand:#efe5d8;--sand2:#e4d6c3;--ink:#3a2e25;--soft:#76665a;--brown:#7a5c44;--gold:#b8955a;--line:#e6dacb}
 :root[data-theme]{color-scheme:light only}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
 body{background:var(--bg);color:var(--ink);font:17px/1.65 Jost,system-ui,sans-serif;overflow-x:clip;margin:0}
 body.lock{overflow:hidden}
 img{max-width:100%;display:block}
@@ -48,11 +48,11 @@ a{color:inherit}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:50}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .3s}
 .bar.on{border-color:var(--line)}
-.barin{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;height:76px}
+.barin{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;height:88px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.brand svg{width:40px;height:50px;flex:none}
-.brand b{display:block;font:600 27px/1 "Cormorant Garamond",serif;letter-spacing:.01em}
-.brand small{display:block;font:500 10.5px/1 Jost,sans-serif;letter-spacing:.42em;margin-top:5px;color:var(--brown);padding-left:2px}
+.brand img{height:56px;width:auto}
+.brand.big img{height:auto;width:min(340px,86vw);margin-left:-14px}
+.biglogo{width:min(420px,100%);height:auto;margin:-10px 0 18px -18px}
 .menu{display:flex;align-items:center;gap:30px}
 .menu a{text-decoration:none;font-size:16px;padding:6px 0;position:relative}
 .menu a:not(.btn)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .25s}
@@ -65,7 +65,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .burger[aria-expanded=true] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
 @media(max-width:900px){
  .burger{display:block}
- .menu{position:fixed;inset:calc(76px + env(safe-area-inset-top,0px)) 0 0 0;background:var(--bg);flex-direction:column;align-items:stretch;gap:0;padding:12px max(5vw,16px) calc(32px + env(safe-area-inset-bottom,0px));opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s,transform .3s,visibility .3s;overflow-y:auto}
+ .menu{position:fixed;inset:calc(88px + env(safe-area-inset-top,0px)) 0 0 0;background:var(--bg);flex-direction:column;align-items:stretch;gap:0;padding:12px max(5vw,16px) calc(32px + env(safe-area-inset-bottom,0px));opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s,transform .3s,visibility .3s;overflow-y:auto}
  .menu.open{opacity:1;visibility:visible;transform:none}
  .menu a:not(.btn){font:500 34px/1.2 "Cormorant Garamond",serif;padding:14px 0;border-bottom:1px solid var(--line)}
  .menu a:not(.btn)::after{display:none}
@@ -189,18 +189,13 @@ footer a:hover{text-decoration:underline}
 .top{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;text-decoration:none;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
 .top.on{opacity:1;pointer-events:auto}
 @media(max-width:600px){.band{padding-block:56px}.grid button{margin-bottom:10px;border-radius:10px}.grid span{font-size:13px;padding:24px 10px 8px}.filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scrollbar-width:none}.filters button{white-space:nowrap;flex:none}.track{font-size:22px;gap:28px}.about figcaption{font-size:19px;padding:12px 16px}.lead{font-size:17px}.htext p{font-size:17px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.copy{flex-direction:column}}
-@media(max-width:380px){.brand b{font-size:23px}.brand small{letter-spacing:.32em}.brand svg{width:34px;height:44px}.row .btn{width:100%}}
+@media(max-width:600px){.brand img{height:46px}}
+@media(max-width:380px){.row .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track{animation:none}.grid img{transition:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="mark" viewBox="0 0 64 80">
-    <path d="M6 78V36C6 20 18 9 32 2C46 9 58 20 58 36V78Z" fill="none" stroke="#b8955a" stroke-width="1.6"/>
-    <path d="M11 78V37C11 24 21 14 32 8C43 14 53 24 53 37V78" fill="none" stroke="#b8955a" stroke-width=".7"/>
-    <path d="M32 19l1.6 3.4 3.4-1.6-1.6 3.4 3.4 1.6-3.4 1.6 1.6 3.4-3.4-1.6L32 32.6l-1.6-3.4-3.4 1.6 1.6-3.4-3.4-1.6 3.4-1.6-1.6-3.4 3.4 1.6z" fill="#b8955a"/>
-    <text x="32" y="64" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="600" font-size="34" fill="currentColor">E</text>
-  </symbol>
   <symbol id="orn" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="currentColor" stroke-width="1"/><path d="M60 1l2 4 4-2-2 4 4 2-4 2 2 4-4-2-2 4-2-4-4 2 2-4-4-2 4-2-2-4 4 2z" fill="currentColor"/></symbol>
   <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.6 5.7 5.7-2.6-2.6 5.7 5.7 2.6-5.7 2.6 2.6 5.7-5.7-2.6L12 24.8l-2.6-5.7-5.7 2.6 2.6-5.7L.6 13.4l5.7-2.6-2.6-5.7 5.7 2.6z" transform="scale(.92) translate(1 0)" fill="currentColor"/></symbol>
   <symbol id="igi" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></symbol>
@@ -208,9 +203,8 @@ footer a:hover{text-decoration:underline}
 
 <header class="bar g" id="bar">
   <div class="barin">
-    <a class="brand" href="#top" aria-label="Enamour Decoration, naar boven">
-      <svg><use href="#mark"/></svg>
-      <span><b>Enamour</b><small>DECORATION</small></span>
+    <a class="brand" href="#top" aria-label="Enamour Decoration, naar boven" title="Enamour Decoration">
+      <img src="img/logo-tekst.png" alt="Enamour Decoration" width="700" height="255">
     </a>
     <button class="burger" id="burger" aria-label="Menu openen" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     <nav class="menu" id="menu" aria-label="Hoofdmenu">
@@ -263,7 +257,7 @@ footer a:hover{text-decoration:underline}
       <figcaption>Elke tafel vertelt jullie verhaal</figcaption>
     </figure>
     <div>
-      <svg class="orn" aria-hidden="true"><use href="#orn"/></svg>
+      <img class="biglogo" src="img/logo.png" alt="Logo van Enamour Decoration: een gedekte tafel met bloemen en kaarsen onder een gouden boog" width="900" height="510" loading="lazy">
       <h2>Over Enamour Decoration</h2>
       <p class="lead">Enamour komt van verliefd zijn, en dat is precies wat we willen dat jullie gasten voelen als ze de zaal binnenkomen. We combineren Marokkaanse elegantie met een moderne, rustige stijl.</p>
       <ul class="vals">
@@ -395,7 +389,7 @@ footer a:hover{text-decoration:underline}
   <div class="wrap">
     <div class="fgrid">
       <div>
-        <a class="brand" href="#top"><svg><use href="#mark"/></svg><span><b>Enamour</b><small>DECORATION</small></span></a>
+        <a class="brand big" href="#top"><img src="img/logo.png" alt="Enamour Decoration" width="900" height="510" loading="lazy"></a>
         <p style="color:var(--soft);font-size:16px;margin-top:16px;max-width:36ch">Tafelstyling en decoratie voor henna-avonden, bruiloften en elk feest dat het verdient.</p>
       </div>
       <div><h4>Menu</h4><ul><li><a href="#over">Over ons</a></li><li><a href="#diensten">Diensten</a></li><li><a href="#galerij">Galerij</a></li><li><a href="#vragen">Vragen</a></li></ul></div>
