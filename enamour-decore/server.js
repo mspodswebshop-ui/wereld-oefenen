@@ -279,6 +279,11 @@ app.use(express.text({ type: 'text/plain', limit: '4kb' }));
 
 app.get('/', (req, res) => res.type('html').send(page()));
 app.get('/index.html', (req, res) => res.redirect(301, '/'));
+// Google Search Console: verificatiebestanden (google....html) uit de map verificatie
+app.get(/^\/(google[0-9a-f]{8,32}\.html)$/, (req, res, next) => {
+  const f = path.join(__dirname, 'verificatie', req.params[0]);
+  require('fs').existsSync(f) ? res.type('html').sendFile(f) : next();
+});
 app.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nAllow: /\nDisallow: /beheer\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`));
 app.get('/sitemap.xml', (req, res) => res.type('xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE_URL}/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><priority>1.0</priority></url></urlset>`));
 app.use('/img', express.static(path.join(PUB, 'img'), { maxAge: '30d' }));
